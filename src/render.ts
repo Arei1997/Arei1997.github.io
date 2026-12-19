@@ -138,6 +138,7 @@ function projectList() {
           <div class="project-head">
             <h3><span class="num">${n}.${i + 1}</span>${esc(p.title)}</h3>
             <p class="project-links">
+              ${p.paper ? `<a href="${esc(p.paper)}"${external(p.paper)}>Paper<span class="sr-only"> for ${esc(p.title)}</span> <span aria-hidden="true">↗</span></a>` : ''}
               ${p.repo ? `<a href="${esc(p.repo)}"${external(p.repo)}>Source<span class="sr-only"> for ${esc(p.title)}</span> <span aria-hidden="true">↗</span></a>` : ''}
               ${p.live ? `<a href="${esc(p.live)}"${external(p.live)}>Live<span class="sr-only"> ${esc(p.title)}</span> <span aria-hidden="true">↗</span></a>` : ''}
             </p>

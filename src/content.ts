@@ -36,6 +36,8 @@ export interface Project {
   tech: string[];
   repo?: string;
   live?: string;
+  /** Link to a paper or write-up (e.g. a PDF). */
+  paper?: string;
 }
 
 export interface SkillGroup {
@@ -172,6 +174,14 @@ export const education: Education[] = [
 
 export const projects: Project[] = [
   {
+    title: 'Edge Intensity',
+    description:
+      'When does filtering trading signals raise the Sharpe ratio, and how strict should the filter be? I derived an exact theory of meta-labelling: the filter affects the Sharpe ratio only through one quantity, the edge intensity κ, and the best threshold lies between 50% and 75%, not the usual 50%. On four ETFs from 2006 to 2026, trained on 2006–2017 and tested on the rest, the formula predicted single-fund Sharpe ratios with a correlation of 0.997. 31 of the results are machine-checked in Lean.',
+    tech: ['Lean 4', 'Mathlib', 'Python', 'Probability', 'LaTeX'],
+    repo: 'https://github.com/Arei1997/edge-intensity',
+    paper: 'https://github.com/Arei1997/edge-intensity/blob/main/paper/meta_labeling_sharpe.pdf',
+  },
+  {
     title: 'Trading Thesis AI',
     description:
       "You write down a trading thesis and the app watches the news for anything that affects it. Each relevant story goes to Claude, which sends back a structured verdict: direction, confidence, suggested action and risks. News comes in from Polygon, Finnhub and RSS, Redis filters out duplicates, a BullMQ queue runs the evaluations, and you get an email when confidence passes your threshold.",
@@ -209,7 +219,7 @@ export const projects: Project[] = [
 ];
 
 export const skills: SkillGroup[] = [
-  { name: 'Languages', items: ['Scala', 'Python', 'TypeScript', 'Java', 'JavaScript', 'SQL', 'C', 'MATLAB'] },
+  { name: 'Languages', items: ['Scala', 'Python', 'TypeScript', 'Java', 'JavaScript', 'SQL', 'C', 'MATLAB', 'Lean 4'] },
   { name: 'Back end', items: ['Play Framework', 'Spring Boot', 'Node.js', 'Microservices', 'REST APIs'] },
   { name: 'Front end', items: ['React', 'Next.js', 'Accessibility', 'Welsh localisation'] },
   { name: 'AI & ML', items: ['Claude API', 'LLM tool use', 'RAG', 'Prompt engineering', 'Langfuse evals', 'Reinforcement learning (PPO)', 'SageMaker'] },
