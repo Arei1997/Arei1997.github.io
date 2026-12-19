@@ -1,152 +1,218 @@
-import { education, experience, profile, projects, skills } from './content';
-import { esc } from './lib/dom';
-import { SECTIONS, SECTION_TITLES, THEMES, THEME_IDS, type SectionId, type ThemeDef } from './themes';
+/**
+ * Builds the page markup from src/content.ts. Pure string functions with no DOM access:
+ * vite.config.ts calls renderPage() at build time, so the HTML ships fully rendered.
+ */
+import { education, experience, profile, projects, skills, type Row } from './content.ts';
+import { esc } from './lib/html.ts';
 
-const external = (href: string) =>
-  /^https?:/.test(href) ? ' target="_blank" rel="noopener noreferrer"' : '';
+export const SECTIONS = [
+  { id: 'about', title: 'About' },
+  { id: 'experience', title: 'Experience' },
+  { id: 'projects', title: 'Projects' },
+  { id: 'education', title: 'Education' },
+  { id: 'skills', title: 'Skills' },
+  { id: 'contact', title: 'Contact' },
+] as const;
 
-export function renderTopbar(el: HTMLElement) {
-  const links = SECTIONS.map(
-    (id) => `<a href="#${id}" data-nav="${id}">${SECTION_TITLES[id]}</a>`,
-  ).join('');
+type SectionId = (typeof SECTIONS)[number]['id'];
 
-  el.innerHTML = `
-    <div class="container topbar-inner">
-      <a class="brand" href="#top" aria-label="${esc(profile.name)}, back to top">
-        <span class="brand-mark">${esc(profile.initials)}</span>
-        <span class="brand-name">${esc(profile.name)}</span>
-      </a>
-      <nav class="nav" aria-label="Sections">${links}</nav>
-      <div class="switcher" role="group" aria-label="Site theme">
-        ${THEME_IDS.map(
-          (id) => `
-          <button type="button" data-switch-theme="${id}" aria-pressed="false" title="${THEMES[id].interest} theme">
-            ${THEMES[id].icon}<span class="label">${THEMES[id].name}</span>
-          </button>`,
-        ).join('')}
-      </div>
-      <button type="button" class="menu-btn" aria-expanded="false" aria-controls="mobile-nav" aria-label="Menu">
-        <span></span><span></span><span></span>
-      </button>
+const NAV: SectionId[] = ['about', 'experience', 'projects', 'skills', 'contact'];
+
+const external = (href: string) => (/^https?:/.test(href) ? ' target="_blank" rel="noopener noreferrer"' : '');
+
+const rows = (items: Row[]) =>
+  `<dl class="rows">${items.map((r) => `<div><dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd></div>`).join('')}</dl>`;
+
+function section(id: SectionId, body: string) {
+  const n = SECTIONS.findIndex((s) => s.id === id) + 1;
+  const { title } = SECTIONS[n - 1];
+  return `
+  <section id="${id}" class="section" aria-labelledby="${id}-title">
+    <div class="wrap section-grid">
+      <h2 id="${id}-title" class="section-title reveal"><span class="num">§${n}</span>${title}</h2>
+      <div class="section-body reveal">${body}</div>
     </div>
-    <nav id="mobile-nav" class="mobile-nav" aria-label="Sections" hidden>
-      <div class="container">${links}</div>
-    </nav>`;
+  </section>`;
 }
 
-export function renderHero(el: HTMLElement, theme: ThemeDef) {
-  el.innerHTML = `
-    <div class="container hero-grid">
+function header() {
+  const name = profile.name.split(' ');
+  return `
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <a class="brand" href="#top">${esc(name[0])} <span>${esc(name.slice(1).join(' '))}</span></a>
+      <nav class="nav" aria-label="Sections">
+        ${NAV.map((id) => `<a href="#${id}" data-nav="${id}">${SECTIONS.find((s) => s.id === id)!.title}</a>`).join('')}
+      </nav>
+      ${profile.cv ? `<a class="topbar-cv" href="${esc(profile.cv)}" download>CV <span aria-hidden="true">↓</span></a>` : ''}
+    </div>
+  </header>`;
+}
+
+function hero() {
+  const [first, ...rest] = profile.name.split(' ');
+  return `
+  <section id="top" class="hero" aria-label="Introduction">
+    <div class="wrap hero-grid">
       <div class="hero-copy">
-        <h1 class="hero-name">${esc(profile.name)}</h1>
-        <p class="hero-role">${esc(profile.role)}, ${esc(profile.location)}</p>
+        <p class="eyebrow">${esc(profile.role)} <span aria-hidden="true">·</span> ${esc(profile.location)}</p>
+        <h1 class="hero-name">${esc(first)} <em>${esc(rest.join(' '))}</em></h1>
         <p class="hero-tagline">${esc(profile.tagline)}</p>
-        <div class="hero-cta">
-          <a class="btn btn-primary" href="#projects">See projects</a>
-          <a class="btn btn-ghost" href="#contact">Get in touch</a>
-        </div>
+        <p class="hero-links">
+          <a class="btn" href="#projects">Selected work</a>
+          <a class="link" href="mailto:${esc(profile.email)}">Email</a>
+          ${profile.links.map((l) => `<a class="link" href="${esc(l.href)}"${external(l.href)}>${esc(l.label)}</a>`).join('')}
+        </p>
       </div>
-      <figure class="hero-stage">
-        <div class="stage" role="region" aria-label="${esc(theme.stageLabel)}"></div>
-        <figcaption class="stage-hint">${esc(theme.stageHint)}</figcaption>
+      <figure class="figure">
+        <div class="figure-frame" data-wake>
+          <div class="panel">
+            <canvas class="field" aria-hidden="true"></canvas>
+            <p class="readout" aria-hidden="true">Re = 150 <i>·</i> t = <b data-t>0.0</b> <i>·</i> θ = <b data-theta>+30.0°</b></p>
+          </div>
+          <div class="panel panel-trace">
+            <canvas class="trace" aria-hidden="true"></canvas>
+            <p class="readout readout-cd" aria-hidden="true">C<sub>D</sub> = <b data-cd>—</b> <i>·</i> thesis mean <span class="dash"></span> 1.65</p>
+          </div>
+        </div>
+        <div class="figure-controls">
+          <button type="button" class="ctl-btn" data-play aria-pressed="false">Pause</button>
+          <label class="ctl"><input type="checkbox" data-free checked /> Free tail</label>
+          <label class="ctl ctl-range">Set angle <input type="range" min="-60" max="60" step="1" value="0" data-angle /> <output data-angle-out>0°</output></label>
+        </div>
+        <figcaption>
+          <b>Figure 1.</b> Vortex shedding behind a cylinder with a hinged tail at <span class="math">Re = 150</span>,
+          the set-up of my undergraduate thesis: vorticity above, drag coefficient <span class="math">C<sub>D</sub></span> recorded below, against the thesis's mean of 1.65.
+          The tail swings on a torsional spring, driven by the wake, or you can set its angle as the RL agent did.
+          Solved live in your browser with a lattice Boltzmann method.
+        </figcaption>
       </figure>
-    </div>`;
+    </div>
+  </section>`;
 }
 
-export function renderSections(el: HTMLElement, revealed: boolean) {
-  const reveal = revealed ? 'reveal in' : 'reveal';
-
-  const section = (id: SectionId, body: string) => `
-    <section id="${id}" class="section">
-      <div class="container section-grid">
-        <h2 class="section-title ${reveal}">${SECTION_TITLES[id]}</h2>
-        <div class="section-body ${reveal}">${body}</div>
-      </div>
-    </section>`;
-
-  const rows = (items: { label: string; value: string }[]) =>
-    `<dl class="rows">${items.map((r) => `<div><dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd></div>`).join('')}</dl>`;
-
-  const about = section(
+function about() {
+  return section(
     'about',
     `
     <div class="prose">${profile.about.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
     ${rows(profile.facts)}
-    <h3 class="sub">Education</h3>
-    <ul class="edu">
-      ${education
-        .map(
-          (e) => `
-        <li>
-          <p class="entry-head"><span><b>${esc(e.degree)}</b>, ${esc(e.school)}</span> <span class="period">${esc(e.period)}</span></p>
-          <p class="muted">${esc(e.modules)}</p>
-        </li>`,
-        )
-        .join('')}
-    </ul>
     <h3 class="sub">Outside work</h3>
-    ${rows(THEME_IDS.map((id) => ({ label: THEMES[id].interest, value: profile.interests[id] })))}`,
+    ${rows(profile.interests)}`,
   );
+}
 
-  const jobs = section(
+function work() {
+  return section(
     'experience',
     `
-    <ol class="timeline">
+    <ol class="entries">
       ${experience
         .map(
           (job) => `
-        <li class="job">
-          <p class="entry-head"><b>${esc(job.role)}</b> <span class="period">${esc(job.period)}</span></p>
-          <p class="job-company">${esc(job.company)}${job.location ? `, ${esc(job.location)}` : ''}</p>
-          <p>${esc(job.summary)}</p>
-          <ul class="job-highlights">${job.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>
+        <li class="entry">
+          <p class="entry-period">${esc(job.period)}</p>
+          <div>
+            <h3>${esc(job.role)}</h3>
+            <p class="entry-org">${esc(job.company)}${job.location ? `, ${esc(job.location)}` : ''}</p>
+            <p>${esc(job.summary)}</p>
+            <ul class="highlights">${job.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>
+          </div>
         </li>`,
         )
         .join('')}
     </ol>`,
   );
+}
 
-  const work = section(
+function projectList() {
+  const n = SECTIONS.findIndex((s) => s.id === 'projects') + 1;
+  return section(
     'projects',
     `
-    <ul class="projects">
+    <ol class="projects">
       ${projects
         .map(
-          (p) => `
+          (p, i) => `
         <li class="project">
-          <h3>${esc(p.title)}</h3>
+          <div class="project-head">
+            <h3><span class="num">${n}.${i + 1}</span>${esc(p.title)}</h3>
+            <p class="project-links">
+              ${p.repo ? `<a href="${esc(p.repo)}"${external(p.repo)}>Source<span class="sr-only"> for ${esc(p.title)}</span> <span aria-hidden="true">↗</span></a>` : ''}
+              ${p.live ? `<a href="${esc(p.live)}"${external(p.live)}>Live<span class="sr-only"> ${esc(p.title)}</span> <span aria-hidden="true">↗</span></a>` : ''}
+            </p>
+          </div>
           <p>${esc(p.description)}</p>
-          <p class="muted">${esc(p.tech.join(', '))}</p>
-          <p class="project-links">
-            ${p.repo ? `<a href="${esc(p.repo)}"${external(p.repo)}>Source ↗</a>` : ''}
-            ${p.live ? `<a href="${esc(p.live)}"${external(p.live)}>Live site ↗</a>` : ''}
-          </p>
+          <p class="tech">${esc(p.tech.join(' · '))}</p>
         </li>`,
         )
         .join('')}
-    </ul>`,
+    </ol>`,
   );
+}
 
-  const skillList = section('skills', rows(skills.map((g) => ({ label: g.name, value: g.items.join(', ') }))));
+function schooling() {
+  return section(
+    'education',
+    `
+    <ol class="entries">
+      ${education
+        .map(
+          (e) => `
+        <li class="entry">
+          <p class="entry-period">${esc(e.period)}</p>
+          <div>
+            <h3>${esc(e.degree)}</h3>
+            <p class="entry-org">${esc(e.school)}</p>
+            ${e.project ? `<p class="entry-project">${esc(e.project)}</p>` : ''}
+            ${e.modules ? `<p class="modules">${esc(e.modules)}</p>` : ''}
+          </div>
+        </li>`,
+        )
+        .join('')}
+    </ol>`,
+  );
+}
 
-  const contact = section(
+function skillList() {
+  return section('skills', rows(skills.map((g) => ({ label: g.name, value: g.items.join(', ') }))));
+}
+
+function contact() {
+  return section(
     'contact',
     `
     <p class="contact-text">${esc(profile.contactBlurb)}</p>
-    <div class="contact-links">
-      <a class="btn btn-primary" href="mailto:${esc(profile.email)}">Email me</a>
-      ${profile.links.map((l) => `<a class="btn btn-ghost" href="${esc(l.href)}"${external(l.href)}>${esc(l.label)}</a>`).join('')}
-      ${profile.cv ? `<a class="btn btn-ghost" href="${esc(profile.cv)}" download>Download CV</a>` : ''}
-    </div>`,
+    <a class="contact-email" href="mailto:${esc(profile.email)}">${esc(profile.email)}</a>
+    <p class="contact-links">
+      ${profile.cv ? `<a class="btn" href="${esc(profile.cv)}" download>Download CV</a>` : ''}
+      ${profile.links.map((l) => `<a class="link" href="${esc(l.href)}"${external(l.href)}>${esc(l.label)}</a>`).join('')}
+    </p>`,
   );
-
-  el.innerHTML = about + jobs + work + skillList + contact;
 }
 
-export function renderFooter(el: HTMLElement) {
-  el.innerHTML = `
-    <div class="container footer-inner">
+function footer() {
+  return `
+  <footer class="footer">
+    <div class="wrap footer-inner">
       <span>© ${new Date().getFullYear()} ${esc(profile.name)}</span>
-      <span>Built with TypeScript, Canvas and the Web Audio API.</span>
-    </div>`;
+      <span>Set in Newsreader, Inter and JetBrains Mono.</span>
+    </div>
+  </footer>`;
+}
+
+export function renderPage() {
+  return `
+  <a class="skip-link" href="#main">Skip to content</a>
+  ${header()}
+  <main id="main">
+    ${hero()}
+    ${about()}
+    ${work()}
+    ${projectList()}
+    ${schooling()}
+    ${skillList()}
+    ${contact()}
+  </main>
+  ${footer()}`;
 }

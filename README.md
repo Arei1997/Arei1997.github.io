@@ -1,16 +1,8 @@
 # Portfolio
 
-A personal portfolio with three interactive themes, each built around a hobby:
+A personal portfolio, set like a paper: numbered sections, a serif display face and one figure. Figure 1 is the set-up from my undergraduate thesis, solved live in the browser: a lattice Boltzmann simulation of flow past a cylinder with a hinged tail at Re = 150, drawing the vorticity and recording the drag coefficient as it runs. The tail swings on a torsional spring, or the visitor can set its angle. It follows the visitor's light or dark setting and honours reduced motion.
 
-| Theme | Interest | Interactive centrepiece |
-| --- | --- | --- |
-| **Garage** | Cars, mechanics, aerodynamics | Particle wind tunnel with live drag / downforce / power maths, rolling road, smoke wand, and a scroll-driven rev counter you can hold to start and rev a synthesised Mustang 5.0 V8 (cross-plane firing order, lumpy idle, rev limiter, overrun crackle) |
-| **Arcade** | Gaming | Pixel-art runner game, XP bar, unlockable achievements and a Konami-code easter egg |
-| **Studio** | Music (piano, guitar) | Playable piano (mouse or computer keyboard) and guitar (Karplus–Strong string synthesis, chord shapes, strum by sweeping), audio visualiser and a "now playing" scroll HUD |
-
-Each theme restyles the whole site — About, Experience, Projects, Skills and Contact — and is code-split so visitors only download what they use. The chosen theme persists and can be shared with `?theme=garage|arcade|studio`.
-
-No framework, no runtime dependencies: TypeScript, Canvas, SVG and the Web Audio API, bundled with Vite.
+The page is rendered to static HTML at build time from `src/content.ts`, so it reads fine without JavaScript. The only script runs the figure and highlights the current section in the nav. No framework and no runtime dependencies: TypeScript and Canvas, bundled with Vite.
 
 ## Develop
 
@@ -23,7 +15,7 @@ npm run preview   # serve the production build
 
 ## Edit the content
 
-Everything you'd want to change lives in [`src/content.ts`](src/content.ts): name, tagline, about text, experience, projects, skills, links and email. Fields marked `TODO` are placeholders. The page title and SEO tags are generated from the same file.
+Everything you'd want to change lives in [`src/content.ts`](src/content.ts): name, tagline, about text, experience, projects, skills, links and email. The page title and SEO tags are generated from the same file.
 
 To offer a CV download, put `cv.pdf` in `public/` and set `cv: '/cv.pdf'`.
 
@@ -51,10 +43,11 @@ If you deploy to a sub-path instead (a repo not named `<username>.github.io`, wi
 ```
 src/
   content.ts          all site copy
-  main.ts             theme switching, routing, wiring
-  render.ts           section markup
-  themes/             theme definitions + per-theme mount code
-  interactive/        wind tunnel, tachometer, runner, achievements, piano, guitar
-  lib/                audio graph, scroll/section tracking, storage, DOM helpers
-  styles/             base layout + one stylesheet per theme
+  render.ts           page markup, rendered at build time by vite.config.ts
+  main.ts             client script: figure + section tracking
+  lbm.ts              D2Q9 lattice Boltzmann solver: cylinder, hinged tail, drag and lift
+  wake.ts             Figure 1: vorticity, the drag trace and its controls
+  background.ts       the page background: contour lines of a smooth noise field
+  lib/                HTML escaping, animation loop, section tracking
+  styles/site.css     the whole design: tokens, light and dark
 ```

@@ -1,8 +1,9 @@
 <!doctype html>
-<html lang="en" data-theme="garage">
+<html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
     <title>{{name}} — {{role}}</title>
     <meta name="description" content="{{tagline}}" />
     <meta name="author" content="{{name}}" />
@@ -17,31 +18,14 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;1,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:ital,wght@0,700;1,700&family=Press+Start+2P&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap"
     />
     <script>
-      // Apply the saved theme before first paint so there's no flash of the default one.
-      (function () {
-        var ids = ['garage', 'arcade', 'studio'];
-        var theme = 'garage';
-        try {
-          var fromUrl = new URLSearchParams(location.search).get('theme');
-          var saved = JSON.parse(localStorage.getItem('theme') || 'null');
-          theme = ids.indexOf(fromUrl) > -1 ? fromUrl : ids.indexOf(saved) > -1 ? saved : theme;
-        } catch (e) {}
-        document.documentElement.dataset.theme = theme;
-      })();
+      document.documentElement.classList.add('js');
     </script>
   </head>
   <body>
-    <a class="skip-link" href="#main">Skip to content</a>
-    <header class="topbar"></header>
-    <main id="main">
-      <section id="top" class="hero" aria-label="Introduction"></section>
-      <div id="sections"></div>
-    </main>
-    <footer class="footer"></footer>
-    <noscript><p class="noscript">This portfolio is interactive and needs JavaScript enabled.</p></noscript>
+    <!--page-->
     <script type="module" src="/src/main.ts"></script>
   </body>
 </html>

@@ -1,5 +1,6 @@
 import { defineConfig } from 'vite';
 import { profile } from './src/content.ts';
+import { renderPage } from './src/render.ts';
 
 const escapeAttr = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -12,6 +13,8 @@ export default defineConfig({
       // Fills {{name}}, {{role}} etc. in index.html from src/content.ts so SEO tags stay in sync.
       name: 'profile-meta',
       transformIndexHtml(html) {
+        // The whole page is rendered here, so it ships as plain HTML and works without JavaScript.
+        html = html.replace('<!--page-->', renderPage());
         return html.replace(/\{\{(\w+)\}\}/g, (match, key: string) => {
           const value = (profile as Record<string, unknown>)[key];
           return typeof value === 'string' ? escapeAttr(value) : match;

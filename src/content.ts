@@ -1,11 +1,14 @@
 /**
  * All of the site's copy lives in this file — edit it to update the portfolio.
  */
-import type { ThemeId } from './themes/index.ts';
-
 export interface Link {
   label: string;
   href: string;
+}
+
+export interface Row {
+  label: string;
+  value: string;
 }
 
 export interface Experience {
@@ -22,7 +25,9 @@ export interface Education {
   school: string;
   degree: string;
   period: string;
-  modules: string;
+  /** Optional project line, shown above the modules (e.g. a thesis or PhD topic). */
+  project?: string;
+  modules?: string;
 }
 
 export interface Project {
@@ -48,7 +53,7 @@ export const profile = {
   /** GoatCounter site code (the "xyz" in xyz.goatcounter.com). Stats are private to your dashboard. Leave empty to disable. */
   goatcounter: '',
   tagline:
-    "Software engineer working on various critical HMRC systems. I studied aerospace engineering with a master's in computer science at UCL, I build AI projects in my spare time, and outside work it's mostly cars, games and music!",
+    "I build and look after critical HMRC systems. I studied aerospace engineering, then did a master's in computer science at UCL, and in April 2027 I start a PhD at the University of Manchester on using LLMs to generate code from tests. In my spare time I build AI projects, and outside work it's mostly cars, games and music.",
   email: 'Arei1997@hotmail.co.uk',
   /** Put a PDF in /public (e.g. public/cv.pdf) and set this to '/cv.pdf'. Leave empty to hide the button. */
   cv: '/cv.pdf',
@@ -62,18 +67,26 @@ export const profile = {
   ],
   facts: [
     { label: 'Based in', value: 'Manchester, UK' },
-    { label: 'Current Position', value: 'Software engineer @ Mercator Digital/HMRC' },
-    { label: 'Focus', value: 'Software Engineering · Architecture · AI/ML' },
-    { label: 'Hobbies', value: 'Cars · Games · Music' },
-  ],
-  interests: {
-    garage:
-      "Cars and how they work. After an aerospace degree I can't look at a plane or a car without thinking about the floor and the wings, which is why there's a wind tunnel on this site.",
-    arcade:
-      "Games, and how they're made. I notice the controls and the design about as much as the game itself.",
-    studio: "Piano and guitar. I learnt a lot about 'learning', so I built an app to help anyone learn the piano.",
-  } satisfies Record<ThemeId, string>,
-  contactBlurb: "Feel free to contact me!",
+    { label: 'Current role', value: 'Software engineer, Mercator Digital / HMRC' },
+    { label: 'Focus', value: 'Software engineering · Architecture · AI/ML' },
+    { label: 'Next', value: 'PhD in Computer Science, University of Manchester, from April 2027' },
+  ] satisfies Row[],
+  interests: [
+    {
+      label: 'Cars',
+      value:
+        'Mostly the engineering side, especially aerodynamics.',
+    },
+    {
+      label: 'Games',
+      value: "Games, and how they're made. I notice the controls and the design about as much as the game itself.",
+    },
+    {
+      label: 'Music',
+      value: "Piano and guitar. I learnt a lot about 'learning', so I built an app to help anyone learn the piano.",
+    },
+  ] satisfies Row[],
+  contactBlurb: 'Email is the quickest way to reach me, whether it’s about work, an AI project or something on this site.',
 };
 
 export const experience: Experience[] = [
@@ -137,6 +150,13 @@ export const experience: Experience[] = [
 
 export const education: Education[] = [
   {
+    school: 'The University of Manchester, Department of Computer Science',
+    degree: 'PhD Computer Science',
+    period: 'From Apr 2027',
+    project:
+      'Exploring the use of LLMs for code generation in Test-Only Development, supervised by Suzanne Embury. Test-Only Development is a variant of TDD in which the developer writes only the failing unit tests and a driver writes the code that makes them pass; the project asks whether code-generating LLMs can make that driver cover far more cases, and take on the refactoring step too.',
+  },
+  {
     school: 'UCL, University College London',
     degree: 'MSc Computer Science',
     period: '2022 – 2023',
@@ -182,8 +202,8 @@ export const projects: Project[] = [
   {
     title: 'My Website',
     description:
-      "This site. It has a theme for each of my hobbies: a wind tunnel with real drag maths, a pixel-art runner game through Earth's history, and a small music studio. All the sound is generated in the browser.",
-    tech: ['TypeScript', 'Canvas', 'Web Audio', 'Vite'],
+      'This site. Plain TypeScript with no framework, rendered to static HTML at build time. The figure at the top is a live lattice Boltzmann simulation of the cylinder-and-tail set-up from my undergraduate thesis, recording drag as it runs.',
+    tech: ['TypeScript', 'Canvas', 'Vite'],
     repo: 'https://github.com/Arei1997/Arei1997.github.io',
   },
 ];

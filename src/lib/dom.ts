@@ -1,13 +1,3 @@
-const ENTITIES: Record<string, string> = {
-  '&': '&amp;',
-  '<': '&lt;',
-  '>': '&gt;',
-  '"': '&quot;',
-  "'": '&#39;',
-};
-
-export const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ENTITIES[c]);
-
 export const prefersReducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
@@ -20,7 +10,9 @@ export function visibleLoop(el: Element, frame: (dt: number, now: number) => voi
   let inView = false;
 
   const tick = (now: number) => {
-    const dt = Math.min((now - last) / 1000, 1 / 20);
+    // The first rAF timestamp can predate the performance.now() taken in sync(), so clamp at 0:
+    // a negative step would wind animation clocks backwards (and index sprite frames at -1).
+    const dt = Math.min(Math.max((now - last) / 1000, 0), 1 / 20);
     last = now;
     frame(dt, now);
     raf = requestAnimationFrame(tick);
