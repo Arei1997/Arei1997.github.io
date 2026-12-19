@@ -37,11 +37,10 @@ function section(id: SectionId, body: string) {
 }
 
 function header() {
-  const name = profile.name.split(' ');
   return `
   <header class="topbar">
     <div class="wrap topbar-inner">
-      <a class="brand" href="#top">${esc(name[0])} <span>${esc(name.slice(1).join(' '))}</span></a>
+      <a class="brand" href="#top">${esc(profile.name)}</a>
       <nav class="nav" aria-label="Sections">
         ${NAV.map((id) => `<a href="#${id}" data-nav="${id}">${SECTIONS.find((s) => s.id === id)!.title}</a>`).join('')}
       </nav>
@@ -51,13 +50,12 @@ function header() {
 }
 
 function hero() {
-  const [first, ...rest] = profile.name.split(' ');
   return `
   <section id="top" class="hero" aria-label="Introduction">
     <div class="wrap hero-grid">
       <div class="hero-copy">
         <p class="eyebrow">${esc(profile.role)} <span aria-hidden="true">·</span> ${esc(profile.location)}</p>
-        <h1 class="hero-name">${esc(first)} <em>${esc(rest.join(' '))}</em></h1>
+        <h1 class="hero-name">${esc(profile.name)}</h1>
         <p class="hero-tagline">${esc(profile.tagline)}</p>
         <p class="hero-links">
           <a class="btn" href="#projects">Selected work</a>
@@ -140,7 +138,7 @@ function researchList() {
         return `
     <article class="paper">
       <h3 class="paper-title">${esc(p.title)}</h3>
-      <p class="paper-meta">${esc(p.authors)} <span aria-hidden="true">·</span> ${esc(p.date)} <span aria-hidden="true">·</span> ${esc(p.status)} <span aria-hidden="true">·</span> ${p.pageCount} pages</p>
+      <p class="paper-meta">${esc(p.authors)} <span aria-hidden="true">·</span> ${esc(p.date)} <span aria-hidden="true">·</span> ${esc(p.status)}</p>
       <p class="paper-summary">${esc(p.summary)}</p>
       <div class="reader" data-reader>
         <div class="reader-bar">

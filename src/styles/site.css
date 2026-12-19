@@ -128,10 +128,6 @@ a {
   white-space: nowrap;
 }
 
-.brand span {
-  font-style: italic;
-}
-
 .nav {
   display: flex;
   gap: 24px;
