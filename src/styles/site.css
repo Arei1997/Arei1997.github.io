@@ -651,6 +651,108 @@ html:not(.js) .figure-controls {
   text-underline-offset: 3px;
 }
 
+/* Research: a paper with a scrolling page reader */
+
+.paper-title {
+  margin: 0 0 10px;
+  font-family: var(--serif);
+  font-size: clamp(1.35rem, 2.4vw, 1.7rem);
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+}
+
+.paper-meta {
+  margin: 0 0 18px;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+}
+
+.paper-summary {
+  margin: 0 0 28px;
+}
+
+.reader {
+  border: 1px solid var(--rule-strong);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--paper);
+}
+
+.reader-bar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px 20px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--rule);
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--muted);
+}
+
+.reader-count b {
+  color: var(--ink);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.reader-actions {
+  display: flex;
+  gap: 18px;
+}
+
+.reader-actions a {
+  color: var(--accent);
+  text-decoration: none;
+}
+
+.reader-actions a:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.reader-scroll {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  height: min(78vh, 880px);
+  padding: 20px;
+  overflow-y: auto;
+  background: color-mix(in srgb, var(--ink) 6%, var(--paper));
+  scrollbar-width: thin;
+}
+
+.reader-scroll:focus-visible {
+  outline-offset: -3px;
+}
+
+.reader-scroll img {
+  display: block;
+  width: 100%;
+  max-width: 720px;
+  height: auto;
+  background: #fff;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+}
+
+.paper-links {
+  margin: 16px 0 0;
+  font-size: 0.95rem;
+}
+
+@media (max-width: 600px) {
+  .reader-scroll {
+    height: 72vh;
+    padding: 10px;
+    gap: 10px;
+  }
+}
+
 /* Contact */
 
 .contact-text {

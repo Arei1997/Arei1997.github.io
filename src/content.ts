@@ -40,6 +40,23 @@ export interface Project {
   paper?: string;
 }
 
+export interface Paper {
+  title: string;
+  authors: string;
+  date: string;
+  status: string;
+  /** A plain-English summary for the page; the abstract itself is on the first page of the PDF. */
+  summary: string;
+  /** The PDF, served from /public. */
+  pdf: string;
+  /** Page images rendered from the PDF by scripts/paper-pages.sh, numbered p-01.jpg, p-02.jpg, … */
+  pagesDir: string;
+  pageCount: number;
+  /** Size of one page image in pixels, so the reader can reserve space before images load. */
+  pageSize: [number, number];
+  links: Link[];
+}
+
 export interface SkillGroup {
   name: string;
   items: string[];
@@ -172,6 +189,23 @@ export const education: Education[] = [
   },
 ];
 
+export const research: Paper[] = [
+  {
+    title:
+      'The Sharpe Ratio of Meta-Labelled Strategies: Exact Formulae, the Cost of Bet-Count Risk, and the Sharpe-Optimal Threshold',
+    authors: 'Arei Mohammed',
+    date: 'December 2026',
+    status: 'Working paper',
+    summary:
+      'An exact theory of how a meta-labelling filter changes the Sharpe ratio of a trading strategy. The filter acts only through one quantity, the edge intensity κ; the usual plug-in formula overstates the Sharpe ratio; and the Sharpe-optimal threshold lies between ½ and ¾. The algebraic core is machine-checked in Lean 4, and the formulae are tested out of sample on four US equity ETFs.',
+    pdf: '/research/edge-intensity.pdf',
+    pagesDir: '/research/pages',
+    pageCount: 40,
+    pageSize: [1075, 1520],
+    links: [{ label: 'Code and Lean proofs', href: 'https://github.com/Arei1997/edge-intensity' }],
+  },
+];
+
 export const projects: Project[] = [
   {
     title: 'Edge Intensity',
@@ -179,7 +213,7 @@ export const projects: Project[] = [
       'When does filtering trading signals raise the Sharpe ratio, and how strict should the filter be? I derived an exact theory of meta-labelling: the filter affects the Sharpe ratio only through one quantity, the edge intensity κ, and the best threshold lies between 50% and 75%, not the usual 50%. On four ETFs from 2006 to 2026, trained on 2006–2017 and tested on the rest, the formula predicted single-fund Sharpe ratios with a correlation of 0.997. 31 of the results are machine-checked in Lean.',
     tech: ['Lean 4', 'Mathlib', 'Python', 'Probability', 'LaTeX'],
     repo: 'https://github.com/Arei1997/edge-intensity',
-    paper: 'https://github.com/Arei1997/edge-intensity/blob/main/paper/meta_labeling_sharpe.pdf',
+    paper: '#research',
   },
   {
     title: 'Trading Thesis AI',

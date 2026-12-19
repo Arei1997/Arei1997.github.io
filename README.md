@@ -19,6 +19,8 @@ Everything you'd want to change lives in [`src/content.ts`](src/content.ts): nam
 
 To offer a CV download, put `cv.pdf` in `public/` and set `cv: '/cv.pdf'`.
 
+The Research section shows each paper as scrollable page images. To add or update one, put the PDF in `public/research/`, run `scripts/paper-pages.sh public/research/<name>.pdf` (needs `pdftoppm` from poppler), and set its entry in `research` in `src/content.ts`.
+
 ## Deploy
 
 Pushing to `main` builds and deploys to **GitHub Pages** via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).

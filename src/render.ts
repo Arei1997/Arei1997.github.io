@@ -2,12 +2,13 @@
  * Builds the page markup from src/content.ts. Pure string functions with no DOM access:
  * vite.config.ts calls renderPage() at build time, so the HTML ships fully rendered.
  */
-import { education, experience, profile, projects, skills, type Row } from './content.ts';
+import { education, experience, profile, projects, research, skills, type Row } from './content.ts';
 import { esc } from './lib/html.ts';
 
 export const SECTIONS = [
   { id: 'about', title: 'About' },
   { id: 'experience', title: 'Experience' },
+  { id: 'research', title: 'Research' },
   { id: 'projects', title: 'Projects' },
   { id: 'education', title: 'Education' },
   { id: 'skills', title: 'Skills' },
@@ -16,7 +17,7 @@ export const SECTIONS = [
 
 type SectionId = (typeof SECTIONS)[number]['id'];
 
-const NAV: SectionId[] = ['about', 'experience', 'projects', 'skills', 'contact'];
+const NAV: SectionId[] = ['about', 'experience', 'research', 'projects', 'skills', 'contact'];
 
 const external = (href: string) => (/^https?:/.test(href) ? ' target="_blank" rel="noopener noreferrer"' : '');
 
@@ -125,6 +126,41 @@ function work() {
   );
 }
 
+function researchList() {
+  return section(
+    'research',
+    research
+      .map((p) => {
+        const pad = (n: number) => String(n).padStart(2, '0');
+        const pages = Array.from(
+          { length: p.pageCount },
+          (_, i) =>
+            `<img src="${esc(p.pagesDir)}/p-${pad(i + 1)}.jpg" width="${p.pageSize[0]}" height="${p.pageSize[1]}" alt="" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async" data-page="${i + 1}" />`,
+        ).join('');
+        return `
+    <article class="paper">
+      <h3 class="paper-title">${esc(p.title)}</h3>
+      <p class="paper-meta">${esc(p.authors)} <span aria-hidden="true">·</span> ${esc(p.date)} <span aria-hidden="true">·</span> ${esc(p.status)} <span aria-hidden="true">·</span> ${p.pageCount} pages</p>
+      <p class="paper-summary">${esc(p.summary)}</p>
+      <div class="reader" data-reader>
+        <div class="reader-bar">
+          <span class="reader-count" aria-hidden="true">Page <b data-reader-page>1</b> of ${p.pageCount}</span>
+          <span class="reader-actions">
+            <a href="${esc(p.pdf)}" target="_blank" rel="noopener">Open PDF <span aria-hidden="true">↗</span></a>
+            <a href="${esc(p.pdf)}" download>Download</a>
+          </span>
+        </div>
+        <div class="reader-scroll" tabindex="0" role="region" aria-label="${esc(p.title)}, ${p.pageCount} pages as images. Open the PDF for selectable text.">
+          ${pages}
+        </div>
+      </div>
+      <p class="paper-links">${p.links.map((l) => `<a class="link" href="${esc(l.href)}"${external(l.href)}>${esc(l.label)}</a>`).join('')}</p>
+    </article>`;
+      })
+      .join(''),
+  );
+}
+
 function projectList() {
   const n = SECTIONS.findIndex((s) => s.id === 'projects') + 1;
   return section(
@@ -210,6 +246,7 @@ export function renderPage() {
     ${hero()}
     ${about()}
     ${work()}
+    ${researchList()}
     ${projectList()}
     ${schooling()}
     ${skillList()}

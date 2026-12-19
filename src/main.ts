@@ -1,6 +1,7 @@
 import './styles/site.css';
 
 import { mountBackground } from './background';
+import { mountReaders } from './reader';
 import { mountWake } from './wake';
 import { observeSections, onSectionChange } from './lib/sections';
 
@@ -19,3 +20,4 @@ const figure = document.querySelector<HTMLElement>('.figure');
 if (figure) mountWake(figure);
 
 mountBackground();
+mountReaders();
