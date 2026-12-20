@@ -49,7 +49,6 @@ src/
   main.ts             client script: figure + section tracking
   lbm.ts              D2Q9 lattice Boltzmann solver: cylinder, hinged tail, drag and lift
   wake.ts             Figure 1: vorticity, the drag trace and its controls
-  background.ts       the page background: contour lines of a smooth noise field
   lib/                HTML escaping, animation loop, section tracking
   styles/site.css     the whole design: tokens, light and dark
 ```

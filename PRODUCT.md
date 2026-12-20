@@ -1,0 +1,59 @@
+# Product
+
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+## Users
+Two audiences, weighted equally:
+- **Acal;.#demics**: PhD supervisors, researchers and future collaborators judging the quality of Arei's research and mathematics.
+- **Industry hiring**: recruiters and engineering managers judging Arei as a software engineer or ML engineer.
+
+Typical situation: a single visit, often from a link in an email, an application or the CV, with a few minutes to decide whether to follow up.
+
+## Product Purpose
+The personal site of Arei Mohammed: a software engineer (Mercator Digital / HMRC) with an aerospace background, who starts a PhD in Computer Science at the University of Manchester in April 2027 (LLMs for code generation in test-only development; supervisor Suzanne Embury).
+
+It is working if a visitor leaves having **emailed Arei** or **downloaded the CV**.
+
+## Positioning
+An engineer moving into research, who shows depth through working artefacts rather than claims about it:
+- a live lattice Boltzmann simulation from Arei's undergraduate thesis (a cylinder with a hinged flap, recording drag);
+- a working paper with Lean-checked proofs that can be read in full on the page;
+- shipped software projects.
+
+## Operating Context
+- Read on desktop and phone, in light and dark mode.
+- Visitors often arrive from the CV or an application and may jump straight to the research or contact sections.
+- Static site on GitHub Pages: Vite + TypeScript, no framework. The page is rendered to HTML at build time from `src/content.ts`, and client JavaScript only adds behaviour.
+
+## Capabilities and Constraints
+- One page: About, Experience, Research, Projects, Education, Skills, Contact.
+- Figure 1 is a real-time D2Q9 lattice Boltzmann solver (Re 150) with a free or driven flap and a C_D trace. It must stay physically honest, so don't fake the numbers.
+- The research reader is a scrollable stack of pre-rendered PDF page images (`scripts/paper-pages.sh`), with open/download links to the PDF.
+- The CV is at `public/cv.pdf`. The single source of copy is `src/content.ts`.
+- No AI-tool attribution anywhere in the code, commits or site.
+
+## Brand Commitments
+- **Must keep:** the Figure 1 simulation, the in-page scrollable paper, and the maths/CS academic-paper feel (numbered sections, captioned figures, serif reading type).
+- **Required qualities, in the owner's words:** professional, clean, readable.
+- **Open to change:** the contour-line background and everything else visual. Suggestions are welcome.
+- Voice: plain, specific, first person; no hype, no "corny" lines.
+
+## Evidence on Hand
+- Paper: `public/research/edge-intensity.pdf`, with page images in `public/research/pages/` and the repo github.com/Arei1997/edge-intensity.
+- CV: `public/cv.pdf`.
+- Project repos are linked from `src/content.ts`.
+- The thesis results Figure 1 reproduces: mean C_D 1.65.
+- There are no testimonials, metrics or press. Don't invent any.
+
+## Product Principles
+1. Show the work; don't describe it. A working artefact beats an adjective.
+2. Readable first: typography and structure serve both a skim by a recruiter and a close read by an academic.
+3. Every section should make it easy to reach the CV or email.
+4. Restraint is part of the credibility. Nothing decorative that competes with the content.
+
+## Accessibility & Inclusion
+Reduced motion is respected: Figure 1 starts paused, and entrances are disabled. The page must stay readable in light and dark mode and work without JavaScript (the figure hides itself).

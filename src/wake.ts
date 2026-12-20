@@ -12,6 +12,8 @@ const VIEW_TRIM = 0.3; // diameters cropped from the top and bottom, where the f
 const TRACE_SPAN = 40; // time units shown in the drag trace
 const THESIS_CD = 1.65;
 const FRAME_BUDGET_MS = 7;
+/** The solver is fast-forwarded past the impulsive start before playing in real time. */
+const WARM_T = 12;
 
 type RGB = [number, number, number];
 
@@ -52,11 +54,12 @@ export function mountWake(root: HTMLElement): () => void {
     cd: root.querySelector<HTMLElement>('[data-cd]'),
   };
   const playBtn = root.querySelector<HTMLButtonElement>('[data-play]');
-  const freeBox = root.querySelector<HTMLInputElement>('[data-free]');
+  const restartBtn = root.querySelector<HTMLButtonElement>('[data-restart]');
+  const modeInputs = [...root.querySelectorAll<HTMLInputElement>('[data-mode]')];
   const angleInput = root.querySelector<HTMLInputElement>('[data-angle]');
   const angleOut = root.querySelector<HTMLElement>('[data-angle-out]');
 
-  const sim = new TailedCylinderFlow({ initialAngle: Math.PI / 6 });
+  let sim = new TailedCylinderFlow({ initialAngle: Math.PI / 6 });
   const { nx, ny, d } = sim;
   const vx0 = Math.round(VIEW_X0 * d), vx1 = Math.round(VIEW_X1 * d);
   const vw = vx1 - vx0;
@@ -74,7 +77,7 @@ export function mountWake(root: HTMLElement): () => void {
 
   let lut: Uint8ClampedArray = new Uint8ClampedArray(768);
   let colours = { ink: '#1b1a17', muted: '#67635a', rule: '#ccc', accent: '#2340b8', paper: '#f4f1ea' };
-  const history: number[] = []; // t, C_D pairs
+  let history: number[] = []; // t, C_D pairs
   let cdTrace = 0; // C_D smoothed over a fraction of a shedding cycle, for the recorded trace
   let dpr = 1;
   let msPerStep = 1;
@@ -156,20 +159,18 @@ export function mountWake(root: HTMLElement): () => void {
 
     const t1 = Math.max(TRACE_SPAN, sim.t);
     const t0 = t1 - TRACE_SPAN;
-    // Scale to the recorded drag, ignoring the impulsive-start spike as the thesis plots did.
-    let lo = THESIS_CD, hi = THESIS_CD;
+    // A fixed scale on round numbers, widened (never narrowed) to fit the recorded drag,
+    // so tick labels never land beside the thesis line with a different value.
+    let lo = 1.4, hi = 1.9;
     for (let i = 0; i < history.length; i += 2) {
-      if (history[i] < 3 || history[i] < t0) continue;
-      lo = Math.min(lo, history[i + 1]);
-      hi = Math.max(hi, history[i + 1]);
+      if (history[i] < t0) continue;
+      lo = Math.min(lo, Math.floor(history[i + 1] * 10) / 10);
+      hi = Math.max(hi, Math.ceil(history[i + 1] * 10) / 10);
     }
-    const pad = Math.max(0.05, (hi - lo) * 0.15);
-    lo -= pad;
-    hi += pad;
     const X = (t: number) => padL + ((t - t0) / TRACE_SPAN) * (w - padL - padR);
     const Y = (v: number) => padT + (1 - (v - lo) / (hi - lo)) * (h - padT - padB);
 
-    tctx.font = `10px ${getComputedStyle(root).getPropertyValue('--mono')}`;
+    tctx.font = `11px ${getComputedStyle(root).getPropertyValue('--mono')}`;
     tctx.fillStyle = colours.muted;
     tctx.strokeStyle = colours.rule;
     tctx.lineWidth = 1;
@@ -182,7 +183,8 @@ export function mountWake(root: HTMLElement): () => void {
     tctx.stroke();
     tctx.textAlign = 'right';
     tctx.textBaseline = 'middle';
-    for (const v of [lo + pad, hi - pad]) tctx.fillText(v.toFixed(2), padL - 6, Y(v));
+    const step = hi - lo > 0.8 ? 0.4 : 0.2;
+    for (let v = Math.ceil(lo / step - 1e-9) * step; v <= hi + 1e-9; v += step) tctx.fillText(v.toFixed(1), padL - 6, Y(v));
     tctx.textAlign = 'center';
     tctx.textBaseline = 'top';
     for (let t = Math.ceil(t0 / 10) * 10; t <= t1; t += 10) {
@@ -199,6 +201,9 @@ export function mountWake(root: HTMLElement): () => void {
     tctx.lineTo(w - padR, Y(THESIS_CD));
     tctx.stroke();
     tctx.restore();
+    tctx.textAlign = 'right';
+    tctx.textBaseline = 'bottom';
+    tctx.fillText('thesis 1.65', w - padR, Y(THESIS_CD) - 3);
 
     // The recorded drag.
     tctx.save();
@@ -221,13 +226,20 @@ export function mountWake(root: HTMLElement): () => void {
     tctx.restore();
   }
 
+  const signed = (deg: number, digits: number) =>
+    `${deg > 0 ? '+' : deg < 0 ? '−' : ''}${Math.abs(deg).toFixed(digits)}°`;
+
   function updateReadouts() {
+    const deg = (sim.angle * 180) / Math.PI;
     if (out.t) out.t.textContent = sim.t.toFixed(1);
-    if (out.theta) {
-      const deg = (sim.angle * 180) / Math.PI;
-      out.theta.textContent = `${deg >= 0 ? '+' : '−'}${Math.abs(deg).toFixed(1)}°`;
-    }
+    if (out.theta) out.theta.textContent = signed(deg, 1);
     if (out.cd) out.cd.textContent = sim.t > 3 ? sim.cd.toFixed(2) : '—';
+    // While the tail is free, the slider follows it, so the two never disagree.
+    if (sim.target === null && angleInput) {
+      const rounded = Math.round(deg);
+      if (Number(angleInput.value) !== rounded) angleInput.value = String(rounded);
+      if (angleOut) angleOut.textContent = signed(rounded, 0);
+    }
   }
 
   function draw() {
@@ -249,28 +261,39 @@ export function mountWake(root: HTMLElement): () => void {
     if (drop) history.splice(0, drop);
   }
 
-  // Controls: pause, free tail, or a set angle (as the RL agent chose one).
+  // Controls: pause, a free or fixed tail (as the RL agent chose an angle), and restart.
   const setPlaying = (on: boolean) => {
     playing = on;
-    if (playBtn) {
-      playBtn.textContent = on ? 'Pause' : 'Play';
-      playBtn.setAttribute('aria-pressed', String(!on));
-    }
+    if (playBtn) playBtn.textContent = on ? 'Pause' : 'Play';
   };
   playBtn?.addEventListener('click', () => setPlaying(!playing));
-  freeBox?.addEventListener('change', () => {
-    sim.target = freeBox.checked ? null : (Number(angleInput?.value ?? 0) * Math.PI) / 180;
-  });
+
+  const fixed = () => modeInputs.some((i) => i.checked && i.value === 'fixed');
+  const applyMode = () => {
+    if (angleInput) angleInput.disabled = !fixed();
+    sim.target = fixed() ? (Number(angleInput?.value ?? 0) * Math.PI) / 180 : null;
+    updateReadouts();
+  };
+  modeInputs.forEach((i) => i.addEventListener('change', applyMode));
   angleInput?.addEventListener('input', () => {
     const deg = Number(angleInput.value);
-    if (angleOut) angleOut.textContent = `${deg > 0 ? '+' : deg < 0 ? '−' : ''}${Math.abs(deg)}°`;
-    sim.target = (deg * Math.PI) / 180;
-    if (freeBox) freeBox.checked = false;
+    if (angleOut) angleOut.textContent = signed(deg, 0);
+    if (fixed()) sim.target = (deg * Math.PI) / 180;
+  });
+
+  restartBtn?.addEventListener('click', () => {
+    if (warming) return;
+    sim = new TailedCylinderFlow({ initialAngle: Math.PI / 6 });
+    history = [];
+    cdTrace = 0;
+    applyMode();
+    draw();
   });
 
   readColours();
   resize();
   setPlaying(playing);
+  applyMode();
 
   const ro = new ResizeObserver(() => {
     resize();
@@ -285,19 +308,32 @@ export function mountWake(root: HTMLElement): () => void {
   };
   scheme.addEventListener('change', onScheme);
 
+  // Fast-forward past the impulsive start, drawing as it goes, so the first thing anyone
+  // sees settle is the developed wake. The trace then records from the end of the warm-up.
+  // With reduced motion the figure stays paused on that developed frame.
   let warmTimer = 0;
-  if (!playing) {
-    // Reduced motion: develop the wake in the background, then show one still frame.
-    const warm = () => {
-      const start = performance.now();
-      while (performance.now() - start < 12 && sim.t < 30) advance(5);
-      if (sim.t < 30 && !playing) warmTimer = window.setTimeout(warm, 16);
-      draw();
-    };
-    warm();
-  }
+  let warming = true;
+  const autoplay = playing;
+  setPlaying(false);
+  if (playBtn) playBtn.disabled = true;
+  const warm = () => {
+    const start = performance.now();
+    while (performance.now() - start < 28 && sim.t < WARM_T) advance(5);
+    draw();
+    if (sim.t < WARM_T) {
+      warmTimer = window.setTimeout(warm, 0);
+      return;
+    }
+    warming = false;
+    history = history.filter((_, i) => history[i - (i % 2)] >= WARM_T - 2);
+    if (playBtn) playBtn.disabled = false;
+    setPlaying(autoplay);
+    draw();
+  };
+  warm();
 
   const stopLoop = visibleLoop(root, () => {
+    if (warming) return;
     if (playing) {
       const n = Math.max(1, Math.min(24, Math.round(FRAME_BUDGET_MS / msPerStep)));
       const start = performance.now();

@@ -1,17 +1,21 @@
 /* One quiet design, set like a paper: serif display, Inter text, mono for small facts, one ink-blue accent. */
 
 :root {
-  --paper: #f4f1ea;
+  --paper: #f8f7f4;
   --ink: #1b1a17;
   --muted: #67635a;
   --rule: rgba(27, 26, 23, 0.12);
   --rule-strong: rgba(27, 26, 23, 0.24);
+  --control-line: rgba(27, 26, 23, 0.5); /* control outlines, 3:1 on the page */
   --accent: #2340b8;
   --figure-line: rgba(27, 26, 23, 0.26);
   --serif: 'Newsreader', 'Iowan Old Style', Georgia, serif;
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
   --topbar-h: 60px;
+  --tap: 44px;
+  --mono-size: 0.8125rem; /* 13px: the smallest text on the page */
+  --measure: 68ch;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   color-scheme: light;
 }
@@ -23,6 +27,7 @@
     --muted: #9c988f;
     --rule: rgba(233, 230, 223, 0.1);
     --rule-strong: rgba(233, 230, 223, 0.22);
+    --control-line: rgba(233, 230, 223, 0.45);
     --accent: #93a6ff;
     --figure-line: rgba(233, 230, 223, 0.2);
     color-scheme: dark;
@@ -96,7 +101,7 @@ a {
   background: var(--ink);
   color: var(--paper);
   text-decoration: none;
-  border-radius: 999px;
+  border-radius: 4px;
 }
 
 .skip-link:focus {
@@ -116,7 +121,7 @@ a {
 .topbar-inner {
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 28px;
   height: var(--topbar-h);
 }
 
@@ -130,15 +135,18 @@ a {
 
 .nav {
   display: flex;
-  gap: 24px;
+  gap: 22px;
   margin-left: auto;
 }
 
 .nav a {
   position: relative;
+  display: inline-flex;
+  align-items: center;
   color: var(--muted);
   font-size: 0.9rem;
   text-decoration: none;
+  white-space: nowrap;
   transition: color 0.2s;
 }
 
@@ -164,35 +172,75 @@ a {
   transform: scaleX(1);
 }
 
-.topbar-cv {
-  padding: 5px 14px;
-  border: 1px solid var(--rule-strong);
-  border-radius: 999px;
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.08em;
-  text-decoration: none;
-  transition: border-color 0.2s, color 0.2s;
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-left: 22px;
+  border-left: 1px solid var(--rule);
 }
 
-.topbar-cv:hover {
-  border-color: var(--accent);
+.topbar-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: color 0.2s;
+}
+
+.topbar-link:hover {
   color: var(--accent);
 }
 
-@media (max-width: 760px) {
+/* Narrow screens: name and actions on one row, the sections as a sideways-scrolling row below. */
+@media (max-width: 900px) {
+  .topbar-inner {
+    flex-wrap: wrap;
+    height: auto;
+    row-gap: 0;
+    column-gap: 16px;
+    padding-top: 8px;
+  }
+  .topbar-actions {
+    margin-left: auto;
+    padding-left: 0;
+    border-left: 0;
+  }
   .nav {
+    order: 3;
+    flex: 1 0 100%;
+    gap: 20px;
+    margin: 0 -20px;
+    padding: 0 20px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 24px), transparent);
+    mask-image: linear-gradient(90deg, transparent, #000 16px, #000 calc(100% - 24px), transparent);
+  }
+  .nav::-webkit-scrollbar {
     display: none;
   }
-  .topbar-cv {
-    margin-left: auto;
+  .nav a {
+    min-height: var(--tap);
+  }
+  .nav a::after {
+    bottom: 8px;
+  }
+  .topbar-link,
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    min-height: var(--tap);
   }
 }
 
 /* ---------- Hero ---------- */
 
 .hero {
-  padding: clamp(56px, 10vh, 112px) 0 clamp(72px, 12vh, 128px);
+  padding: clamp(40px, 8vh, 88px) 0 clamp(40px, 6vh, 64px);
 }
 
 .hero-grid {
@@ -202,17 +250,8 @@ a {
   align-items: center;
 }
 
-.eyebrow {
-  margin: 0 0 20px;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.75rem;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
-}
-
 .hero-name {
-  margin: 0 0 28px;
+  margin: 0 0 16px;
   font-family: var(--serif);
   font-weight: 400;
   font-size: clamp(3.2rem, 7vw, 5.75rem);
@@ -220,11 +259,25 @@ a {
   letter-spacing: -0.035em;
 }
 
+.hero-role {
+  margin: 0 0 24px;
+  font-size: 1.06rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+
 .hero-tagline {
-  margin: 0 0 36px;
+  margin: 0 0 32px;
   max-width: 33rem;
   font-size: 1.125rem;
   color: color-mix(in srgb, var(--ink) 82%, var(--paper));
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0 0 20px;
 }
 
 .hero-links,
@@ -232,38 +285,74 @@ a {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px 26px;
+  gap: 4px 24px;
   margin: 0;
 }
 
 .btn {
   display: inline-flex;
   align-items: center;
-  padding: 11px 22px;
-  border-radius: 999px;
+  justify-content: center;
+  gap: 8px;
+  min-height: var(--tap);
+  padding: 0 22px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
   background: var(--ink);
   color: var(--paper);
   font-size: 0.95rem;
   font-weight: 500;
   text-decoration: none;
-  transition: background-color 0.2s;
+  transition: background-color 0.2s, border-color 0.2s, color 0.2s;
 }
 
 .btn:hover {
+  border-color: var(--accent);
   background: var(--accent);
 }
 
+.btn-outline {
+  background: none;
+  color: var(--ink);
+  border-color: var(--control-line);
+}
+
+.btn-outline:hover {
+  background: none;
+  color: var(--accent);
+}
+
+.icon {
+  flex: none;
+  width: 0.95em;
+  height: 0.95em;
+  margin-left: 0.2em;
+  vertical-align: -0.1em;
+}
+
+/* Every text link: accent, underlined. The accent means "you can click this". */
 .link {
-  font-size: 0.95rem;
+  color: var(--accent);
   text-decoration: underline;
-  text-decoration-color: var(--rule-strong);
-  text-underline-offset: 4px;
-  transition: text-decoration-color 0.2s, color 0.2s;
+  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.2s;
 }
 
 .link:hover {
-  color: var(--accent);
   text-decoration-color: var(--accent);
+}
+
+/* Links that stand alone in a row; on touch screens they get a full-size target (below). */
+.hero-links .link,
+.contact-links .link,
+.project-links .link,
+.reader-actions .link,
+.paper-links .link,
+.entry-links .link {
+  display: inline-flex;
+  align-items: center;
 }
 
 /* Figure 1 */
@@ -274,6 +363,7 @@ a {
 }
 
 .figure-frame {
+  background: var(--paper);
   border: 1px solid var(--rule-strong);
   border-radius: 4px;
   overflow: hidden;
@@ -305,7 +395,7 @@ a {
   background: color-mix(in srgb, var(--paper) 80%, transparent);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: var(--mono-size);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
@@ -317,7 +407,6 @@ a {
 
 .readout i {
   font-style: normal;
-  opacity: 0.5;
 }
 
 .readout-cd {
@@ -325,20 +414,21 @@ a {
   background: none;
 }
 
-.dash {
-  display: inline-block;
-  width: 16px;
-  vertical-align: middle;
-  border-top: 1px dashed var(--muted);
-}
-
 .readout-cd b {
   color: var(--accent);
 }
 
-/* Without JavaScript the figure can't run, so only the caption shows. */
-html:not(.js) .figure-frame,
-html:not(.js) .figure-controls {
+/* Without JavaScript the figure can't run, so a still image stands in for it. */
+.figure-poster {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.js .figure-poster,
+html:not(.js) .panel,
+html:not(.js) .figure-controls,
+html:not(.js) .js-only {
   display: none;
 }
 
@@ -346,17 +436,18 @@ html:not(.js) .figure-controls {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 20px;
+  gap: 8px 14px;
   margin-top: 12px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 0.75rem;
+  font-size: var(--mono-size);
 }
 
 .ctl-btn {
-  padding: 4px 12px;
-  border: 1px solid var(--rule-strong);
-  border-radius: 999px;
+  min-height: 32px;
+  padding: 0 14px;
+  border: 1px solid var(--control-line);
+  border-radius: 4px;
   background: none;
   color: var(--ink);
   font: inherit;
@@ -369,23 +460,86 @@ html:not(.js) .figure-controls {
   color: var(--accent);
 }
 
-.ctl {
+.ctl-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Free / Fixed: one segmented choice */
+.ctl-mode {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.ctl-mode legend {
+  float: left;
+  margin-right: 8px;
+  padding: 0;
+}
+
+.ctl-mode label:first-of-type span {
+  border-radius: 4px 0 0 4px;
+}
+
+.ctl-mode label:last-of-type span {
+  margin-left: -1px;
+  border-radius: 0 4px 4px 0;
+}
+
+.ctl-mode label {
+  position: relative;
   cursor: pointer;
 }
 
-.ctl input {
+.ctl-mode input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.ctl-mode span {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--control-line);
+  color: var(--ink);
+  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
+}
+
+.ctl-mode input:checked + span {
+  border-color: var(--ink);
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.ctl-mode input:focus-visible + span {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.ctl-range {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ctl-range input {
+  width: 100px;
   margin: 0;
   accent-color: var(--accent);
 }
 
-.ctl-range input {
-  width: 120px;
+.ctl-range input:disabled {
+  opacity: 0.45;
 }
 
-.ctl output {
+.ctl-range output {
   min-width: 3.5ch;
   color: var(--ink);
   font-variant-numeric: tabular-nums;
@@ -411,6 +565,17 @@ html:not(.js) .figure-controls {
   white-space: nowrap;
 }
 
+@media (pointer: coarse) {
+  .ctl-btn,
+  .ctl-mode span {
+    min-height: var(--tap);
+  }
+  .ctl-range input {
+    height: var(--tap);
+    width: 150px;
+  }
+}
+
 @media (max-width: 900px) {
   .hero-grid {
     grid-template-columns: 1fr;
@@ -424,7 +589,7 @@ html:not(.js) .figure-controls {
 /* ---------- Sections ---------- */
 
 .section {
-  padding: 104px 0;
+  padding: 72px 0;
   border-top: 1px solid var(--rule);
   scroll-margin-top: var(--topbar-h);
 }
@@ -448,14 +613,14 @@ html:not(.js) .figure-controls {
 .num {
   display: block;
   margin-bottom: 10px;
-  color: var(--accent);
+  color: var(--muted);
   font-family: var(--mono);
-  font-size: 0.75rem;
+  font-size: var(--mono-size);
   letter-spacing: 0.08em;
 }
 
 .section-body {
-  max-width: 46rem;
+  min-width: 0;
 }
 
 .prose p {
@@ -468,13 +633,11 @@ html:not(.js) .figure-controls {
 }
 
 .sub {
-  margin: 56px 0 12px;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.75rem;
+  margin: 56px 0 14px;
+  font-family: var(--serif);
+  font-size: 1.35rem;
   font-weight: 400;
-  letter-spacing: 0.14em;
-  text-transform: uppercase;
+  letter-spacing: -0.015em;
 }
 
 /* Label / value rows */
@@ -534,7 +697,7 @@ html:not(.js) .figure-controls {
   padding-top: 3px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 0.78rem;
+  font-size: var(--mono-size);
   font-variant-numeric: tabular-nums;
 }
 
@@ -558,6 +721,14 @@ html:not(.js) .figure-controls {
   margin: 0 0 10px;
 }
 
+.entry .tech {
+  margin: 14px 0 0;
+}
+
+.entry .entry-links {
+  margin: 4px 0 0;
+}
+
 .entry .modules {
   margin: 0;
   color: var(--muted);
@@ -567,7 +738,6 @@ html:not(.js) .figure-controls {
 .highlights li {
   position: relative;
   padding-left: 1.4em;
-  color: color-mix(in srgb, var(--ink) 75%, var(--paper));
 }
 
 .highlights li + li {
@@ -613,38 +783,27 @@ html:not(.js) .figure-controls {
   letter-spacing: -0.015em;
 }
 
-.project h3 .num {
-  display: inline;
-  margin: 0 0.9em 0 0;
-  color: var(--muted);
-}
-
 .project p {
   margin: 0;
 }
 
+.project {
+  scroll-margin-top: calc(var(--topbar-h) + 24px);
+}
+
+.tech,
 .project .tech {
   margin-top: 12px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 0.75rem;
+  font-size: var(--mono-size);
   letter-spacing: 0.02em;
 }
 
 .project-links {
   display: flex;
-  gap: 18px;
-  font-size: 0.9rem;
-}
-
-.project-links a {
-  color: var(--accent);
-  text-decoration: none;
-}
-
-.project-links a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
+  gap: 0 20px;
+  font-size: 0.92rem;
 }
 
 /* Research: a paper with a scrolling page reader */
@@ -662,12 +821,56 @@ html:not(.js) .figure-controls {
   margin: 0 0 18px;
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 0.75rem;
+  font-size: var(--mono-size);
   letter-spacing: 0.02em;
 }
 
 .paper-summary {
-  margin: 0 0 28px;
+  margin: 0 0 16px;
+}
+
+.abstract {
+  margin: 0 0 24px;
+  border-top: 1px solid var(--rule);
+  border-bottom: 1px solid var(--rule);
+}
+
+.abstract summary {
+  display: flex;
+  align-items: center;
+  color: var(--accent);
+  padding: 12px 0;
+  font-weight: 500;
+  cursor: pointer;
+  list-style: none;
+}
+
+.abstract summary::-webkit-details-marker {
+  display: none;
+}
+
+.abstract summary::after {
+  content: '';
+  width: 7px;
+  height: 7px;
+  margin-left: 10px;
+  border-right: 1.5px solid currentColor;
+  border-bottom: 1.5px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+  transition: transform 0.3s var(--ease-out);
+}
+
+.abstract[open] summary::after {
+  transform: translateY(2px) rotate(-135deg);
+}
+
+.abstract p {
+  margin: 0 0 20px;
+  font-family: var(--serif);
+  font-size: 1.06rem;
+  line-height: 1.6;
+  letter-spacing: 0;
+  hyphens: auto;
 }
 
 .reader {
@@ -682,11 +885,11 @@ html:not(.js) .figure-controls {
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
-  gap: 6px 20px;
-  padding: 10px 14px;
+  gap: 0 20px;
+  padding: 8px 14px;
   border-bottom: 1px solid var(--rule);
   font-family: var(--mono);
-  font-size: 0.75rem;
+  font-size: var(--mono-size);
   color: var(--muted);
 }
 
@@ -698,25 +901,18 @@ html:not(.js) .figure-controls {
 
 .reader-actions {
   display: flex;
-  gap: 18px;
+  gap: 0 20px;
+  font-family: var(--sans);
+  font-size: 0.85rem;
 }
 
-.reader-actions a {
-  color: var(--accent);
-  text-decoration: none;
-}
-
-.reader-actions a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
 
 .reader-scroll {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 16px;
-  height: min(78vh, 880px);
+  height: min(62vh, 560px);
   padding: 20px;
   overflow-y: auto;
   background: color-mix(in srgb, var(--ink) 6%, var(--paper));
@@ -736,16 +932,65 @@ html:not(.js) .figure-controls {
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
-.paper-links {
-  margin: 16px 0 0;
-  font-size: 0.95rem;
+.reader-more {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  max-width: 720px;
+  padding: 28px 20px;
+  border: 1px dashed var(--rule-strong);
+  border-radius: 4px;
+  color: var(--accent);
+  font-weight: 500;
+  text-decoration: none;
+}
+
+.on-narrow {
+  display: none;
 }
 
 @media (max-width: 600px) {
+  .on-wide {
+    display: none;
+  }
+  .on-narrow {
+    display: inline;
+  }
+}
+
+.reader-more:hover {
+  border-color: var(--accent);
+}
+
+.reader-more-sub {
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+}
+
+.paper-links {
+  margin: 8px 0 0;
+}
+
+/* On phones the pages are too small to read, so show the title page in the page's own
+   scroll (no nested scroller to trap a thumb), then hand over to the PDF. */
+@media (max-width: 600px) {
   .reader-scroll {
-    height: 72vh;
+    height: auto;
+    overflow: visible;
     padding: 10px;
     gap: 10px;
+  }
+  .reader-scroll img[data-page]:nth-of-type(n + 2) {
+    display: none;
+  }
+  .reader-count {
+    display: none;
   }
 }
 
@@ -758,9 +1003,22 @@ html:not(.js) .figure-controls {
   font-size: 1.06rem;
 }
 
+.contact-email-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  margin: 0 0 32px;
+}
+
+.copy-status {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
 .contact-email {
-  display: inline-block;
-  margin-bottom: 36px;
+  display: inline-flex;
+  align-items: center;
   font-family: var(--serif);
   font-size: clamp(1.8rem, 4.4vw, 3rem);
   line-height: 1.2;
@@ -784,8 +1042,14 @@ html:not(.js) .figure-controls {
   border-top: 1px solid var(--rule);
   color: var(--muted);
   font-family: var(--mono);
-  font-size: 0.72rem;
+  font-size: var(--mono-size);
   letter-spacing: 0.04em;
+}
+
+.footer .link {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--sans);
 }
 
 .footer-inner {
@@ -799,7 +1063,7 @@ html:not(.js) .figure-controls {
 
 @media (max-width: 860px) {
   .section {
-    padding: 72px 0;
+    padding: 48px 0;
   }
   .section-grid {
     grid-template-columns: 1fr;
@@ -821,9 +1085,9 @@ html:not(.js) .figure-controls {
   }
 }
 
-/* Entrances: only hidden once JS is known to be running, so the page reads fine without it. */
+/* Entrances: only hidden once main.ts is running, so the page reads in full without it. */
 
-.js .reveal {
+.reveal-ready .reveal {
   opacity: 0;
   transform: translateY(16px);
   transition:
@@ -831,7 +1095,7 @@ html:not(.js) .figure-controls {
     transform 0.8s var(--ease-out);
 }
 
-.js .reveal.in {
+.reveal-ready .reveal.in {
   opacity: 1;
   transform: none;
 }
@@ -840,7 +1104,7 @@ html:not(.js) .figure-controls {
   html {
     scroll-behavior: auto;
   }
-  .js .reveal {
+  .reveal-ready .reveal {
     opacity: 1;
     transform: none;
     transition: none;
@@ -852,23 +1116,221 @@ html:not(.js) .figure-controls {
   }
 }
 
-/* ---------- Page background: contour lines drawn by background.ts ---------- */
-
-/* The canvas sits between the html ground and the content, so body stays transparent. */
-.js body {
-  background: transparent;
+/* The top bar grows to two rows on narrow screens; anchored sections clear it. */
+@media (max-width: 900px) {
+  .section {
+    scroll-margin-top: 104px;
+  }
 }
 
-.page-bg {
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  z-index: -1;
-  pointer-events: none;
+/* ---------- Reading text: set in the serif, like the paper it sits beside ---------- */
+
+.prose p,
+.paper-summary,
+.entry > div > p:not(.entry-org, .tech, .modules, .entry-links),
+.highlights li,
+.project > p:not(.tech),
+.contact-text,
+.figure figcaption {
+  font-family: var(--serif);
+  letter-spacing: 0;
 }
 
-/* Data panels keep a solid ground so contours never run under them. */
-.figure-frame {
-  background: var(--paper);
+.prose p,
+.paper-summary,
+.entry > div > p:not(.entry-org, .tech, .modules, .entry-links),
+.project > p:not(.tech),
+.contact-text {
+  max-width: var(--measure);
+  font-size: 1.125rem;
+  line-height: 1.6;
+}
+
+.highlights li {
+  max-width: var(--measure);
+  font-size: 1.06rem;
+}
+
+.figure figcaption {
+  font-size: 0.98rem;
+}
+
+/* Subscripts (C_D) must not open up the line they sit on. */
+sub {
+  line-height: 0;
+  vertical-align: -0.25em;
+}
+
+.math {
+  font-size: 1.04em;
+}
+
+/* Paper pages are white; on a dark page, take the glare off. */
+@media (prefers-color-scheme: dark) {
+  .reader-scroll img {
+    filter: brightness(0.86);
+  }
+}
+
+/* Without JavaScript the page counter can't move, so leave it out. */
+html:not(.js) .reader-count {
+  display: none;
+}
+
+/* Phone: the figure controls as two deliberate rows, play state above and the tail below. */
+@media (max-width: 600px) {
+  .figure-controls {
+    gap: 10px 12px;
+  }
+  .figure-controls::before {
+    content: '';
+    order: 3;
+    flex-basis: 100%;
+  }
+  [data-play] {
+    order: 1;
+  }
+  [data-restart] {
+    order: 2;
+    margin-left: auto;
+  }
+  .ctl-mode {
+    order: 4;
+  }
+  .ctl-range {
+    order: 5;
+    flex: 1;
+  }
+  .ctl-range input {
+    flex: 1;
+    width: auto;
+    min-width: 0;
+  }
+}
+
+.contact-email {
+  font-size: clamp(1.6rem, 3.2vw, 2.25rem);
+}
+
+/* ---------- Print: the whole page, in reading order, without the interactive parts ---------- */
+
+@media print {
+  .reveal,
+  .reveal-ready .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  .topbar,
+  .skip-link,
+  .figure-controls,
+  .copy-status,
+  [data-copy],
+  .abstract summary,
+  .reader-bar,
+  .reader-scroll {
+    display: none !important;
+  }
+  .abstract > p {
+    display: block;
+  }
+  .reader::after {
+    content: 'Full paper: https://arei1997.github.io/research/edge-intensity.pdf';
+    display: block;
+    padding: 10px 14px;
+  }
+  .reader {
+    border-color: var(--rule);
+  }
+  .section {
+    padding: 32px 0;
+    break-inside: avoid-page;
+  }
+  .hero {
+    padding: 0 0 24px;
+  }
+  .link::after {
+    content: ' (' attr(href) ')';
+    color: var(--muted);
+    font-size: 0.85em;
+  }
+  .link[href^='#']::after {
+    content: '';
+  }
+}
+
+/* ---------- More projects: two columns of ruled entries (no boxes) ---------- */
+
+.project .project-status {
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-family: var(--mono);
+  font-size: var(--mono-size);
+}
+
+.project-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 40px;
+}
+
+.project-grid .project,
+.project-grid .project:first-child {
+  display: flex;
+  flex-direction: column;
+  padding: 24px 0 28px;
+  border-top: 1px solid var(--rule);
+}
+
+.project-grid .project-head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+  margin-bottom: 6px;
+}
+
+.project-grid .project-links {
+  order: 2;
+}
+
+.project-grid .project > p:not(.tech, .project-status) {
+  font-size: 1.03rem;
+}
+
+.project-grid .tech {
+  margin-top: auto;
+  padding-top: 12px;
+}
+
+@media (max-width: 760px) {
+  .project-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ---------- Touch screens: full-size targets for links that stand alone ---------- */
+
+@media (pointer: coarse) {
+  .hero-links .link,
+  .contact-links .link,
+  .project-links .link,
+  .reader-actions .link,
+  .paper-links .link,
+  .entry-links .link,
+  .abstract summary,
+  .contact-email,
+  .footer .link {
+    min-height: var(--tap);
+  }
+  .reader-bar {
+    padding-top: 2px;
+    padding-bottom: 2px;
+  }
+}
+
+/* Desktop: the section title rides down its column as a running header. */
+@media (min-width: 861px) {
+  .section-title {
+    position: sticky;
+    top: calc(var(--topbar-h) + 32px);
+  }
 }
