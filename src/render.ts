@@ -88,6 +88,30 @@ function header() {
   </header>`;
 }
 
+/** Wide screens only: a journal-style left margin with the name, contents and the two actions. */
+function margin() {
+  return `
+  <aside class="margin" aria-label="Contents and contact">
+    <a class="margin-name" href="#top">${esc(profile.name)}</a>
+    <p class="margin-role">${esc(profile.role)}</p>
+    <nav class="toc" aria-label="Contents">
+      <ol>
+        ${SECTIONS.map(
+          (s, i) =>
+            `<li><a href="#${s.id}" data-nav="${s.id}"><span class="toc-num" aria-hidden="true">§${i + 1}</span>${s.title}</a></li>`,
+        ).join('')}
+      </ol>
+    </nav>
+    <div class="margin-foot">
+      <div class="margin-actions">
+        ${profile.cv ? download('Download CV', profile.cv, profile.cvName, 'btn') : ''}
+        <a class="btn btn-outline" href="#contact">Email me</a>
+      </div>
+      ${socialLinks('margin-links')}
+    </div>
+  </aside>`;
+}
+
 function hero() {
   const rl = projects.find((p) => /flow control/i.test(p.title));
   return `
@@ -307,6 +331,7 @@ export function renderPage() {
   return `
   <a class="skip-link" href="#main">Skip to content</a>
   ${header()}
+  ${margin()}
   <main id="main">
     ${hero()}
     ${about()}
