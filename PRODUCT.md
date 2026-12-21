@@ -8,13 +8,13 @@ web
 
 ## Users
 Two audiences, weighted equally:
-- **Acal;.#demics**: PhD supervisors, researchers and future collaborators judging the quality of Arei's research and mathematics.
+- **Academics**: PhD supervisors, researchers and future collaborators judging the quality of Arei's research and mathematics.
 - **Industry hiring**: recruiters and engineering managers judging Arei as a software engineer or ML engineer.
 
 Typical situation: a single visit, often from a link in an email, an application or the CV, with a few minutes to decide whether to follow up.
 
 ## Product Purpose
-The personal site of Arei Mohammed: a software engineer (Mercator Digital / HMRC) with an aerospace background, who starts a PhD in Computer Science at the University of Manchester in April 2027 (LLMs for code generation in test-only development; supervisor Suzanne Embury).
+The personal site of Arei Mohammed: an SC-cleared software engineer and AI engineer at Mercator Digital (previously on HMRC's critical national infrastructure) with an aeronautical engineering background, who starts a PhD in Computer Science at the University of Manchester in April 2027 (LLMs for code generation in test-only development; supervisor Suzanne Embury).
 
 It is working if a visitor leaves having **emailed Arei** or **downloaded the CV**.
 
@@ -33,7 +33,7 @@ An engineer moving into research, who shows depth through working artefacts rath
 - One page: About, Experience, Research, Projects, Education, Skills, Contact.
 - Figure 1 is a real-time D2Q9 lattice Boltzmann solver (Re 150) with a free or driven flap and a C_D trace. It must stay physically honest, so don't fake the numbers.
 - The research reader is a scrollable stack of pre-rendered PDF page images (`scripts/paper-pages.sh`), with open/download links to the PDF.
-- The CV is at `public/cv.pdf`. The single source of copy is `src/content.ts`.
+- The CV is at `public/cv.pdf`. The single source of copy is `src/content.ts`, and it must agree with the CV: the CV is the source of truth for titles, dates, metrics and credentials.
 - No AI-tool attribution anywhere in the code, commits or site.
 
 ## Brand Commitments

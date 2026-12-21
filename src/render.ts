@@ -66,7 +66,7 @@ function section(id: SectionId, body: string) {
 const actions = (withEmail: boolean) => `
         <div class="actions">
           ${profile.cv ? download('Download CV', profile.cv, profile.cvName, 'btn') : ''}
-          ${withEmail ? `<a class="btn btn-outline" href="#contact">Email me</a>` : ''}
+          ${withEmail ? `<a class="btn btn-outline" href="mailto:${esc(profile.email)}">Email me</a>` : ''}
         </div>`;
 
 const socialLinks = (cls: string) =>
@@ -81,7 +81,7 @@ function header() {
         ${SECTIONS.map((s) => `<a href="#${s.id}" data-nav="${s.id}">${s.title}</a>`).join('')}
       </nav>
       <div class="topbar-actions">
-        <a class="topbar-link" href="#contact">Email</a>
+        <a class="topbar-link" href="mailto:${esc(profile.email)}">Email</a>
         ${profile.cv ? download('CV', profile.cv, profile.cvName, 'topbar-link') : ''}
       </div>
     </div>
@@ -105,7 +105,7 @@ function margin() {
     <div class="margin-foot">
       <div class="margin-actions">
         ${profile.cv ? download('Download CV', profile.cv, profile.cvName, 'btn') : ''}
-        <a class="btn btn-outline" href="#contact">Email me</a>
+        <a class="btn btn-outline" href="mailto:${esc(profile.email)}">Email me</a>
       </div>
       ${socialLinks('margin-links')}
     </div>
@@ -133,7 +133,7 @@ function hero() {
           </div>
           <div class="panel panel-trace">
             <canvas class="trace" aria-hidden="true"></canvas>
-            <p class="readout readout-cd" aria-hidden="true">C<sub>D</sub> = <b data-cd>—</b></p>
+            <p class="readout readout-cd" aria-hidden="true">C<sub>D</sub> = <b data-cd>—</b> <i>·</i> <span class="dash"></span> thesis mean 1.65</p>
           </div>
         </div>
         <div class="figure-controls">
@@ -152,7 +152,7 @@ function hero() {
         </div>
         <figcaption>
           <b>Figure 1.</b> Vortex shedding behind a cylinder with a hinged tail at <span class="math">Re = 150</span>,
-          the set-up of my undergraduate thesis in aerospace engineering: vorticity above, drag coefficient <span class="math">C<sub>D</sub></span> recorded below, against the thesis’s mean of 1.65.
+          the set-up of my undergraduate thesis in aeronautical engineering: vorticity above, drag coefficient <span class="math">C<sub>D</sub></span> recorded below, against the thesis’s mean of 1.65.
           The tail swings on a torsional spring, driven by the wake.
           <span class="js-only">Set the tail to <i>Fixed</i> and move the slider to hold it still${
             rl ? `, as the RL agent in my <a class="link" href="#${slug(rl.title)}">flow-control project</a> learned to,` : ','
@@ -174,29 +174,45 @@ function about() {
   );
 }
 
-function work() {
-  return section(
-    'experience',
-    `
-    <ol class="entries">
-      ${experience
-        .map(
-          (job) => `
+const techLine = (tech?: string[]) => (tech?.length ? `<p class="tech">${esc(tech.join(' · '))}</p>` : '');
+
+/** Dates in the first column, the work in the second; on very wide screens the tech line and links
+    move into a third, side-note column. */
+function job(j: (typeof experience)[number]) {
+  const side = techLine(j.tech) + (j.repo ? `<p class="entry-links">${link('Source', j.repo, { srExtra: `for the ${esc(j.company)} project` })}</p>` : '');
+  return `
         <li class="entry">
-          <p class="entry-period">${esc(job.period)}</p>
-          <div>
-            <h3>${esc(job.role)}</h3>
-            <p class="entry-org">${esc(job.company)}${job.location ? `, ${esc(job.location)}` : ''}</p>
-            <p>${esc(job.summary)}</p>
-            <ul class="highlights">${job.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>
-            <p class="tech">${esc(job.tech.join(' · '))}</p>
-            ${job.repo ? `<p class="entry-links">${link('Source', job.repo, { srExtra: `for the ${esc(job.company)} project` })}</p>` : ''}
+          <p class="entry-period">${esc(j.period)}</p>
+          <div class="entry-main">
+            <h3>${esc(j.role)}</h3>
+            <p class="entry-org">${esc(j.company)}${j.location ? `, ${esc(j.location)}` : ''}</p>
+            ${j.summary ? `<p>${esc(j.summary)}</p>` : ''}
+            ${j.highlights?.length ? `<ul class="highlights">${j.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
           </div>
-        </li>`,
-        )
-        .join('')}
-    </ol>`,
-  );
+          ${side ? `<div class="entry-side">${side}</div>` : ''}
+          ${
+            j.engagements?.length
+              ? `<ol class="engagements">${j.engagements
+                  .map(
+                    (e) => `
+            <li class="entry entry-sub">
+              <p class="entry-period">${esc(e.period)}</p>
+              <div class="entry-main">
+                <h4>${esc(e.name)}</h4>
+                <ul class="highlights">${e.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>
+              </div>
+              ${e.tech?.length ? `<div class="entry-side">${techLine(e.tech)}</div>` : ''}
+            </li>`,
+                  )
+                  .join('')}
+          </ol>`
+              : ''
+          }
+        </li>`;
+}
+
+function work() {
+  return section('experience', `<ol class="entries">${experience.map(job).join('')}</ol>`);
 }
 
 function researchList() {
@@ -288,7 +304,7 @@ function schooling() {
           <div>
             <h3>${esc(e.degree)}</h3>
             <p class="entry-org">${esc(e.school)}</p>
-            ${e.project ? `<p class="entry-project">${esc(e.project)}</p>` : ''}
+            ${e.project ? `<p class="entry-project">${esc(e.project)}${e.projectLink ? ` ${link('See the project', e.projectLink)}` : ''}</p>` : ''}
             ${e.modules ? `<p class="modules">${esc(e.modules)}</p>` : ''}
           </div>
         </li>`,
@@ -322,7 +338,7 @@ function footer() {
   <footer class="footer">
     <div class="wrap footer-inner">
       <span>© ${new Date().getFullYear()} ${esc(profile.name)}</span>
-      <span>Plain TypeScript, rendered at build time. ${link('Source for this site', 'https://github.com/Arei1997/Arei1997.github.io')}</span>
+      <span>Updated December 2026 · plain TypeScript, rendered at build time. ${link('Source for this site', 'https://github.com/Arei1997/Arei1997.github.io')}</span>
     </div>
   </footer>`;
 }

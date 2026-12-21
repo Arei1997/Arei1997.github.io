@@ -163,7 +163,8 @@ export function mountWake(root: HTMLElement): () => void {
     // so tick labels never land beside the thesis line with a different value.
     let lo = 1.4, hi = 1.9;
     for (let i = 0; i < history.length; i += 2) {
-      if (history[i] < t0) continue;
+      // The impulsive start (before the warm-up ends) would stretch the scale over a spike.
+      if (history[i] < t0 || history[i] < WARM_T - 2) continue;
       lo = Math.min(lo, Math.floor(history[i + 1] * 10) / 10);
       hi = Math.max(hi, Math.ceil(history[i + 1] * 10) / 10);
     }
@@ -201,9 +202,6 @@ export function mountWake(root: HTMLElement): () => void {
     tctx.lineTo(w - padR, Y(THESIS_CD));
     tctx.stroke();
     tctx.restore();
-    tctx.textAlign = 'right';
-    tctx.textBaseline = 'bottom';
-    tctx.fillText('thesis 1.65', w - padR, Y(THESIS_CD) - 3);
 
     // The recorded drag.
     tctx.save();
@@ -281,13 +279,15 @@ export function mountWake(root: HTMLElement): () => void {
     if (fixed()) sim.target = (deg * Math.PI) / 180;
   });
 
+  // Restart begins again from rest and goes through the same warm-up as the first load.
   restartBtn?.addEventListener('click', () => {
     if (warming) return;
+    const resume = playing;
     sim = new TailedCylinderFlow({ initialAngle: Math.PI / 6 });
     history = [];
     cdTrace = 0;
     applyMode();
-    draw();
+    warmUp(resume);
   });
 
   readColours();
@@ -312,25 +312,33 @@ export function mountWake(root: HTMLElement): () => void {
   // sees settle is the developed wake. The trace then records from the end of the warm-up.
   // With reduced motion the figure stays paused on that developed frame.
   let warmTimer = 0;
-  let warming = true;
-  const autoplay = playing;
-  setPlaying(false);
-  if (playBtn) playBtn.disabled = true;
-  const warm = () => {
-    const start = performance.now();
-    while (performance.now() - start < 28 && sim.t < WARM_T) advance(5);
-    draw();
-    if (sim.t < WARM_T) {
-      warmTimer = window.setTimeout(warm, 0);
-      return;
+  let warming = false;
+  function warmUp(resume: boolean) {
+    warming = true;
+    playing = false;
+    if (playBtn) {
+      playBtn.disabled = true;
+      playBtn.textContent = 'Starting…';
     }
-    warming = false;
-    history = history.filter((_, i) => history[i - (i % 2)] >= WARM_T - 2);
-    if (playBtn) playBtn.disabled = false;
-    setPlaying(autoplay);
-    draw();
-  };
-  warm();
+    restartBtn?.setAttribute('disabled', '');
+    const step = () => {
+      const start = performance.now();
+      while (performance.now() - start < 28 && sim.t < WARM_T) advance(5);
+      draw();
+      if (sim.t < WARM_T) {
+        warmTimer = window.setTimeout(step, 0);
+        return;
+      }
+      warming = false;
+      history = history.filter((_, i) => history[i - (i % 2)] >= WARM_T - 2);
+      if (playBtn) playBtn.disabled = false;
+      restartBtn?.removeAttribute('disabled');
+      setPlaying(resume);
+      draw();
+    };
+    step();
+  }
+  warmUp(playing);
 
   // Watch the panels, not the <figure>: on wide screens the figure is display: contents (its
   // parts sit in the hero grid), so it has no box of its own and would never count as on screen.

@@ -11,16 +11,25 @@ export interface Row {
   value: string;
 }
 
+/** A project or line of work inside a job (e.g. one client engagement), shown nested under it. */
+export interface Engagement {
+  name: string;
+  period: string;
+  highlights: string[];
+  tech?: string[];
+}
+
 export interface Experience {
   role: string;
   company: string;
   period: string;
   location?: string;
-  summary: string;
-  highlights: string[];
-  tech: string[];
+  summary?: string;
+  highlights?: string[];
+  tech?: string[];
   /** Optional link to code from this role. */
   repo?: string;
+  engagements?: Engagement[];
 }
 
 export interface Education {
@@ -29,6 +38,8 @@ export interface Education {
   period: string;
   /** Optional project line, shown above the modules (e.g. a thesis or PhD topic). */
   project?: string;
+  /** Optional in-page link for the project line, e.g. to the matching project entry. */
+  projectLink?: string;
   modules?: string;
 }
 
@@ -75,14 +86,14 @@ export interface SkillGroup {
 export const profile = {
   name: 'Arei Mohammed',
   initials: 'AM',
-  role: 'Software engineer · Incoming PhD, University of Manchester',
-  location: 'Manchester, UK',
+  role: 'Software engineer · AI engineering · Active SC clearance',
+  location: 'Stockport, Greater Manchester',
   /** Final public URL, no trailing slash — used for SEO tags. */
   siteUrl: 'https://arei1997.github.io',
   /** GoatCounter site code (the "xyz" in xyz.goatcounter.com). Stats are private to your dashboard. Leave empty to disable. */
   goatcounter: '',
   tagline:
-    'I build and look after critical HMRC systems. In April 2027 I start a PhD at the University of Manchester on using LLMs to write code from tests.',
+    'Software engineer at Mercator Digital, where I spent over two years on HMRC’s critical national infrastructure and now build a serverless fixtures scheduler on AWS. In April 2027 I start a PhD at the University of Manchester on using LLMs to write code from tests.',
   email: 'arei1997@hotmail.co.uk',
   /** Put a PDF in /public (e.g. public/cv.pdf) and set this to '/cv.pdf'. Leave empty to hide the button. */
   cv: '/cv.pdf',
@@ -93,11 +104,17 @@ export const profile = {
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/arei1/' },
   ] satisfies Link[],
   about: [
-    "I work on HMRC critical national infrastructure, including NCTS and Platform Automation. I write Java and Scala APIs with the Play Framework, and I also look after the automation robots that process a lot of HMRC's data cases. I like writing tests first, and I don't mind explaining technical things to people who don't code.",
-    "I did a BEng in Aerospace Engineering before moving into software with an MSc in Computer Science at UCL. I've also trained a reinforcement learning agent to reduce drag in a CFD simulation, which is about as close as those two degrees get. In my spare time I study AI theory, build AI apps, and teach Java to junior developers.",
+    "I'm a software engineer at Mercator Digital. For over two years I built and ran microservices on HMRC's critical national infrastructure: Scala APIs with the Play Framework for NCTS, then the automation platform behind 75+ production robots. I now work on a serverless Scala fixtures scheduler on AWS. I like writing tests first, and I don't mind explaining technical things to people who don't code.",
+    "I did a BEng in Aeronautical Engineering before moving into software with an MSc in Computer Science at UCL. My BEng thesis trained a reinforcement learning agent to reduce drag in a CFD simulation, which is about as close as those two degrees get. Outside work I build generative AI applications in Python and TypeScript, using RAG, tool calling and LLM evaluation.",
   ],
   facts: [
-    { label: 'Current role', value: 'Software engineer, Mercator Digital / HMRC' },
+    { label: 'Current role', value: 'Software engineer, Mercator Digital' },
+    { label: 'Based in', value: 'Stockport, Greater Manchester' },
+    { label: 'Clearance', value: 'Active SC clearance' },
+    {
+      label: 'Certifications',
+      value: 'AWS Certified Machine Learning Engineer – Associate · Cognigy Certified Implementation Engineer',
+    },
   ] satisfies Row[],
   interests: [
     {
@@ -119,61 +136,71 @@ export const profile = {
 
 export const experience: Experience[] = [
   {
-    role: 'Automation Engineer / RPA Developer',
-    company: 'HMRC',
-    period: 'Feb 2026 – Present',
-    location: 'London, UK',
-    summary:
-      'I build and maintain the automation robots that handle high-volume work in Self Assessment, Fraud and Pensions. I also use SQL and real-time automation to improve HMRC’s data collection.',
-    highlights: [
-      "Cut the failure rate of HMRC's most important automation machine from 16% to 4%.",
-      'Look after more than 75 production robots: spotting failures, fixing them and keeping them running.',
-      'Manage and write the SQL databases and scripts behind the automation platform.',
-      'Build reports in IBM Cognos so senior stakeholders can see how the robots are performing.',
-    ],
-    tech: ['NiCE Automation Studio', 'SQL', 'IBM Cognos', 'RPA'],
-  },
-  {
     role: 'Software Engineer',
     company: 'Mercator Digital',
     period: 'Jul 2024 – Present',
     location: 'London, UK',
-    summary:
-      "I'm in the HMRC NCTS team, building the Scala APIs that validate, convert and route goods moving under the Common Transit Convention.",
-    highlights: [
-      'Led parts of the Scala 3 migration across several HMRC microservices without breaking existing clients.',
-      'Led the framework version migration across the NCTS API services.',
-      "Wrote a Python tool that turns the specifications into pages on HMRC's live developer portal. It parses thousands of conditional statements so external developers can read them.",
-      'Worked on the Pension Scheme Return and CDS Reimbursement Claim front ends: accessibility fixes, Welsh translations and new user journeys.',
+    engagements: [
+      {
+        name: 'Football Fixtures Scheduler',
+        period: 'Nov 2026 – Present',
+        highlights: [
+          'Building an end-to-end serverless Scala backend that produces football league fixture schedules with constraint-based solvers, on AWS Lambda and S3 with Terraform and GitHub Actions CI/CD.',
+          'Built a code generator that turns the API’s Scala JSON schemas into TypeScript types, so API clients get compile-time type safety that stays in sync with the backend. Snapshot tests surface any API contract change in code review.',
+        ],
+        tech: ['Scala', 'AWS Lambda', 'S3', 'Terraform', 'GitHub Actions', 'TypeScript'],
+      },
+      {
+        name: 'HMRC Automation Platform',
+        period: 'Feb 2026 – Nov 2026',
+        highlights: [
+          'Cut the technical failure rate of HMRC’s most business-critical automation from 16% to 9%.',
+          'Monitored and supported 75+ production robots handling sensitive taxpayer data across Self Assessment, Fraud and Pensions, and reported reliability and failure trends to senior stakeholders.',
+        ],
+      },
+      {
+        name: 'NCTS (New Computerised Transit System)',
+        period: 'Jul 2024 – Feb 2026',
+        highlights: [
+          'Developed and maintained critical national infrastructure REST APIs and microservices in Scala and the Play Framework, covering message validation, conversion and routing.',
+          'Built a Python pipeline that turns the NCTS Phase 6 Technical Interface Specification into developer documentation on the live HMRC Developer Hub, parsing complex business rules so external developers can integrate with NCTS.',
+          'Improved MongoDB query performance by designing a compound index following the equality-sort-range rule and making result ordering deterministic.',
+          'Led parts of the Scala 3 migration across several of HMRC’s open-source microservices, and refactored over 6,000 lines of legacy code from the NCTS auditing service.',
+          'Worked in Agile/Scrum teams, contributing to design, estimation, code review and documentation.',
+        ],
+        tech: ['Scala', 'Play Framework', 'Python', 'MongoDB', 'Microservices'],
+      },
+      {
+        name: 'Java Developer Training & Mentoring',
+        period: 'Alongside delivery work',
+        highlights: [
+          'Designed and delivered a hands-on Java curriculum for junior developer cohorts (TDD, SOLID, Spring Boot), and mentored new engineers through onboarding and code review.',
+        ],
+        tech: ['Java', 'Spring Boot', 'TDD'],
+      },
     ],
-    tech: ['Scala', 'Play Framework', 'Python', 'Java', 'Microservices', 'TDD'],
   },
   {
-    role: 'Software Engineering Intern',
+    role: 'Software Engineer Intern',
     company: 'IBM',
     period: 'Jul 2023 – Sep 2023',
     location: 'London, UK',
-    summary:
-      'Alongside my thesis, I built a grocery app that people with dysarthric speech could use with their voice.',
     highlights: [
-      'Added IBM Watson speech recognition to a React app so it could be used entirely by voice.',
-      'Trained and deployed the Watson actions on IBM Cloud.',
-      'Built the app and its product API from scratch, and presented progress to senior stakeholders.',
+      'Built a Python and React application with its API from scratch, and trained IBM Watson NLP models on real data from stroke patients so users with speech impairments could operate it by voice.',
+      'Deployed the models on IBM Cloud and presented progress to senior stakeholders.',
     ],
-    tech: ['React', 'IBM Watson', 'IBM Cloud', 'Node.js', 'Machine Learning'],
+    tech: ['Python', 'React', 'IBM Watson', 'IBM Cloud'],
     repo: 'https://github.com/Arei1997/IBM-Watson-speech-chatbot',
   },
   {
-    role: 'Software Engineering Intern',
+    role: 'Software Engineering Research Intern',
     company: 'City, University of London',
     period: 'Jun 2021 – Sep 2021',
     location: 'London, UK',
-    summary: 'I built analysis tools for turbojet and energy research, working with professors and PhD students.',
     highlights: [
-      'Wrote a Python tool for analysing the Brayton cycle, which made the cycle efficiency modelling more accurate.',
-      'Built a tool that maps energy use across densely populated countries from Excel and JSON data, saving around 40 hours of research time.',
+      'Built a Python data visualisation tool combining Excel and JSON sources to map jet engine energy usage across East Asia, saving the researchers an estimated 40 hours.',
     ],
-    tech: ['Python', 'Thermodynamics', 'Data visualisation'],
+    tech: ['Python', 'Data visualisation'],
   },
 ];
 
@@ -183,18 +210,21 @@ export const education: Education[] = [
     degree: 'PhD Computer Science',
     period: 'From Apr 2027',
     project:
-      'Exploring the use of LLMs for code generation in Test-Only Development, supervised by Suzanne Embury. Test-Only Development is a variant of TDD in which the developer writes only the failing unit tests and a driver writes the code that makes them pass; the project asks whether code-generating LLMs can make that driver cover far more cases, and take on the refactoring step too.',
+      'Thesis: Exploring the use of LLMs for Code Generation in Test-Only Development, supervised by Suzanne Embury. Test-Only Development is a variant of TDD in which the developer writes only the failing unit tests and a driver writes the code that makes them pass; the project asks whether code-generating LLMs can make that driver cover far more cases, and take on the refactoring step too.',
   },
   {
     school: 'UCL, University College London',
     degree: 'MSc Computer Science',
-    period: '2022 – 2023',
+    period: 'Sep 2022 – Sep 2023',
+    project: 'Thesis: a voice assistant combining speech recognition with NLP intent classification and slot filling.',
     modules: 'Databases · Functional Programming · Algorithms · Computer Architecture · Software Engineering',
   },
   {
     school: 'City, University of London',
-    degree: 'BEng Aerospace Engineering',
-    period: '2019 – 2022',
+    degree: 'BEng Aeronautical Engineering',
+    period: 'Sep 2019 – May 2022',
+    project: 'Thesis: Deep Reinforcement Learning for Active Flow Control around a Circular Cylinder.',
+    projectLink: '#deep-rl-for-active-flow-control',
     modules: 'Aerodynamics · Structural Mechanics · Control Systems · Machine Learning · Mathematics',
   },
 ];
@@ -240,9 +270,10 @@ export const projects: Project[] = [
   {
     title: 'Trading Thesis AI',
     description:
-      "You write down a trading thesis and the app watches the news for anything that affects it. Each relevant story goes to Claude, which sends back a structured verdict: direction, confidence, suggested action and risks. News comes in from Polygon, Finnhub and RSS, Redis filters out duplicates, a BullMQ queue runs the evaluations, and you get an email when confidence passes your threshold.",
-    tech: ['TypeScript', 'Next.js', 'Node.js', 'PostgreSQL', 'Redis', 'Claude API'],
+      'A full-stack generative AI application that evaluates live financial news against user-defined theses and returns structured verdicts through Claude tool calling. News arrives over REST, WebSocket and RSS; Redis deduplication cuts redundant LLM calls; a BullMQ queue retries with exponential backoff; and RAG grounds each evaluation, with Langfuse tracing and evaluation measuring output quality across prompt versions.',
+    tech: ['TypeScript', 'Express', 'Next.js', 'React', 'PostgreSQL', 'Redis', 'BullMQ', 'RAG', 'Langfuse', 'Claude API'],
     repo: 'https://github.com/Arei1997/trading-thesis-ai',
+    featured: true,
   },
   {
     title: 'Brain Tumour Detection',
@@ -254,9 +285,15 @@ export const projects: Project[] = [
   {
     title: 'Piano Teacher',
     description:
-      "An app for learning piano songs one key at a time. It shows the sheet music and lights up the keys to press. It can arrange a song for you or read a photo of sheet music, works with a MIDI keyboard, and has a falling-notes game mode and an AI teacher you can ask about the bar you're on.",
-    tech: ['React', 'TypeScript', 'FastAPI', 'music21', 'Web MIDI', 'Tone.js'],
+      'A learning app that transcribes sheet music using LLM vision and structured outputs, lights up the keys to press, and has a streamed AI teacher chat grounded with RAG and evaluated in Langfuse. The FastAPI backend and React frontend ship in one multi-stage Docker image, with a pytest suite, health checks and automatic deployment on every push to main.',
+    tech: ['Python', 'FastAPI', 'React', 'TypeScript', 'Vite', 'Docker', 'PostgreSQL', 'RAG', 'Langfuse', 'Claude API'],
     repo: 'https://github.com/Arei1997/piano-teacher',
+  },
+  {
+    title: 'Banking Voice Agent',
+    description:
+      'A multilingual voice agent with caller identity checks, two-factor authentication and tools that answer account enquiries.',
+    tech: ['Azure', 'OpenAI API', 'Anthropic API'],
   },
   {
     title: 'Pickpath',
@@ -283,10 +320,10 @@ export const projects: Project[] = [
 ];
 
 export const skills: SkillGroup[] = [
-  { name: 'Languages', items: ['Scala', 'Python', 'TypeScript', 'Java', 'JavaScript', 'SQL', 'C', 'MATLAB', 'Lean 4'] },
-  { name: 'Back end', items: ['Play Framework', 'Spring Boot', 'Node.js', 'Microservices', 'REST APIs'] },
-  { name: 'Front end', items: ['React', 'Next.js', 'Accessibility', 'Welsh localisation'] },
-  { name: 'AI & ML', items: ['Claude API', 'LLM tool use', 'RAG', 'Prompt engineering', 'Langfuse evals', 'Reinforcement learning (PPO)', 'SageMaker'] },
-  { name: 'Data & infrastructure', items: ['PostgreSQL', 'Redis', 'Docker', 'GitHub Actions', 'Jenkins', 'IBM Cloud'] },
-  { name: 'Ways of working', items: ['TDD', 'JUnit 5', 'Agile / Scrum', 'RPA (NiCE)', 'Mentoring', 'Curriculum design'] },
+  { name: 'Languages', items: ['Python', 'TypeScript', 'Scala', 'Java', 'SQL', 'Lean 4', 'MATLAB'] },
+  { name: 'Generative AI', items: ['LLM applications', 'RAG', 'Tool calling', 'Structured outputs', 'LLM tracing and evaluation (Langfuse)', 'Conversational agents'] },
+  { name: 'Back end', items: ['FastAPI', 'Node.js (Express)', 'Play Framework', 'Spring Boot', 'REST APIs', 'Microservices', 'Event-driven systems'] },
+  { name: 'Front end', items: ['React', 'Next.js', 'Vite', 'Tailwind CSS'] },
+  { name: 'Data', items: ['PostgreSQL', 'pgvector', 'MongoDB', 'Redis'] },
+  { name: 'Cloud & DevOps', items: ['AWS (Lambda, S3)', 'Docker', 'Terraform', 'CI/CD (GitHub Actions, Jenkins)', 'Git', 'GitHub'] }
 ];

@@ -12,7 +12,7 @@ document.documentElement.classList.add('reveal-ready');
 const ids = [...document.querySelectorAll<HTMLElement>('main .section')].map((s) => s.id);
 observeSections(ids);
 
-onSectionChange(({ id }) => {
+function markCurrent(id: string) {
   document.querySelectorAll<HTMLElement>('[data-nav]').forEach((a) => {
     if (a.dataset.nav === id) {
       a.setAttribute('aria-current', 'true');
@@ -23,7 +23,18 @@ onSectionChange(({ id }) => {
       }
     } else a.removeAttribute('aria-current');
   });
-});
+}
+
+
+// The last section can be too short to reach the middle of a tall screen, so at the bottom of
+// the page it is marked current directly; a click in the nav marks its target straight away.
+const last = ids[ids.length - 1];
+const atBottom = () => innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
+onSectionChange(({ id }) => markCurrent(last && atBottom() ? last : id));
+addEventListener('scroll', () => { if (last && atBottom()) markCurrent(last); }, { passive: true });
+document.querySelectorAll<HTMLAnchorElement>('[data-nav]').forEach((a) =>
+  a.addEventListener('click', () => markCurrent(a.dataset.nav!)),
+);
 
 const figure = document.querySelector<HTMLElement>('.figure');
 if (figure) mountWake(figure);
