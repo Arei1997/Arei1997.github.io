@@ -332,7 +332,9 @@ export function mountWake(root: HTMLElement): () => void {
   };
   warm();
 
-  const stopLoop = visibleLoop(root, () => {
+  // Watch the panels, not the <figure>: on wide screens the figure is display: contents (its
+  // parts sit in the hero grid), so it has no box of its own and would never count as on screen.
+  const stopLoop = visibleLoop(root.querySelector('.figure-frame') ?? root, () => {
     if (warming) return;
     if (playing) {
       const n = Math.max(1, Math.min(24, Math.round(FRAME_BUDGET_MS / msPerStep)));
