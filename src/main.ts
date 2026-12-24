@@ -5,9 +5,6 @@ import { mountWake } from './wake';
 import { observeSections, onSectionChange } from './lib/sections';
 
 // The page itself is rendered at build time (see vite.config.ts); this only adds behaviour.
-// Sections are hidden for their entrance only once this module is running, so if it ever
-// fails to load, the page still reads in full.
-document.documentElement.classList.add('reveal-ready');
 
 const ids = [...document.querySelectorAll<HTMLElement>('main .section')].map((s) => s.id);
 observeSections(ids);
@@ -31,6 +28,13 @@ function markCurrent(id: string) {
 const last = ids[ids.length - 1];
 const atBottom = () => innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
 onSectionChange(({ id }) => markCurrent(last && atBottom() ? last : id));
+// The pass carries the name; the top bar takes over once the pass has scrolled away.
+const pass = document.querySelector('.pass');
+if (pass) {
+  new IntersectionObserver(([e]) => document.documentElement.classList.toggle('pass-in-view', e.isIntersecting), {
+    rootMargin: '-60px 0px 0px 0px',
+  }).observe(pass);
+}
 addEventListener('scroll', () => { if (last && atBottom()) markCurrent(last); }, { passive: true });
 document.querySelectorAll<HTMLAnchorElement>('[data-nav]').forEach((a) =>
   a.addEventListener('click', () => markCurrent(a.dataset.nav!)),

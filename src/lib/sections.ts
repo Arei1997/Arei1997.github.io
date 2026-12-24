@@ -9,22 +9,9 @@ let current: SectionChange = { id: 'top', index: -1 };
 export const currentSection = () => current;
 
 /**
- * Reveals `.reveal` elements as they scroll in, and fires `section:change` whenever the
- * section crossing the middle of the viewport changes.
+ * Fires `section:change` whenever the section crossing the middle of the viewport changes.
  */
 export function observeSections(ids: readonly string[]): () => void {
-  const reveal = new IntersectionObserver(
-    (entries) => {
-      for (const entry of entries) {
-        if (!entry.isIntersecting) continue;
-        entry.target.classList.add('in');
-        reveal.unobserve(entry.target);
-      }
-    },
-    { rootMargin: '0px 0px -8% 0px', threshold: 0.08 },
-  );
-  document.querySelectorAll('.reveal:not(.in)').forEach((el) => reveal.observe(el));
-
   const spy = new IntersectionObserver(
     (entries) => {
       for (const entry of entries) {
@@ -40,10 +27,7 @@ export function observeSections(ids: readonly string[]): () => void {
     if (el) spy.observe(el);
   }
 
-  return () => {
-    reveal.disconnect();
-    spy.disconnect();
-  };
+  return () => spy.disconnect();
 }
 
 export function onSectionChange(cb: (section: SectionChange) => void): () => void {

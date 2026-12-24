@@ -45,13 +45,15 @@ export interface Education {
 
 export interface Project {
   title: string;
+  /** A measured outcome, printed in red under the title. Only for projects that have one. */
+  result?: string;
   description: string;
   tech: string[];
   repo?: string;
   live?: string;
   /** In-page link to the paper in the Research section. */
   paper?: string;
-  /** Featured projects get a full-width entry; the rest share a two-column grid. */
+  /** Featured projects come first; the rest follow under "More projects". */
   featured?: boolean;
   /** A short status note, e.g. for work in progress or code that isn't public. */
   status?: string;
@@ -94,6 +96,12 @@ export const profile = {
   goatcounter: '',
   tagline:
     'Software engineer at Mercator Digital, where I spent over two years on HMRC’s critical national infrastructure and now build a serverless fixtures scheduler on AWS. In April 2027 I start a PhD at the University of Manchester on using LLMs to write code from tests.',
+  /** The opening paragraphs beside the pass, as trusted HTML (for the in-page links). */
+  introHtml: [
+    'I’m a software engineer at Mercator Digital. I spent over two years on <a class="link" href="#experience">HMRC’s critical national infrastructure</a> and now build a serverless fixtures scheduler on AWS.',
+    'In April 2027 I start a <a class="link" href="#education">PhD at the University of Manchester</a> on using LLMs to write code from tests.',
+    'Before software I studied aeronautical engineering. In the figure below, an agent learns to cut drag in the set-up from <a class="link" href="#figure-1">my undergraduate thesis</a>.',
+  ],
   email: 'arei1997@hotmail.co.uk',
   /** Put a PDF in /public (e.g. public/cv.pdf) and set this to '/cv.pdf'. Leave empty to hide the button. */
   cv: '/cv.pdf',
@@ -252,6 +260,7 @@ export const research: Paper[] = [
 export const projects: Project[] = [
   {
     title: 'Edge Intensity',
+    result: '31 results machine-checked in Lean 4',
     description:
       'The code and Lean 4 proofs behind the paper in §3: an exact theory of when filtering trading signals raises the Sharpe ratio, with a Python pipeline that tests it on twenty years of ETF data.',
     tech: ['Lean 4', 'Mathlib', 'Python', 'Probability', 'LaTeX'],
@@ -261,8 +270,9 @@ export const projects: Project[] = [
   },
   {
     title: 'Deep RL for Active Flow Control',
+    result: 'Within 0.003 of the best fixed flap angle in laminar flow',
     description:
-      "A PPO agent that moves two hinged flaps on a cylinder inside a Navier-Stokes CFD solver, trying to reduce drag. I extended the solver from one flap to two, built the RL environment and the actor-critic networks, and trained it for 10,000 episodes. In laminar flow it got within 0.003 of the best fixed flap angle. In turbulent flow it didn't converge.",
+      "A PPO agent that moves two hinged flaps on a cylinder inside a Navier-Stokes CFD solver, trying to reduce drag. I extended the solver from one flap to two, built the RL environment and the actor-critic networks, and trained it for 10,000 episodes. In turbulent flow it didn't converge.",
     tech: ['MATLAB', 'PPO', 'Actor-critic', 'Navier–Stokes CFD'],
     repo: 'https://github.com/Arei1997/Active-Flow-control-Navier-Stokes/tree/python-port',
     featured: true,
@@ -277,8 +287,9 @@ export const projects: Project[] = [
   },
   {
     title: 'Brain Tumour Detection',
+    result: '84% accuracy and a ROC-AUC of 0.955 on held-out scans',
     description:
-      'Detects tumours in brain MRI slices with transfer learning: frozen EfficientNetB0 features and logistic regression reach 84% accuracy and a ROC-AUC of 0.955 on held-out scans. One image in five turned out to be a duplicate, so I found them with perceptual hashing and kept every copy on the same side of each split.',
+      'Detects tumours in brain MRI slices with transfer learning: frozen EfficientNetB0 features and logistic regression. One image in five turned out to be a duplicate, so I found them with perceptual hashing and kept every copy on the same side of each split.',
     tech: ['Python', 'TensorFlow', 'Keras', 'scikit-learn', 'OpenCV'],
     repo: 'https://github.com/Arei1997/Classification-of-Brain-Tumors',
   },
@@ -305,8 +316,9 @@ export const projects: Project[] = [
   },
   {
     title: 'Amazon Review Sentiment',
+    result: 'F1 of 0.61 and PR-AUC of 0.69 on unseen reviews',
     description:
-      'Flags negative Alexa reviews from their text alone, with an F1 of 0.61 and PR-AUC of 0.69 on unseen reviews. A quarter of the data was duplicated text, which had quietly inflated F1 from 0.61 to 0.69 before I removed it.',
+      'Flags negative Alexa reviews from their text alone. A quarter of the data was duplicated text, which had quietly inflated F1 from 0.61 to 0.69 before I removed it.',
     tech: ['Python', 'scikit-learn', 'TF-IDF', 'pandas'],
     repo: 'https://github.com/Arei1997/Amazon-Reviews',
   },

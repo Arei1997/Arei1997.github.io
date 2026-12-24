@@ -20,7 +20,7 @@ It is working if a visitor leaves having **emailed Arei** or **downloaded the CV
 
 ## Positioning
 An engineer moving into research, who shows depth through working artefacts rather than claims about it:
-- a live lattice Boltzmann simulation from Arei's undergraduate thesis (a cylinder with a hinged flap, recording drag);
+- a live lattice Boltzmann simulation from Arei's undergraduate thesis (a cylinder with a hinged flap), with an agent learning to cut its drag as you watch;
 - a working paper with Lean-checked proofs that can be read in full on the page;
 - shipped software projects.
 
@@ -31,7 +31,7 @@ An engineer moving into research, who shows depth through working artefacts rath
 
 ## Capabilities and Constraints
 - One page: About, Experience, Research, Projects, Education, Skills, Contact.
-- Figure 1 is a real-time D2Q9 lattice Boltzmann solver (Re 150) with a free or driven flap and a C_D trace. It must stay physically honest, so don't fake the numbers.
+- Figure 1 is a real-time D2Q9 lattice Boltzmann solver (Re 50–250) in which a PPO agent learns, live, to turn the tail and cut the drag; the tail can also be left to its spring or moved by the visitor. It must stay physically honest, so don't fake the numbers or the learning. The dashed "best fixed angle" values were measured with the same solver.
 - The research reader is a scrollable stack of pre-rendered PDF page images (`scripts/paper-pages.sh`), with open/download links to the PDF.
 - The CV is at `public/cv.pdf`. The single source of copy is `src/content.ts`, and it must agree with the CV: the CV is the source of truth for titles, dates, metrics and credentials.
 - No AI-tool attribution anywhere in the code, commits or site.
@@ -39,7 +39,7 @@ An engineer moving into research, who shows depth through working artefacts rath
 ## Brand Commitments
 - **Must keep:** the Figure 1 simulation, the in-page scrollable paper, and the maths/CS academic-paper feel (numbered sections, captioned figures, serif reading type).
 - **Required qualities, in the owner's words:** professional, clean, readable.
-- **Open to change:** the contour-line background and everything else visual. Suggestions are welcome.
+- **Visual direction (December 2026):** inspired by dominik.sh. Printed objects on a calm page: a pass with a portrait drawn as a neural-network mesh, a parts-tag contact card, chart paper for Figure 1, banded listing paper for projects. Mono for anything printed, serif for reading. Red marks links and measured results only.
 - Voice: plain, specific, first person; no hype, no "corny" lines.
 
 ## Evidence on Hand
