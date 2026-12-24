@@ -127,60 +127,31 @@ function hero() {
   </section>`;
 }
 
-const slider = (label: string, name: string, attrs: string, value: string) => `
-          <label class="ctl-range" data-for="${name}">
-            <span>${label}</span>
-            <input type="range" ${attrs} data-${name} />
-            <output data-${name}-out>${value}</output>
-          </label>`;
-
 /** Figure 1, on chart-recorder paper. */
 function figure() {
-  const rl = projects.find((p) => /flow control/i.test(p.title));
   return `
   <section id="figure-1" class="wrap figure-section" aria-label="Figure 1">
     <div class="sheet">
       <figure class="figure">
         <div class="figure-frame" data-wake>
-          <img class="figure-poster" src="/figure-1.png" width="1140" height="770" loading="lazy" alt="A still of the simulation: red and blue vortices shed alternately behind the cylinder, with this flow’s drag and the falling learning curve below." />
+          <img class="figure-poster" src="/figure-1.png" width="912" height="275" loading="lazy" alt="A still of the simulation: red and blue vortices shed alternately behind the cylinder, with this flow’s drag and the falling learning curve beside it." />
           <div class="panel">
-            <canvas class="field" aria-hidden="true"></canvas>
-            <p class="readout" aria-hidden="true">Re = <b data-re>150</b> <i>·</i> t = <b data-t>0.0</b> <i>·</i> θ = <b data-theta>+45.0°</b></p>
+            <button type="button" class="field-toggle" data-play aria-label="Pause the simulation"><canvas class="field" aria-hidden="true"></canvas></button>
+            <p class="readout" aria-hidden="true">Re = 150 <i>·</i> <span data-state>θ = +45.0°</span></p>
           </div>
           <div class="charts">
             <div class="panel">
               <canvas class="trace" aria-hidden="true"></canvas>
-              <p class="readout readout-cd" aria-hidden="true">This flow: C<sub>D</sub> = <b data-cd>—</b> <i>·</i> <span class="dash"></span> <span data-ref>best fixed angle 1.47</span></p>
+              <p class="readout" aria-hidden="true">Drag now: <b data-cd>—</b></p>
             </div>
             <div class="panel">
               <canvas class="learn" aria-hidden="true"></canvas>
-              <p class="readout readout-cd" aria-hidden="true">Learning: C<sub>D</sub> = <b data-learn>not started</b></p>
+              <p class="readout" aria-hidden="true">Learning: <b data-learn>not started</b></p>
             </div>
           </div>
         </div>
-        <div class="figure-controls">
-          <button type="button" class="ctl-btn" data-play>Pause</button>
-          <fieldset class="ctl-mode">
-            <legend>Tail moved by</legend>
-            <label><input type="radio" name="tail" value="agent" data-mode checked /><span>Agent</span></label>
-            <label><input type="radio" name="tail" value="free" data-mode /><span>Spring</span></label>
-            <label><input type="radio" name="tail" value="fixed" data-mode /><span>You</span></label>
-          </fieldset>
-          <button type="button" class="ctl-btn" data-restart>Forget and relearn</button>
-        </div>
-        <div class="figure-settings">
-          ${slider('Reynolds number', 'reynolds', 'min="50" max="250" step="50" value="150"', '150')}
-          ${slider('Learning rate', 'rate', 'min="-3" max="-1.5" step="0.1" value="-2.3"', '0.005')}
-          ${slider('Exploration', 'spread', 'min="3" max="60" step="1" value="30"', '±30°')}
-          ${slider('Tail angle', 'angle', 'min="-60" max="60" step="1" value="45"', '+45°')}
-        </div>
         <figcaption>
-          <b>Figure 1.</b> Flow past a cylinder with a hinged tail, the set-up of my undergraduate thesis in aeronautical engineering, coloured by vorticity.
-          A neural network is learning to turn the tail so as to cut the drag, <span class="math">C<sub>D</sub></span>. It feels only the lift, the drag and the tail’s motion. It starts from a poor guess, 45°, and learns by trial and error (PPO${
-            rl ? `, as in my <a class="link" href="#${slug(rl.title)}">flow-control project</a>` : ''
-          }) on copies of this flow running in the background. The shaded fan is the range of angles it is trying, which narrows as it grows surer, and the learning curve falls as it improves.
-          The dashed line is the best I found by holding the tail still.
-          <span class="js-only">Change the Reynolds number and the best angle moves, so it has to adjust. Nothing here is recorded: the flow and the learning are both computed live in your browser.</span>
+          <b>Figure 1.</b> Flow past a cylinder with a hinged tail, from my undergraduate thesis. A neural network learns by trial and error to turn the tail and cut the drag, <span class="math">C<sub>D</sub></span>; the dashed line is the best fixed angle.
         </figcaption>
       </figure>
     </div>

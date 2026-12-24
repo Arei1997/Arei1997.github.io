@@ -8,20 +8,15 @@ import type { ToWorker } from './train.worker.ts';
 
 /** Decisions gathered for each update, shared between the training flows. */
 const BATCH = 32;
-/** With nothing changed for this many updates there is little left to learn, so stop using the processor. */
+/** After this many updates there is little left to learn, so stop using the processor. */
 const REST_AFTER = 60;
 export const FIRST_GUESS = 0.75; // 45°, a poor angle on purpose
 export const FIRST_SPREAD = 0.25; // ±15°
 
-export interface Point {
-  drag: number;
-  re: number;
-}
-
 export class Trainer {
-  agent = new Agent(FIRST_GUESS, FIRST_SPREAD);
-  history: Point[] = [];
-  re = 150;
+  readonly agent = new Agent(FIRST_GUESS, FIRST_SPREAD);
+  /** The mean drag over the training flows at each update. */
+  readonly history: number[] = [];
   /** How many flows it trains on: a few, leaving processor cores for the page. */
   readonly flows = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 4) - 2));
   failed = false;
@@ -29,13 +24,8 @@ export class Trainer {
   private on = false;
   private busy = false;
   private round = 0;
-  private sinceChange = 0;
 
   constructor(private readonly onUpdate: () => void) {}
-
-  get resting() {
-    return this.sinceChange >= REST_AFTER;
-  }
 
   /** Learning runs only while this is on. The first call copies `state` into the training flows. */
   run(on: boolean, state: () => FlowState) {
@@ -56,25 +46,10 @@ export class Trainer {
     void this.next();
   }
 
-  /** A setting changed, so there is something to learn again. */
-  touch() {
-    this.sinceChange = 0;
-    void this.next();
-  }
-
-  /** A new agent that knows nothing, on the same flows. */
-  restart() {
-    const { learningRate } = this.agent;
-    this.agent = new Agent(FIRST_GUESS, FIRST_SPREAD);
-    this.agent.learningRate = learningRate;
-    this.history = [];
-    this.touch();
-  }
-
   private async next() {
-    if (this.busy || !this.on || this.resting || this.failed || !this.workers.length) return;
+    if (this.busy || !this.on || this.history.length >= REST_AFTER || this.failed || !this.workers.length) return;
     this.busy = true;
-    const { agent, re } = this;
+    const { agent } = this;
     const id = ++this.round;
     const n = Math.ceil(BATCH / this.flows);
     const rolls = await Promise.all(
@@ -84,17 +59,13 @@ export class Trainer {
             w.onmessage = ({ data }: MessageEvent<{ id: number; roll: Rollout }>) => {
               if (data.id === id) resolve(data.roll);
             };
-            w.postMessage({ type: 'act', id, policy: agent.policy, re, n } satisfies ToWorker);
+            w.postMessage({ type: 'act', id, policy: agent.policy, n } satisfies ToWorker);
           }),
       ),
     );
     this.busy = false;
-    // If the agent was replaced while the flows were running, their report is about the old one.
-    if (agent === this.agent) {
-      this.history.push({ drag: agent.learn(rolls), re });
-      this.sinceChange++;
-      this.onUpdate();
-    }
+    this.history.push(agent.learn(rolls));
+    this.onUpdate();
     void this.next();
   }
 }

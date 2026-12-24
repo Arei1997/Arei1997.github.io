@@ -31,7 +31,7 @@ An engineer moving into research, who shows depth through working artefacts rath
 
 ## Capabilities and Constraints
 - One page: About, Experience, Research, Projects, Education, Skills, Contact.
-- Figure 1 is a real-time D2Q9 lattice Boltzmann solver (Re 50–250) in which a PPO agent learns, live, to turn the tail and cut the drag; the tail can also be left to its spring or moved by the visitor. It must stay physically honest, so don't fake the numbers or the learning. The dashed "best fixed angle" values were measured with the same solver.
+- Figure 1 is a real-time D2Q9 lattice Boltzmann solver (Re 150) in which a PPO agent learns, live, to turn the tail and cut the drag. It is kept small and has no control bar, at the owner's request; pressing the flow pauses it. It must stay physically honest, so don't fake the numbers or the learning. The dashed "best fixed angle" value was measured with the same solver.
 - The research reader is a scrollable stack of pre-rendered PDF page images (`scripts/paper-pages.sh`), with open/download links to the PDF.
 - The CV is at `public/cv.pdf`. The single source of copy is `src/content.ts`, and it must agree with the CV: the CV is the source of truth for titles, dates, metrics and credentials.
 - No AI-tool attribution anywhere in the code, commits or site.

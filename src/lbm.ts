@@ -37,7 +37,6 @@ export interface FlowOptions {
 /** Everything needed to carry a flow on somewhere else, e.g. in a worker. */
 export interface FlowState {
   f: Float32Array;
-  re: number;
   t: number;
   angle: number;
   angleDot: number;
@@ -52,7 +51,7 @@ export class TailedCylinderFlow {
   readonly d: number;
   readonly cx: number;
   readonly cy: number;
-  re: number;
+  readonly re: number;
   /** Non-dimensional time per lattice step (U∞ Δt / D). */
   readonly dt: number;
 
@@ -79,7 +78,7 @@ export class TailedCylinderFlow {
   /** 1 where a cell has a solid neighbour, so it needs the bounce-back path. */
   private readonly nearWall: Uint8Array;
   private readonly u0: number;
-  private omega: number;
+  private readonly omega: number;
   private readonly k: number;
   private readonly inertia: number;
   private readonly hx: number;
@@ -137,15 +136,9 @@ export class TailedCylinderFlow {
     this.updateNearWall(0, this.nx - 1, 0, this.ny - 1);
   }
 
-  /** Changes the Reynolds number (through the viscosity) without disturbing the flow. */
-  setReynolds(re: number) {
-    this.re = re;
-    this.omega = 1 / ((3 * this.u0 * this.d) / re + 0.5);
-  }
-
   save(): FlowState {
-    const { re, t, angle, angleDot, cd, cl, torque } = this;
-    return { f: this.f.slice(), re, t, angle, angleDot, cd, cl, torque };
+    const { t, angle, angleDot, cd, cl, torque } = this;
+    return { f: this.f.slice(), t, angle, angleDot, cd, cl, torque };
   }
 
   /** Carries on from a state saved by a flow of the same size. */
@@ -157,7 +150,6 @@ export class TailedCylinderFlow {
     this.cd = s.cd;
     this.cl = s.cl;
     this.torque = s.torque;
-    this.setReynolds(s.re);
     this.markTail();
   }
 

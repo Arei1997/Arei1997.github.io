@@ -136,12 +136,6 @@ export class Agent {
     this.logSpread = Float64Array.of(Math.log(spread));
   }
 
-  /** Exploration can be set by hand; learning then carries on from there. */
-  setSpread(spread: number) {
-    this.logSpread[0] = Math.log(spread);
-    this.policy.spread = spread;
-  }
-
   /** One PPO update from the latest rollouts. Returns their mean drag. */
   learn(rolls: Rollout[]): number {
     const n = rolls.reduce((s, r) => s + r.act.length, 0);

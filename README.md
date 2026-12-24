@@ -1,6 +1,6 @@
 # Portfolio
 
-A personal portfolio made of a few printed objects on a calm page: a pass, a contact tag, chart paper for the figure and banded listing paper for the projects, with numbered sections and serif reading text. Figure 1 is the set-up from my undergraduate thesis, solved live in the browser: a lattice Boltzmann simulation of flow past a cylinder with a hinged tail. A small PPO agent, trained from scratch on each visit, learns to turn the tail to cut the drag, on up to four copies of the flow running in web workers. The visitor can change the Reynolds number, learning rate and exploration, or hand the tail to its spring or move it themselves. It follows the visitor's light or dark setting and honours reduced motion.
+A personal portfolio made of a few printed objects on a calm page: a pass, a contact tag, chart paper for the figure and banded listing paper for the projects, with numbered sections and serif reading text. Figure 1 is the set-up from my undergraduate thesis, solved live in the browser: a lattice Boltzmann simulation of flow past a cylinder with a hinged tail. A small PPO agent, trained from scratch on each visit, learns to turn the tail to cut the drag, on up to four copies of the flow running in web workers. Pressing the flow pauses it. It follows the visitor's light or dark setting and honours reduced motion.
 
 The page is rendered to static HTML at build time from `src/content.ts`, so it reads fine without JavaScript. The scripts run the figure and highlight the current section in the nav. No framework and no runtime dependencies: TypeScript and Canvas, bundled with Vite.
 
@@ -48,7 +48,7 @@ src/
   render.ts           page markup, rendered at build time by vite.config.ts
   main.ts             client script: figure + section tracking
   lbm.ts              D2Q9 lattice Boltzmann solver: cylinder, hinged tail, drag and lift
-  wake.ts             Figure 1: vorticity, the two charts and the controls
+  wake.ts             Figure 1: vorticity and the two charts
   agent.ts            the PPO agent: actor, critic, rollouts and updates
   trainer.ts          runs the learning across workers (train.worker.ts)
   lib/                HTML escaping, animation loop, section tracking

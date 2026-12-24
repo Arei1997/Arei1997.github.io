@@ -193,6 +193,29 @@ sub {
   color: var(--accent);
 }
 
+.ctl-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--control-line);
+  background: none;
+  color: var(--ink);
+  font: inherit;
+  font-size: var(--small);
+  cursor: pointer;
+  transition: border-color 0.2s, color 0.2s;
+}
+
+.ctl-btn[hidden] {
+  display: none;
+}
+
+.ctl-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
 /* ---------- Top bar ---------- */
 
 .topbar {
@@ -481,20 +504,44 @@ sub {
   mask-composite: intersect;
 }
 
-/* Drag now, and drag as the agent learns, side by side on the same kind of axes. */
+/* The flow, with its two charts stacked beside it: drag now, and drag as the agent learns. */
+.figure-frame {
+  display: grid;
+  gap: 1.25rem 2rem;
+}
+
+.js .figure-frame {
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+}
+
 .charts {
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 1.25rem 2rem;
-  margin-top: 0.5rem;
+  gap: 0.75rem 2rem;
 }
 
 .charts .panel {
   min-width: 0;
+  min-height: 7.5rem;
 }
 
 .charts canvas {
-  height: 160px;
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
+/* Pressing the flow pauses it. */
+.field-toggle {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.field {
+  display: block;
 }
 
 .readout {
@@ -502,37 +549,20 @@ sub {
   top: 0;
   left: 0;
   margin: 0;
-  padding: 1px 6px 1px 0;
   color: var(--muted);
   font-size: var(--small);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
+  pointer-events: none;
 }
 
 .readout b {
-  color: var(--ink);
+  color: var(--accent);
   font-weight: 600;
 }
 
 .readout i {
   font-style: normal;
-}
-
-.readout-cd {
-  left: 36px;
-}
-
-.readout [data-cd],
-.readout [data-learn] {
-  color: var(--accent);
-}
-
-.dash {
-  display: inline-block;
-  width: 16px;
-  margin-right: 4px;
-  vertical-align: middle;
-  border-top: 1px dashed var(--muted);
 }
 
 /* Without JavaScript the figure can't run, so a still image stands in for it. */
@@ -544,142 +574,13 @@ sub {
 
 .js .figure-poster,
 html:not(.js) .panel,
-html:not(.js) .figure-controls,
-html:not(.js) .figure-settings,
-html:not(.js) .js-only,
 html:not(.js) .reader-count {
   display: none;
 }
 
-.figure-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 16px;
-  margin-top: 1.25rem;
-  color: var(--muted);
-  font-size: var(--small);
-}
-
-.ctl-btn,
-.ctl-mode span {
-  display: inline-flex;
-  align-items: center;
-  min-height: 34px;
-  padding: 0 14px;
-  border: 1px solid var(--control-line);
-  background: none;
-  color: var(--ink);
-}
-
-.ctl-btn {
-  font: inherit;
-  font-size: var(--small);
-  cursor: pointer;
-  transition: border-color 0.2s, color 0.2s;
-}
-
-.ctl-btn[hidden] {
-  display: none;
-}
-
-.ctl-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.ctl-btn:disabled {
-  opacity: 0.5;
-  cursor: default;
-}
-
-[data-play] {
-  min-width: 7.5rem;
-  justify-content: center;
-}
-
-/* Free / Fixed: one segmented choice */
-.ctl-mode {
-  display: inline-flex;
-  align-items: center;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.ctl-mode legend {
-  float: left;
-  margin-right: 10px;
-  padding: 0;
-}
-
-.ctl-mode label {
-  position: relative;
-  cursor: pointer;
-}
-
-.ctl-mode label:last-of-type span {
-  margin-left: -1px;
-}
-
-.ctl-mode input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.ctl-mode input:checked + span {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--page);
-}
-
-.ctl-mode input:focus-visible + span {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-/* What can be changed: a row of sliders, showing only those that act on whoever moves the tail. */
-.figure-settings {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 0.9rem 2rem;
-  margin-top: 1.1rem;
-  color: var(--muted);
-  font-size: var(--small);
-}
-
-.ctl-range {
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 2px 10px;
-}
-
-.ctl-range input {
-  grid-column: 1 / -1;
-  grid-row: 2;
-  width: 100%;
-  min-height: 24px;
-  margin: 0;
-  accent-color: var(--accent);
-}
-
-.figure[data-tail='agent'] [data-for='angle'],
-.figure:not([data-tail='agent']) :is([data-for='rate'], [data-for='spread'], [data-restart]),
-.figure[data-tail='free'] [data-for='angle'] {
-  display: none;
-}
-
-.ctl-range output {
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
 .figure figcaption {
   max-width: 44rem;
-  margin-top: 1.5rem;
+  margin-top: 1.25rem;
   color: var(--ink);
   font-family: var(--serif);
   font-size: 1.03rem;
@@ -1276,6 +1177,12 @@ html:not(.js) .reader-count {
 }
 
 @media (max-width: 900px) {
+  .js .figure-frame {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .charts {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
   .section {
     scroll-margin-top: -2.5rem;
     padding-top: 5rem;
@@ -1360,35 +1267,8 @@ html:not(.js) .reader-count {
   .math {
     white-space: normal;
   }
-  .figure-frame > .panel .readout {
-    position: static;
-    margin-bottom: 4px;
-  }
-  .readout {
-    font-size: clamp(0.72rem, 3.4vw, var(--small));
-  }
-  /* Chart readouts sit above their chart, where they can wrap. */
-  .charts .panel {
-    display: flex;
-    flex-direction: column;
-  }
-  .charts .readout {
-    position: static;
-    order: -1;
-    margin-bottom: -12px;
-    white-space: normal;
-  }
-
-  .charts,
-  .figure-settings {
+  .charts {
     grid-template-columns: 1fr;
-  }
-  .ctl-mode {
-    flex-wrap: wrap;
-  }
-  .ctl-mode legend {
-    float: none;
-    margin-bottom: 6px;
   }
 
   /* Paper pages are too small to read here, so show the title page in the page's own scroll
@@ -1424,6 +1304,9 @@ html:not(.js) .reader-count {
 /* ---------- Touch screens: full-size targets for links that stand alone ---------- */
 
 @media (pointer: coarse) {
+  .ctl-btn {
+    min-height: var(--tap);
+  }
   .contact-links .link,
   .project-links .link,
   .reader-actions .link,
@@ -1439,11 +1322,6 @@ html:not(.js) .reader-count {
   }
   .tag-links {
     line-height: 1.2;
-  }
-  .ctl-btn,
-  .ctl-mode span,
-  .ctl-range input {
-    min-height: var(--tap);
   }
   .reader-bar {
     padding-top: 2px;
@@ -1473,8 +1351,6 @@ html:not(.js) .reader-count {
   }
   .topbar,
   .skip-link,
-  .figure-controls,
-  .figure-settings,
   .copy-status,
   [data-copy],
   .abstract summary,
