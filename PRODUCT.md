@@ -39,7 +39,7 @@ An engineer moving into research, who shows depth through working artefacts rath
 ## Brand Commitments
 - **Must keep:** the Figure 1 simulation, the in-page scrollable paper, and the maths/CS academic-paper feel (numbered sections, captioned figures, serif reading type).
 - **Required qualities, in the owner's words:** professional, clean, readable.
-- **Visual direction (December 2026):** inspired by dominik.sh. Printed objects on a calm page: a pass with a portrait drawn as a neural-network mesh, a parts-tag contact card, chart paper for Figure 1, banded listing paper for projects. Mono for anything printed, serif for reading. Red marks links and measured results only.
+- **Visual direction (December 2026):** inspired by dominik.sh. Printed objects on a calm page: a pass with a portrait drawn as a neural-network mesh, a parts-tag contact card in buff, chart paper for Figure 1, banded listing paper for projects. Mono for anything printed, serif for reading. British racing green for the pass, buff for the tag, pale green paper; brick red marks links and measured results only.
 - Voice: plain, specific, first person; no hype, no "corny" lines.
 
 ## Evidence on Hand

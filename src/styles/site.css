@@ -3,21 +3,21 @@
    links and measured results only. */
 
 :root {
-  --page: #fbfaf4;
+  --page: #fafaf5;
   --paper: var(--page);
-  --ink: #1e242c;
-  --muted: #5d625f;
-  --rule: rgba(30, 36, 44, 0.16);
-  --rule-strong: rgba(30, 36, 44, 0.3);
-  --control-line: rgba(30, 36, 44, 0.55); /* control outlines, 3:1 on the page and the sheet */
-  --accent: #b3261e;
-  --badge: #26303c;
-  --badge-ink: #f1efe6;
-  --tag: #e7bd55;
-  --tag-ink: #221c0c;
-  --sheet: #e6eae4;
-  --sheet-bar: #dae1da;
-  --lift: 0 1px 2px rgba(30, 36, 44, 0.18), 0 6px 18px rgba(30, 36, 44, 0.08);
+  --ink: #1b2620;
+  --muted: #586158;
+  --rule: rgba(27, 38, 32, 0.16);
+  --rule-strong: rgba(27, 38, 32, 0.3);
+  --control-line: rgba(27, 38, 32, 0.55); /* control outlines, 3:1 on the page and the sheet */
+  --accent: #a5341c;
+  --badge: #17402f;
+  --badge-ink: #f3efdf;
+  --tag: #dcbc86;
+  --tag-ink: #2a1c0a;
+  --sheet: #e4e9df;
+  --sheet-bar: #d7dfd2;
+  --lift: 0 1px 2px rgba(27, 38, 32, 0.18), 0 6px 18px rgba(27, 38, 32, 0.08);
   /* Paper grain: static noise, faint enough to feel rather than see. */
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.8' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .9 -.32'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)' opacity='.16'/%3E%3C/svg%3E");
   --mono: 'Spline Sans Mono', ui-monospace, 'Cascadia Code', Consolas, monospace;
@@ -32,17 +32,17 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --page: #14181d;
-    --ink: #e8e6dd;
-    --muted: #a0a49f;
-    --rule: rgba(232, 230, 221, 0.15);
-    --rule-strong: rgba(232, 230, 221, 0.28);
-    --control-line: rgba(232, 230, 221, 0.5);
-    --accent: #ff8f7f;
-    --badge: #303c4a;
-    --tag: #d3a942;
-    --sheet: #20272d;
-    --sheet-bar: #272f36;
+    --page: #101713;
+    --ink: #e6e9df;
+    --muted: #9ea99f;
+    --rule: rgba(230, 233, 223, 0.15);
+    --rule-strong: rgba(230, 233, 223, 0.28);
+    --control-line: rgba(230, 233, 223, 0.5);
+    --accent: #f39b7c;
+    --badge: #1e5540;
+    --tag: #c9a870;
+    --sheet: #1a241e;
+    --sheet-bar: #212d26;
     --lift: 0 1px 2px rgba(0, 0, 0, 0.4), 0 8px 22px rgba(0, 0, 0, 0.25);
     color-scheme: dark;
   }
@@ -374,7 +374,7 @@ sub {
 /* The tag: a parts-tag shape, eyelet at the cut end. The lift sits on the wrapper because
    clip-path would cut a shadow off. */
 .tag-lift {
-  filter: drop-shadow(0 1px 1.5px rgba(30, 36, 44, 0.28));
+  filter: drop-shadow(0 1px 1.5px rgba(27, 38, 32, 0.28));
 }
 
 .pass .tag-lift {
@@ -402,7 +402,7 @@ sub {
   margin-top: -0.525rem;
   border-radius: 50%;
   background: var(--page);
-  box-shadow: 0 0 0 0.35rem rgba(34, 28, 12, 0.24), inset 0 1px 2px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 0 0 0.35rem rgba(42, 28, 10, 0.24), inset 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 .tag-title {
@@ -1030,7 +1030,7 @@ html:not(.js) .reader-count {
   --ink: var(--tag-ink);
   --muted: var(--tag-ink);
   --accent: var(--tag-ink);
-  --control-line: rgba(34, 28, 12, 0.7);
+  --control-line: rgba(42, 28, 10, 0.7);
   clip-path: polygon(2.75rem 0, 100% 0, 100% 100%, 2.75rem 100%, 0 calc(100% - 2.75rem), 0 2.75rem);
 }
 
@@ -1039,7 +1039,7 @@ html:not(.js) .reader-count {
   width: 1.6rem;
   height: 1.6rem;
   margin-top: -0.8rem;
-  box-shadow: 0 0 0 0.55rem rgba(34, 28, 12, 0.24), inset 0 1px 2px rgba(0, 0, 0, 0.25);
+  box-shadow: 0 0 0 0.55rem rgba(42, 28, 10, 0.24), inset 0 1px 2px rgba(0, 0, 0, 0.25);
 }
 
 .contact-text {
@@ -1297,7 +1297,7 @@ html:not(.js) .reader-count {
     width: 1.05rem;
     height: 1.05rem;
     margin-top: -0.525rem;
-    box-shadow: 0 0 0 0.35rem rgba(34, 28, 12, 0.24), inset 0 1px 2px rgba(0, 0, 0, 0.25);
+    box-shadow: 0 0 0 0.35rem rgba(42, 28, 10, 0.24), inset 0 1px 2px rgba(0, 0, 0, 0.25);
   }
 }
 
