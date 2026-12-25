@@ -1,7 +1,5 @@
 # Portfolio
 
-A personal portfolio made of a few printed objects on a calm page: a pass, a contact tag, chart paper for the figure and banded listing paper for the projects, with numbered sections and serif reading text. Figure 1 is the set-up from my undergraduate thesis, solved live in the browser: a lattice Boltzmann simulation of flow past a cylinder with a hinged tail. A small PPO agent, trained from scratch on each visit, learns to turn the tail to cut the drag, on up to four copies of the flow running in web workers. Pressing the flow pauses it. It follows the visitor's light or dark setting and honours reduced motion.
-
 The page is rendered to static HTML at build time from `src/content.ts`, so it reads fine without JavaScript. The scripts run the figure and highlight the current section in the nav. No framework and no runtime dependencies: TypeScript and Canvas, bundled with Vite.
 
 ## Develop
