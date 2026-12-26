@@ -57,6 +57,8 @@ export interface Project {
   /** A measured outcome, printed in red under the title. Only for projects that have one. */
   result?: string;
   description: string;
+  /** The same in one line, for the list beside the room. The lead project has none and is told in full. */
+  line?: string;
   tech: string[];
   repo?: string;
   live?: string;
@@ -104,12 +106,12 @@ export const profile = {
   /** GoatCounter site code (the "xyz" in xyz.goatcounter.com). Stats are private to your dashboard. Leave empty to disable. */
   goatcounter: '',
   tagline:
-    'Software engineer at Mercator Digital, where I spent over two years on HMRC’s critical national infrastructure and now build a serverless fixtures scheduler on AWS. In April 2027 I start a PhD at the University of Manchester on using LLMs to write code from tests.',
+    'Software engineer at Mercator Digital with active SC clearance. I spent over two years on HMRC’s critical national infrastructure, and build generative AI applications. In April 2027 I start a part-time PhD at the University of Manchester on using LLMs to write code from tests.',
   /** The opening paragraphs beside the pass, as trusted HTML (for the in-page links). */
   introHtml: [
-    'I’m a software engineer at Mercator Digital. I spent over two years on <a class="link" href="#experience">HMRC’s critical national infrastructure</a> and now build a serverless fixtures scheduler on AWS.',
-    'In April 2027 I start a <a class="link" href="#education">PhD at the University of Manchester</a> on using LLMs to write code from tests.',
-    'Before software I studied aeronautical engineering. In the figure below, an agent learns to cut drag in the set-up from <a class="link" href="#figure-1">my undergraduate thesis</a>.',
+    'I’m a software engineer at Mercator Digital. I spent over two years on <a class="link" href="#experience">HMRC’s critical national infrastructure</a> and cut the technical failure rate of its most business-critical automation from 16% to 9%. I also designed and taught a Java course.',
+    'In April 2027 I start a part-time <a class="link" href="#education">PhD at the University of Manchester</a>, alongside work, on using LLMs to write code from tests. I also build <a class="link" href="#projects">generative AI applications</a>.',
+    'Before that I did an MSc in Computer Science at UCL and a BEng in Aeronautical Engineering. In the figure below, an agent learns to cut drag in the set-up from <a class="link" href="#figure-1">my undergraduate thesis</a>.',
   ],
   email: 'arei1997@hotmail.co.uk',
   /** Put a PDF in /public (e.g. public/cv.pdf) and set this to '/cv.pdf'. Leave empty to hide the button. */
@@ -130,7 +132,7 @@ export const profile = {
     { label: 'Clearance', value: 'Active SC clearance' },
     {
       label: 'Certifications',
-      value: 'AWS Certified Machine Learning Engineer – Associate · Cognigy Certified Implementation Engineer',
+      value: 'AWS Certified Machine Learning Engineer – Associate',
     },
   ] satisfies Row[],
   interests: [
@@ -180,11 +182,13 @@ export const experience: Experience[] = [
         period: 'Feb 2026 – Nov 2026',
         highlights: [
           'Cut the technical failure rate of HMRC’s most business-critical automation from 16% to 9%.',
+          'Investigated the errors with other teams and fixed retry loops that were causing timeouts inside the workflows.',
           'Monitored and supported 75+ production robots handling sensitive taxpayer data across Self Assessment, Fraud and Pensions, and reported reliability and failure trends to senior stakeholders.',
         ],
         brief: {
           lead: 'Cut the technical failure rate of HMRC’s most business-critical automation from 16% to 9%.',
           points: [
+            'Investigated the errors with other teams and fixed retry loops that were causing timeouts inside the workflows.',
             'Monitored and supported 75+ production robots handling sensitive taxpayer data across Self Assessment, Fraud and Pensions.',
             'Reported reliability and failure trends to senior stakeholders.',
           ],
@@ -247,7 +251,6 @@ export const experience: Experience[] = [
       ],
     },
     tech: ['Python', 'React', 'IBM Watson', 'IBM Cloud'],
-    repo: 'https://github.com/Arei1997/IBM-Watson-speech-chatbot',
   },
   {
     role: 'Software Engineering Research Intern',
@@ -271,7 +274,7 @@ export const experience: Experience[] = [
 export const education: Education[] = [
   {
     school: 'The University of Manchester, Department of Computer Science',
-    degree: 'PhD Computer Science',
+    degree: 'PhD Computer Science, part-time',
     period: 'From Apr 2027',
     project:
       'Thesis: Exploring the use of LLMs for Code Generation in Test-Only Development, supervised by Suzanne Embury. Test-Only Development is a variant of TDD in which the developer writes only the failing unit tests and a driver writes the code that makes them pass; the project asks whether code-generating LLMs can make that driver cover far more cases, and take on the refactoring step too.',
@@ -301,7 +304,7 @@ export const research: Paper[] = [
     date: 'December 2026',
     status: 'Working paper',
     summary:
-      'If you use a second model to filter a trading strategy’s signals, how much does it really improve the risk-adjusted return, and how strict should the filter be? This paper answers both exactly. The filter acts only through one quantity, the edge intensity κ; the usual plug-in formula overstates the Sharpe ratio; and the best threshold lies between 50% and 75%. 31 of the results are machine-checked in Lean 4, and out of sample on four US equity ETFs (2018–2026) the formula predicts single-fund Sharpe ratios with a correlation of 0.997.',
+      'If you use a second model to filter a trading strategy’s signals, how much does it really improve the risk-adjusted return, and how strict should the filter be? This paper answers both exactly. The filter acts only through one quantity, the edge intensity κ; the usual plug-in formula overstates the Sharpe ratio; and the best threshold lies between 50% and 75%. 31 of the results are machine-checked in Lean 4, and out of sample on four US equity ETFs (2018–2026) the formula matches single-fund Sharpe ratios with a correlation of 0.997.',
     abstractHtml:
       'Meta-labelling separates the decision of which side to bet on (a primary model) from the decision of whether to bet at all (a secondary classifier). We derive how the classifier’s operating point determines the Sharpe ratio of the resulting strategy. In the binomial-bet framework of López de Prado, the Sharpe ratio depends on the filter only through a single quantity, the edge intensity <i>κ</i> = <i>µ</i><sup>2</sup>/E[<i>R</i><sup>2</sup>], whatever the arrival process of signals. The natural plug-in formula overstates the Sharpe ratio, because filtering makes the number of bets random; we give the exact correction. Meta-labelling helps if and only if it raises <i>κ</i>, which defines an explicit frontier in ROC space. The Sharpe-optimal policy is a threshold on the calibrated meta-probability; for symmetric payoffs it is <i>t</i><sup>∗</sup> = (1 + 2<i>p</i>′)/4, where <i>p</i>′ is the precision of the traded bets, so <i>t</i><sup>∗</sup> lies between ½ and ¾, and it is unique under log-concavity. We also give tests computable from a single confusion matrix. The algebraic core is machine-checked in Lean 4, and the quantitative claims are checked by Monte Carlo simulation. Out of sample on four US equity ETFs (2018–2026), the formula predicts single-ETF Sharpe ratios with correlation 0.997; after a design-effect correction for cross-ETF correlation, estimated in sample, the pooled predictions have mean absolute error 0.008.',
     pdf: '/research/edge-intensity.pdf',
@@ -315,25 +318,6 @@ export const research: Paper[] = [
 
 export const projects: Project[] = [
   {
-    title: 'Edge Intensity',
-    result: '31 results machine-checked in Lean 4',
-    description:
-      'The code and Lean 4 proofs behind the paper in §3: an exact theory of when filtering trading signals raises the Sharpe ratio, with a Python pipeline that tests it on twenty years of ETF data.',
-    tech: ['Lean 4', 'Mathlib', 'Python', 'Probability', 'LaTeX'],
-    repo: 'https://github.com/Arei1997/edge-intensity',
-    paper: '#research',
-    featured: true,
-  },
-  {
-    title: 'Deep RL for Active Flow Control',
-    result: 'Within 0.003 of the best fixed flap angle in laminar flow',
-    description:
-      "A PPO agent that moves two hinged flaps on a cylinder inside a Navier-Stokes CFD solver, trying to reduce drag. I extended the solver from one flap to two, built the RL environment and the actor-critic networks, and trained it for 10,000 episodes. In turbulent flow it didn't converge.",
-    tech: ['MATLAB', 'PPO', 'Actor-critic', 'Navier–Stokes CFD'],
-    repo: 'https://github.com/Arei1997/Active-Flow-control-Navier-Stokes/tree/python-port',
-    featured: true,
-  },
-  {
     title: 'Trading Thesis AI',
     description:
       'A full-stack generative AI application that evaluates live financial news against user-defined theses and returns structured verdicts through Claude tool calling. News arrives over REST, WebSocket and RSS; Redis deduplication cuts redundant LLM calls; a BullMQ queue retries with exponential backoff; and RAG grounds each evaluation, with Langfuse tracing and evaluation measuring output quality across prompt versions.',
@@ -342,17 +326,10 @@ export const projects: Project[] = [
     featured: true,
   },
   {
-    title: 'Brain Tumour Detection',
-    result: '84% accuracy and a ROC-AUC of 0.955 on held-out scans',
-    description:
-      'Detects tumours in brain MRI slices with transfer learning: frozen EfficientNetB0 features and logistic regression. One image in five turned out to be a duplicate, so I found them with perceptual hashing and kept every copy on the same side of each split.',
-    tech: ['Python', 'TensorFlow', 'Keras', 'scikit-learn', 'OpenCV'],
-    repo: 'https://github.com/Arei1997/Classification-of-Brain-Tumors',
-  },
-  {
     title: 'Piano Teacher',
     description:
       'A learning app that transcribes sheet music using LLM vision and structured outputs, lights up the keys to press, and has a streamed AI teacher chat grounded with RAG and evaluated in Langfuse. The FastAPI backend and React frontend ship in one multi-stage Docker image, with a pytest suite, health checks and automatic deployment on every push to main.',
+    line: 'A learning app that reads sheet music with LLM vision, lights up the keys to press and has an AI teacher to chat to.',
     tech: ['Python', 'FastAPI', 'React', 'TypeScript', 'Vite', 'Docker', 'PostgreSQL', 'RAG', 'Langfuse', 'Claude API'],
     repo: 'https://github.com/Arei1997/piano-teacher',
   },
@@ -360,12 +337,49 @@ export const projects: Project[] = [
     title: 'Banking Voice Agent',
     description:
       'A multilingual voice agent with caller identity checks, two-factor authentication and tools that answer account enquiries.',
+    line: 'A multilingual voice agent that checks who is calling and answers account enquiries.',
     tech: ['Azure', 'OpenAI API', 'Anthropic API'],
+  },
+  {
+    title: 'Edge Intensity',
+    result: '31 results machine-checked in Lean 4',
+    description:
+      'The code and Lean 4 proofs behind the paper in §3: an exact theory of when filtering trading signals raises the Sharpe ratio, with a Python pipeline that tests it on twenty years of ETF data.',
+    line: 'The code and Lean 4 proofs behind the paper in §3.',
+    tech: ['Lean 4', 'Mathlib', 'Python', 'Probability', 'LaTeX'],
+    repo: 'https://github.com/Arei1997/edge-intensity',
+    paper: '#research',
+  },
+  {
+    title: 'Deep RL for Active Flow Control',
+    description:
+      'A reinforcement learning agent that learns to move a hinged flap behind a cylinder to reduce its drag, inside a Navier–Stokes flow solver. From my undergraduate thesis.',
+    line: 'A reinforcement learning agent that moves a hinged flap behind a cylinder to reduce its drag. From my undergraduate thesis.',
+    tech: ['MATLAB', 'PPO', 'Actor-critic', 'Navier–Stokes CFD'],
+    repo: 'https://github.com/Arei1997/Active-Flow-control-Navier-Stokes/tree/python-port',
+  },
+  {
+    title: 'Brain Tumour Detection',
+    result: '84% accuracy and a ROC-AUC of 0.955 on held-out scans',
+    description:
+      'Detects tumours in brain MRI slices with transfer learning: frozen EfficientNetB0 features and logistic regression. One image in five turned out to be a duplicate, so I found them with perceptual hashing and kept every copy on the same side of each split.',
+    line: 'Detects tumours in brain MRI slices, with a ROC-AUC of 0.955 on held-out scans.',
+    tech: ['Python', 'TensorFlow', 'Keras', 'scikit-learn', 'OpenCV'],
+    repo: 'https://github.com/Arei1997/Classification-of-Brain-Tumors',
+  },
+  {
+    title: 'LearnedCache',
+    description:
+      'Trains a model to imitate Belady’s optimal cache eviction using only what a CPU knows at each memory access, then benchmarks its miss rate against LRU, SRRIP and other hardware policies on real program traces.',
+    line: 'A model that learns what a CPU cache should throw out, tested on real program traces.',
+    tech: ['Python', 'NumPy', 'Numba', 'PyTorch'],
+    status: 'In progress · code not yet public',
   },
   {
     title: 'Pickpath',
     description:
       'A programming game in which you run a robotic warehouse by writing real Java. Your code is compiled in memory and drives the robot on its own thread, with an in-game editor and errors that point to your line.',
+    line: 'A game in which you run a robotic warehouse by writing real Java.',
     tech: ['Java 21', 'In-memory compilation', 'Game engine'],
     repo: 'https://github.com/Arei1997/pickpath',
     status: 'Early prototype',
@@ -375,15 +389,9 @@ export const projects: Project[] = [
     result: 'F1 of 0.61 and PR-AUC of 0.69 on unseen reviews',
     description:
       'Flags negative Alexa reviews from their text alone. A quarter of the data was duplicated text, which had quietly inflated F1 from 0.61 to 0.69 before I removed it.',
+    line: 'Flags negative Alexa reviews from their text alone.',
     tech: ['Python', 'scikit-learn', 'TF-IDF', 'pandas'],
     repo: 'https://github.com/Arei1997/Amazon-Reviews',
-  },
-  {
-    title: 'LearnedCache',
-    description:
-      'Trains a model to imitate Belady’s optimal cache eviction using only what a CPU knows at each memory access, then benchmarks its miss rate against LRU, SRRIP and other hardware policies on real program traces.',
-    tech: ['Python', 'NumPy', 'Numba', 'PyTorch'],
-    status: 'In progress · code not yet public',
   },
 ];
 

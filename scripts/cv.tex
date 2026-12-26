@@ -1,0 +1,179 @@
+%% The CV anyone can download from the site: public/cv.pdf. No phone number and no full name.
+%% Build with: tectonic scripts/cv.tex -o public
+\documentclass[10pt,a4paper]{article}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,left=1.88cm,right=1.88cm,top=1.5cm,bottom=1.2cm]{geometry}
+\usepackage{xcolor}
+\usepackage{titlesec}
+\usepackage{enumitem}
+\usepackage{tabularx}
+\usepackage[hidelinks]{hyperref}
+
+\definecolor{accent}{HTML}{9B1C1C}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0pt}
+
+% ---------- Section headings: red small caps with a rule ----------
+\titleformat{\section}{\large\scshape\color{accent}}{}{0pt}{}[\vspace{-2pt}{\color{black}\titlerule[0.5pt]}]
+\titlespacing*{\section}{0pt}{10pt}{6pt}
+
+% ---------- Bullet lists ----------
+\setlist[itemize]{leftmargin=1.2em, label=\textbullet, topsep=2pt, itemsep=1pt, parsep=0pt}
+
+% ---------- Helpers ----------
+% \entry{Organisation}{Dates}{Role or degree (italic)}
+\newcommand{\entry}[3]{%
+  {\large\textbf{#1}}\hfill #2\par
+  \textit{#3}\par\vspace{2pt}}
+% \entrydetail{Label}{Text}   e.g. Thesis / Dissertation line
+\newcommand{\entrydetail}[2]{\textbf{#1:} #2\par\vspace{6pt}}
+% \subentry{Project or team}{Dates}
+\newcommand{\subentry}[2]{\vspace{4pt}{\large\scshape\color{accent}#1}\hfill\textit{#2}\par}
+% \project{Name}{Tech stack}{Link URL or empty}
+\newcommand{\project}[3]{%
+  \vspace{4pt}{\large\textbf{#1}}\par
+  \textit{#2}\hfill\ifx&#3&\else\href{#3}{GitHub}\fi\par}
+
+\begin{document}
+
+% ================= Header =================
+\begin{center}
+  {\LARGE\scshape Arei M}\\[5pt]
+  Software Engineer \enspace$\cdot$\enspace AI Engineering \enspace$\cdot$\enspace Active SC Clearance\\[3pt]
+  Stockport, Greater Manchester \enspace$\cdot$\enspace \href{mailto:Arei1997@hotmail.co.uk}{Arei1997@hotmail.co.uk}\\[3pt]
+  \href{https://arei1997.github.io/}{arei1997.github.io} \enspace$\cdot$\enspace
+  \href{https://www.linkedin.com/in/arei1/}{linkedin.com/in/arei1} \enspace$\cdot$\enspace
+  \href{https://github.com/Arei1997}{github.com/Arei1997}
+\end{center}
+
+% ================= Summary =================
+\section*{Summary}
+SC-cleared software engineer with over two years building and running microservices on critical national
+infrastructure for HMRC. I build full-stack generative AI applications in Python and TypeScript, using RAG, tool calling and LLM evaluation, and mentor
+developers.
+
+% ================= Education =================
+\section*{Education}
+\entry{The University of Manchester}{Starting Apr 2027}{PhD Computer Science (part-time)}
+\entrydetail{Thesis}{Exploring the use of LLMs for Code Generation in Test-Only Development}
+
+\entry{UCL, University College London}{Sep 2022 -- Sep 2023}{MSc Computer Science}
+\entrydetail{Thesis}{voice assistant combining speech recognition with NLP intent classification and slot filling}
+
+\entry{City, University of London}{Sep 2019 -- May 2022}{BEng Aeronautical Engineering}
+\entrydetail{Thesis}{Deep Reinforcement Learning for Active Flow Control around a Circular Cylinder}
+
+% ================= Technical Skills =================
+\section*{Technical Skills}
+\begin{tabularx}{\linewidth}{@{}p{3.3cm}X@{}}
+\textbf{Languages}       & Python, TypeScript, Scala, Java, SQL \\[2pt]
+\textbf{Generative AI}   & LLM applications, RAG, tool calling, structured outputs, LLM tracing and evaluation (Langfuse), conversational agents \\[2pt]
+\textbf{Backend}         & FastAPI, Node.js (Express), Play Framework, Spring Boot, REST APIs, microservices, event-driven systems \\[2pt]
+\textbf{Frontend}        & React, Next.js, Vite, Tailwind CSS \\[2pt]
+\textbf{Data}            & PostgreSQL, pgvector, MongoDB, Redis \\[2pt]
+\textbf{Cloud \& DevOps} & AWS (Lambda, S3), Docker, Terraform, CI/CD (GitHub Actions, Jenkins), Git, GitHub \\
+\end{tabularx}
+
+% ================= Professional Experience =================
+\section*{Professional Experience}
+\entry{Mercator Digital}{Jul 2024 -- Present}{Software Engineer, London, UK}
+
+\subentry{Football Fixtures Scheduler}{Nov 2026 -- Present}
+\begin{itemize}
+  \item End-to-End project on a serverless Scala backend that builds football league fixture schedules with
+        constraint-based solvers, on AWS Lambda and S3 with Terraform and GitHub Actions CI/CD.
+  \item Built a code generator that turns the API's Scala JSON schemas into TypeScript types, so API
+        clients get compile-time type safety that stays in sync with the backend. Snapshot tests surface any
+        API contract change in code review.
+\end{itemize}
+
+\subentry{HMRC Automation Platform}{Feb 2026 -- Nov 2026}
+\begin{itemize}
+  \item Cut the technical failure rate of HMRC's most business-critical automation from 16\% to 9\%.
+  \item Investigated the errors with other teams and fixed retry loops that were causing timeouts inside the workflows.
+  \item Monitored and supported 75+ production robots handling sensitive taxpayer data across Self Assessment,
+        Fraud and Pensions, and reported reliability and failure trends to senior stakeholders.
+\end{itemize}
+
+\subentry{NCTS (New Computerised Transit System)}{Jul 2024 -- Feb 2026}
+\begin{itemize}
+  \item Developed and maintained critical national infrastructure REST APIs and microservices in Scala and
+        the Play Framework, covering message validation, conversion and routing.
+  \item Built a Python pipeline that turns the NCTS Phase 6 Technical Interface Specification into developer
+        documentation on the live HMRC Developer Hub, parsing complex business rules so external
+        developers can integrate with NCTS.
+  \item Improved MongoDB query performance by designing a compound index following the equality-sort-range
+        rule and making result ordering deterministic.
+  \item Led parts of the Scala 3 migration across several of HMRC's open-source microservices and refactoring
+        over 6,000 lines of legacy code from the NCTS auditing service.
+  \item Worked in Agile/Scrum teams, contributing to design, estimation, code review and documentation.
+\end{itemize}
+
+\subentry{Java Developer Training \& Mentoring}{Alongside delivery work}
+\begin{itemize}
+  \item Designed and delivered a hands-on Java curriculum for junior developer cohorts (TDD, SOLID,
+        Spring Boot), and mentored new engineers through onboarding and code review.
+\end{itemize}
+
+\vspace{6pt}
+\entry{IBM}{Jul 2023 -- Sep 2023}{Software Engineer Intern, London, UK}
+\begin{itemize}
+  \item Built a Python and React application with its API from scratch, and trained IBM Watson NLP
+        models on real data from stroke patients so users with speech impairments could operate it by voice.
+  \item Deployed the models on IBM Cloud and presented progress to senior stakeholders.
+\end{itemize}
+
+\vspace{6pt}
+\entry{City, University of London}{Jun 2021 -- Sep 2021}{Software Engineering Research Intern, London, UK}
+\begin{itemize}
+  \item Built a Python data visualisation tool combining Excel and JSON sources to map jet engine energy
+        usage across East Asia, saving the researchers an estimated 40 hours.
+\end{itemize}
+
+% ================= Generative AI Projects =================
+\section*{Generative AI Projects}
+\project{Trading Thesis AI}{TypeScript, Express, Next.js, React, PostgreSQL, Redis, BullMQ, RAG, Langfuse, Claude API}{https://github.com/Arei1997/trading-thesis-ai}
+\begin{itemize}
+  \item Designed and built a full-stack generative AI application that evaluates live financial news against
+        user-defined theses, returning structured verdicts through Claude tool calling.
+  \item Architected an event-driven pipeline: ingestion over REST, WebSocket and RSS, Redis deduplication
+        to cut redundant LLM calls, and a BullMQ queue with retries and exponential backoff.
+  \item Added RAG to ground evaluations in retrieved context, with Langfuse tracing and evaluation to
+        measure output quality across prompt versions.
+\end{itemize}
+
+\project{Piano Teacher}{Python, FastAPI, React, TypeScript, Vite, Docker, PostgreSQL, RAG, Langfuse, Claude API}{https://github.com/Arei1997/piano-teacher}
+\begin{itemize}
+  \item Built a learning app that transcribes sheet music using LLM vision and structured outputs, with a
+        streamed AI teacher chat grounded with RAG and evaluated in Langfuse.
+  \item Packaged the FastAPI backend and React frontend in one multi-stage Docker image, with a pytest
+        suite, health checks and automatic deployment on every push to main.
+\end{itemize}
+
+\vspace{4pt}
+{\large\textbf{Banking Voice Agent}}\par
+\begin{itemize}
+  \item Built a multilingual voice agent with caller identity checks, two-factor authentication and tools that
+        answer account enquiries. Using Azure, OpenAI and Anthropic API.
+\end{itemize}
+
+% ================= Research =================
+\section*{Research}
+\vspace{4pt}{\large\textbf{The Sharpe Ratio of Meta-Labelled Strategies}}\hfill Dec 2026\par
+\textit{Working paper, Lean 4, Python}\hfill\href{https://arei1997.github.io/research/edge-intensity.pdf}{Paper} \enspace$\cdot$\enspace \href{https://github.com/Arei1997/edge-intensity}{GitHub}\par
+\begin{itemize}
+  \item An exact theory of when filtering trading signals raises the Sharpe ratio, with 31 of the results machine-checked in
+        Lean 4 and a Python pipeline that tests it on twenty years of ETF data.
+\end{itemize}
+
+% ================= Certifications =================
+\section*{Certifications \& Clearance}
+{\large\textbf{AWS Certified Machine Learning Engineer -- Associate}}\hfill Amazon Web Services\par\vspace{2pt}
+{\large\textbf{Cognigy Certified Implementation Engineer}}\hfill Cognigy\par\vspace{2pt}
+{\large\textbf{Security Clearance: Active SC and Higher Clearance}}\hfill HMRC\par
+
+\end{document}

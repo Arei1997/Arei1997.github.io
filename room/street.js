@@ -67,7 +67,7 @@ function drawFolk(p, q) {
 }
 function folkStep(t) {
   for (const p of crowd) {
-    if (!p.on || p.still || t - p.t < p.gap) continue; const was = folkBox(p), seen = out(p), far = p.t ? Math.min(3, Math.floor((t - p.t) / p.gap)) : 1; p.t = t; p.pos += 2 * far * p.face; p.gone += 2 * far;
+    if (!p.on || p.still || t - p.t < p.gap * 0.9) continue; const was = folkBox(p), seen = out(p), far = p.t ? Math.max(1, Math.min(3, Math.round((t - p.t) / p.gap))) : 1; p.t = t; p.pos += 2 * far * p.face; p.gone += 2 * far;
     if ((p.to - p.pos) * p.face <= 0) { if (p.back) { p.face = -p.face; [p.from, p.to] = [p.to, p.from]; } else if (p.bike) p.on = false; else p.pos = p.from; }
     if (seen) { const is = folkBox(p); if (Math.abs(is.x - was.x) < 60) { const x = Math.min(is.x, was.x), y = Math.min(is.y, was.y); outPart({ x, y, w: is.w + Math.abs(is.x - was.x), h: is.h + Math.abs(is.y - was.y) }); } else { outPart(was); outPart(is); } }
   }
@@ -95,7 +95,7 @@ const mixed = (a, b, q) => { let v = 0xff000000; for (const s of [0, 8, 16]) { c
 const beat = { cloud: 0, smoke: 0, car: 0, pane: 4000 };
 function streetStep(t) {
   if (ofade) { const q = Math.min(1, (t - ofade.t) / ofade.ms), k = Math.floor(q * 9); if (k !== ofade.done) { ofade.done = k; for (let i = 0; i < 256; i++) odye[i] = mixed(ofade.from[i], ofade.to[i], k / 9); for (const p of crowd) { const to = p.dyes[SKYS.indexOf(osky)]; for (let i = 1; i < 65; i++) p.dye[i] = mixed(p.was[i], to[i], k / 9); } outAll(); } if (q === 1) ofade = null; return; }
-  if (!moving || opening || (narrow() && scrollY > $('.stage').offsetHeight)) return; lane.t = t;
+  if (!due || !moving || opening || (narrow() && scrollY > $('.stage').offsetHeight)) return; lane.t = t;
   if (t - beat.cloud > 420) { beat.cloud = t; for (const c of clouds) { const was = Math.round(c.x); c.x += c.v * 0.5; if (c.x > OW + 170) c.x = 0; const is = Math.round(c.x); if (is !== was) outPart({ x: Math.min(is, was) - 160, y: c.y, w: c.w + Math.abs(is - was), h: c.h }); } }
   if (t - beat.smoke > 170) { beat.smoke = t; if (osky !== 'rain') for (const s of smokes) outPart(smokeBox(s)); }
   if (t > beat.pane) { // somebody goes upstairs: one light at a time
@@ -104,10 +104,12 @@ function streetStep(t) {
   }
   folkStep(t); const bike = crowd.find((p) => p.bike);
   if (!auto.on) { if (t > auto.next && bike.on) auto.next = t + 2500; else if (t > auto.next && osky !== 'rain' && Math.random() < 0.4) { Object.assign(bike, { on: true, pos: bike.from, t, gone: 0 }); auto.next = t + 9000; } else if (t > auto.next) { auto.on = true; auto.way = Math.random() < 0.45 ? 1 : -1; auto.art = Math.random() < 0.5 ? 0 : 2; auto.y = auto.way > 0 ? -420 : 560; auto.t = t; } }
-  else if (t - beat.car > 32) { const was = carBox(), n = Math.min(4, Math.round((t - Math.max(auto.t, beat.car)) * 0.07 / 2)) * 2 || 2; beat.car = t; auto.y += n * auto.way; const is = carBox(), end = auto.way > 0 ? auto.y > 560 : auto.y < -420; if (end) { auto.on = false; auto.next = t + 5000 + Math.random() * 9000; }
+  else if (t - beat.car > 32) { const was = carBox(), n = Math.min(8, Math.round((t - Math.max(auto.t, beat.car)) * 0.07 / 2)) * 2 || 2; beat.car = t; auto.y += n * auto.way; const is = carBox(), end = auto.way > 0 ? auto.y > 560 : auto.y < -420; if (end) { auto.on = false; auto.next = t + 5000 + Math.random() * 9000; }
     outPart({ x: Math.min(is.x, was.x), y: Math.min(is.y, was.y), w: is.w + Math.abs(is.sx - was.sx), h: is.h + Math.abs(is.sy - was.sy) }); }
 }
-for (const [el, count, seed] of [[rainy, 130, 2], [flurry, 26, 40]]) { // tiles of snow, which slide down for ever without any help from here
+if (!SNOW) { // a tile of rain
+  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 160; for (let i = 0; i < 150; i++) { const x = noise(i, 2) * 160 | 0, y = noise(i, 7) * 160 | 0, n = 3 + noise(i, 4) * 4 | 0; g.fillStyle = `rgba(150,190,230,${0.18 + noise(i, 5) * 0.24})`; for (let k = 0; k < n; k++) g.fillRect(x, (y + k) % 160, 1, 1); } rainy.style.backgroundImage = `url(${c.toDataURL()})`;
+} else for (const [el, count, seed] of [[rainy, 130, 2], [flurry, 26, 40]]) { // tiles of snow, which slide down for ever without any help from here
   const c = document.createElement('canvas'), g = c.getContext('2d'), n = 160; c.width = c.height = n;
   for (let i = 0; i < count; i++) { const x = noise(i, seed) * n | 0, y = noise(i, seed + 5) * n | 0, big = noise(i, seed + 9) > 0.62; g.fillStyle = `rgba(250,252,255,${0.55 + noise(i, seed + 3) * 0.4})`; g.fillRect(x, y, big ? 2 : 1, big ? 2 : 1); }
   el.style.backgroundImage = `url(${c.toDataURL()})`;

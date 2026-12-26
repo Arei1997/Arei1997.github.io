@@ -10,6 +10,7 @@ const VIEWS = {
   night: { sky: ['#17243f', '#1f3154', '#2b4469', '#38567f'], far: '#31476e', near: '#4a648f', cloud: '#2d4263' },
   rain: { sky: ['#1a222f', '#222c3b', '#2b3747', '#354253'], far: '#33455c', near: '#4c6078', cloud: '#2a3545' },
 };
+if (!SNOW) for (const [k, far, near] of [['day', '#8fb594', '#6d9a76'], ['dusk', '#5a4a6e', '#3a3452'], ['night', '#1c2c40', '#141f2e'], ['rain', '#1a2430', '#121a24']]) Object.assign(VIEWS[k], { far, near }); // green hills
 const viewNow = new Uint32Array(PANE.length); let viewAt = -1, viewSky = '';
 function drawView(t) {
   const n = moving ? Math.floor(t / 90) : 40; if (n === viewAt && viewSky === want.sky) return; viewAt = n; viewSky = want.sky;
@@ -26,7 +27,8 @@ function drawView(t) {
       for (const [x0, y0, r, q] of [[8, 9, 5, 0.6], [44, 15, 4, 0.42], [70, 6, 6, 0.75]]) { const x = ((x0 + s * q) % 84) - 14, a = (u - x) / (r * 1.9), b = (v - y0) / (r * 0.55); if (a * a + b * b < 1 || ((u - x - r) / r) ** 2 + ((v - y0 + r * 0.35) / (r * 0.62)) ** 2 < 1) c = v > y0 + r * 0.2 && (u + v) % 2 ? sky[Math.min(sky.length - 1, 2)] : cloud; }
       if (want.sky === 'night' && Math.abs(v - Math.round(py0)) < 1 && Math.abs(u - Math.round(px0)) < 1) c = (n >> 3) % 2 ? 0xff5a62ff : 0xffe8e8e8;
     }
-    if (wet) { const q = noise(u + Math.round(Math.sin(n * 0.05 + v * 0.2)), 5), y = (n * (0.5 + q * 0.5) + q * 190) % 60; if (q > 0.4 && Math.abs(v - Math.round(y)) < 1) c = 0xfffaf2e8; }
+    if (wet && !SNOW) { const q = noise(u, 5), y = (n * (2.4 + q * 1.4) + q * 90) % 60; if (q > 0.45 && v > y - 4 && v < y) c = 0xff9a8672; else if (noise(u * 2, v * 5) > 0.985) c = 0xffa8927c; }
+    else if (wet) { const q = noise(u + Math.round(Math.sin(n * 0.05 + v * 0.2)), 5), y = (n * (0.5 + q * 0.5) + q * 190) % 60; if (q > 0.4 && Math.abs(v - Math.round(y)) < 1) c = 0xfffaf2e8; }
     viewNow[k] = c >>> 0;
   });
 }
@@ -145,7 +147,7 @@ function headlights(t) { // pop, pop, then a slow fade
 }
 const NEXT = { day: 'dusk', dusk: 'night', night: 'rain', rain: 'day' };
 const touch = {
-  sky() { want.sky = NEXT[want.sky]; want.lamp = [null, null]; relight(600); say({ day: 'Morning light', dusk: 'Sunset', night: 'Night', rain: 'A snowy night' }[want.sky]); },
+  sky() { want.sky = NEXT[want.sky]; want.lamp = [null, null]; relight(600); say({ day: 'Morning light', dusk: 'Sunset', night: 'Night', rain: SNOW ? 'A snowy night' : 'A rainy night' }[want.sky]); },
   floor() { want.lamp[0] = !(goal().on[0] > 0.3); relight(140); }, desk() { want.lamp[1] = !(goal().on[1] > 0.3); relight(140); },
   car() { flash = now; dirty = true; }, acoustic() { strum(false); }, electric() { strum(true); }, cat: stroke,
 };
@@ -153,7 +155,7 @@ const touch = {
 const keyAt = (x, y) => { for (const [i, j] of [[0, 0], [1, 0], [-1, 0], [0, 1], [0, -1], [2, 0], [-2, 0]]) { const k = kind[(y + j) * W + x + i]; if (k >= 10 && k < 26) return k - 10; } return -1; };
 /** What small thing is under the pointer, within R pixels. */
 function toyAt(x, y, R) {
-  if (catBox && x >= catBox[0] - R && x <= catBox[2] + R && y >= catBox[1] - R && y <= catBox[3] + R) return 'cat';
+  if (catBox && x >= catBox[0] - R && x <= catBox[2] + R && y >= catBox[1] - R && y <= catBox[3] + R && !(!cat.z && idAt(x, y, 0) && 2 * (y - oy + T[y * W + x]) > cat.x + cat.y + 4)) return 'cat'; // but not through something that stands in front of it
   for (let r = 0; r <= R; r++) for (let j = -r; j <= r; j++) for (let i = -r; i <= r; i++) {
     if (Math.max(Math.abs(i), Math.abs(j)) !== r) continue; const a = x + i, b = y + j; if (a < 0 || b < 0 || a >= W || b >= H) continue; const q = b * W + a, k = kind[q];
     if (k === 6 || k === 26) return 'sky'; if (k === 4 || k === 8) return 'floor'; if (k === 5 || k === 7) return 'desk'; if (rawId[q] === D.ID.car) return 'car'; if (rawId[q] === D.ID.guitars) return a - ox < -31 ? 'acoustic' : 'electric';

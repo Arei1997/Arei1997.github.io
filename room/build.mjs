@@ -58,22 +58,27 @@ const img = { dayStill: uri(pngPal(W, H, kept.still.day).png), nightStill: uri(p
 for (const k in buf) img[k] = uri(pngRGB(W, HH, buf[k]));
 // The street round the room: one number a pixel, kept as a picture in its night colours, and beside it the windows, what stands before the road, and the cars.
 const outKey = path.join(os.tmpdir(), `street-${createHash('sha1').update(file('engine.mjs')).update(file('outside.mjs')).digest('hex')}.bin`);
-const o = fs.existsSync(outKey) ? v8.deserialize(fs.readFileSync(outKey)) : drawOutside(); fs.writeFileSync(outKey, v8.serialize(o));
+const seasons = fs.existsSync(outKey) ? v8.deserialize(fs.readFileSync(outKey)) : { winter: drawOutside('winter'), green: drawOutside('green') }; if (!fs.existsSync(outKey)) fs.writeFileSync(outKey, v8.serialize(seasons));
+const streets = {}, folder = new URL('../public/street/', import.meta.url); fs.mkdirSync(folder, { recursive: true });
+for (const [season, o] of Object.entries(seasons)) { // a file for each season, so that a visitor fetches only one
 const own = new Set(); for (const c of o.pal[2]) { while (own.has(c.join())) c[2] = (c[2] + 1) % 256; own.add(c.join()); } // no two numbers may share a night colour, or the page couldn't tell them apart
 const seenAs = new Uint8Array(OUT.W * OUT.H * 4), yard = new Uint8Array(OUT.W * OUT.H * 3); o.cls.forEach((c, i) => { seenAs.set([...o.pal[2][c], 255], i * 4); yard[i * 3] = o.win[i]; yard[i * 3 + 1] = o.front[i]; });
 o.cars.px.forEach((a, n) => a.forEach((c, i) => { yard[(Math.floor(i / o.cars.CW) * OUT.W + n * o.cars.CW + i % o.cars.CW) * 3 + 2] = c; }));
 o.folk.forEach((a, n) => a.forEach((c, i) => { const x = n % FOLK.wide * FOLK.CW + i % FOLK.CW, y = FOLK.y0 + Math.floor(n / FOLK.wide) * FOLK.CH + Math.floor(i / FOLK.CW); yard[(y * OUT.W + x) * 3 + 2] = c; }));
-const street = pngPal(OUT.W, OUT.H, seenAs); if (street.colours !== street.total) throw new Error('the street lost colours'); img.street = uri(street.png); img.yard = uri(pngRGB(OUT.W, OUT.H, yard));
-const outData = { ...OUT, folk: FOLK, lanes: ROAD.lanes, CW: o.cars.CW, CH: o.cars.CH, pal: o.pal.map((s) => s.map((c) => c.map((v) => v.toString(16).padStart(2, '0')).join('')).join('')), id: o.id, air: o.air, road: o.road, state: o.state, stacks: o.stacks.slice(0, 9) };
+const street = pngPal(OUT.W, OUT.H, seenAs); if (street.colours !== street.total) throw new Error('the street lost colours'); 
+const outData = { ...OUT, folk: { ...FOLK, grade: o.grade }, lanes: ROAD.lanes, CW: o.cars.CW, CH: o.cars.CH, pal: o.pal.map((s) => s.map((c) => c.map((v) => v.toString(16).padStart(2, '0')).join('')).join('')), id: o.id, air: o.air, road: o.road, state: o.state, stacks: o.stacks.slice(0, 9) };
+const js = `window.STREET=${JSON.stringify({ season, img: uri(street.png), yard: uri(pngRGB(OUT.W, OUT.H, yard)), out: outData })}`;
+fs.writeFileSync(new URL(season + '.js', folder), js); if (season === 'green') fs.writeFileSync(new URL('green.png', folder), street.png); streets[season] = createHash('sha1').update(js).digest('hex').slice(0, 8);
+}
 const sh = sheet();
 const strip = (f) => stripTypeScriptTypes(fs.readFileSync(new URL(f, import.meta.url), 'utf8')).replace(/^export /gm, '').replace(/^\s*\/\/# source.*$/gm, '');
-const data = { out: outData, W, H, ox: VIEW.ox, oy: VIEW.oy, RW, RD, SCREENS, WINDOW, SUN, ID, OPT, PAL, patches: Object.fromEntries(['book', 'drawer'].map((n, i) => [n, (({ x, y, w, h, at }) => ({ x, y, w, h, at }))(patches[i])])), cat: { CW, CH, CX, CY, COLS }, person: { FW, FH, FOX, FOY, MATS }, LEVELS, flow: frame().state, playlist: PLAYLIST.id };
+const data = { W, H, ox: VIEW.ox, oy: VIEW.oy, RW, RD, SCREENS, WINDOW, SUN, ID, OPT, PAL, patches: Object.fromEntries(['book', 'drawer'].map((n, i) => [n, (({ x, y, w, h, at }) => ({ x, y, w, h, at }))(patches[i])])), cat: { CW, CH, CX, CY, COLS }, person: { FW, FH, FOX, FOY, MATS }, LEVELS, flow: frame().state, playlist: PLAYLIST.id };
 const out = fs.readFileSync(new URL('./page.html', import.meta.url), 'utf8')
   .replace(/\{\{(\w+)\}\}/g, (_, k) => ({
     sans: uri(file('sans.woff2'), 'font/woff2'), mono: uri(file('mono.woff2'), 'font/woff2'),
     ...img, sheet: uri(pngRGB(sh.W, sh.H, sh.d)), wake: uri(pngRGB(frame().nx, frame().ny, new Uint8Array(frame().s))),
     ...head, header, intro, articles, data: JSON.stringify(data), lbm: 'const TailedCylinderFlow = (() => {\n' + strip('../src/lbm.ts') + '\nreturn TailedCylinderFlow;\n})();', fight: strip('./fight.js'), light: strip('./light.js'), street_js: strip('./street.js'), outW: (OUT.W / W * 100).toFixed(4), outX: (-(OUT.ox - VIEW.ox) / W * 100).toFixed(4), outY: (-(OUT.oy - VIEW.oy) / H * 100).toFixed(4), life: strip('./life.js'), game: 'const RING = (() => {\n' + strip('./game.js') + '\nreturn { GW, GH, newFight, startFight, stepFight, drawFight };\n})();', ramp: 'const ramps = new Map();\nconst hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));\n' + ramp.toString(),
-    W, H,
+    W, H, streets: JSON.stringify(streets),
   })[k] ?? (() => { throw new Error('no value for ' + k); })());
 fs.writeFileSync(new URL('../public/index.html', import.meta.url), out);
 console.log('public/index.html', (out.length / 1024).toFixed(0) + ' KB', PAL.length + ' colours', Object.entries(img).map(([k, v]) => k + ' ' + (v.length / 1024).toFixed(0)).join(', '), JSON.stringify(data.patches));

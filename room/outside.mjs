@@ -4,6 +4,7 @@ import { Scene, render, basis, rz, hex, hash, norm } from './engine.mjs';
 
 export const OUT = { W: 896, H: 640, ox: 500, oy: 300 };
 export const SKY = ['day', 'dusk', 'night', 'rain'];
+let WINTER = true; // the street has two seasons: snow, and the green rest of the year
 const G = -70, F = Math.floor, HOR = -66; // the ground, and the height on screen of the far edge of the town
 const SUN = norm([-0.64, 0.36, 0.66]);
 export const ROAD = { x0: 248, x1: 340, lanes: { down: 293, up: 264 } }; // cars keep to the left
@@ -73,19 +74,23 @@ function fir(s, x, y, h, r, k, lights = false) {
   });
 }
 function tree(s, x, y, h, r, k) {
-  if (k % 3 !== 1) return fir(s, x, y, h * 1.05, r * 0.95, k);
+  if (WINTER && k % 3 !== 1) return fir(s, x, y, h * 1.05, r * 0.95, k);
   s.obj('tree' + (k % 7), 0, () => {
     s.rod([x, y, G], [x, y, G + h * 0.6], 2.2, 'trunk', { r1: 1.6 });
-    for (let i = 0; i < 7; i++) { const a = i * 2.4 + k, d = i ? r * 0.55 : 0, rr = r * (i ? 0.52 + hash(i, k) * 0.2 : 0.8); s.ell(x + d * Math.cos(a), y + d * Math.sin(a), G + h - r * 0.8 + (i ? (hash(k, i) - 0.45) * r * 0.9 : r * 0.1), rr, rr, rr * 0.86, (l, n, w) => ({ c: k % 2 ? 'leaf' : 'leaf2', v: (hash(F(w[0] / 3), F(w[1] / 3), F(w[2] / 3)) - 0.6) * 0.2 })); }
+    for (let i = 0; i < 7; i++) { const a = i * 2.4 + k, d = i ? r * 0.55 : 0, rr = r * (i ? 0.52 + hash(i, k) * 0.2 : 0.8); s.ell(x + d * Math.cos(a), y + d * Math.sin(a), G + h - r * 0.8 + (i ? (hash(k, i) - 0.45) * r * 0.9 : r * 0.1), rr, rr, rr * 0.86, (l, n, w) => ({ c: !WINTER && k % 5 === 3 ? (hash(F(w[0] / 2), F(w[1] / 2), F(w[2] / 2)) > 0.6 ? 'bloom2' : 'bloom') : k % 2 ? 'leaf' : 'leaf2', v: (hash(F(w[0] / 3), F(w[1] / 3), F(w[2] / 3)) - 0.6) * 0.2 })); }
   });
 }
 const LAMPS = [];
-const petals = (l, n, w) => { const q = hash(F(w[0] / 2), F(w[1] / 2), F(w[2] / 2)); return q > 0.7 ? { c: 'berry' } : { c: 'hedge', v: q * 0.2 - 0.1 }; };
+const petals = (l, n, w) => { const q = hash(F(w[0] / 2), F(w[1] / 2), F(w[2] / 2)); return WINTER ? (q > 0.7 ? { c: 'berry' } : { c: 'hedge', v: q * 0.2 - 0.1 }) : q > 0.55 ? { c: 'f' + F(hash(F(w[0] / 6), F(w[1] / 6), 7) * 5) } : { c: 'hedge', v: q * 0.2 - 0.1 }; };
 /** What makes the garden and the pavement look lived in: flowers, washing on a line, a post box. */
 function garden(s) {
   s.obj('flowers', 0, () => { for (let x = 52; x < 196; x += 9) s.ell(x, 319, G + 4, 6, 6, 7, petals); for (let y = 232; y < 300; y += 9) s.ell(3, y, G + 4, 5, 6, 7, petals); for (let y = 222; y < 322; y += 10) s.ell(220, y, G + 22, 5, 7, 6, petals); });
   s.obj('boxes', 0, () => { for (const m of [24, 66, 172]) { s.box(224, m - 13, G + 9, 229, m + 13, G + 13, 'fence'); for (let k = -10; k <= 10; k += 5) s.ell(227, m + k, G + 15, 3, 3.4, 3.6, petals); } for (const m of [99, 137]) { s.cyl(228, m, G, 3.4, 4, 7, 'pot'); s.ell(228, m, G + 11, 4.4, 4.4, 5.5, petals); } });
-  s.obj('snowman', 0, () => {
+  if (!WINTER) s.obj('line', 0, () => {
+    for (const x of [18, 150]) s.rod([x, 228, G], [x, 228, G + 40], 1, 'trim'); s.rod([18, 228, G + 39], [150, 228, G + 39], 0.4, 'trim');
+    [[24, 13, 17, 0], [42, 18, 24, 3], [64, 12, 15, 1], [80, 9, 21, 2], [93, 13, 16, 4], [111, 20, 23, 3], [135, 11, 16, 0]].forEach(([x, w, h, c], n) => s.box(x, 227.4, G + 39 - h, x + w, 228.6, G + 39, (l) => ({ c: 'cloth' + c, v: n % 3 === 1 && F(l[2]) % 6 < 2 ? -0.1 : 0 })));
+  });
+  else s.obj('snowman', 0, () => {
     const [x, y] = [92, 262]; s.ell(x, y, G + 8, 10.5, 10.5, 9.5, 'snow'); s.ell(x, y, G + 21, 7.6, 7.6, 7, 'snow'); s.ell(x, y, G + 32, 5.8, 5.8, 5.6, 'snow');
     s.cyl(x, y, G + 25.6, 6.4, 6, 2.6, 'scarf'); s.rod([x + 5, y + 4, G + 26], [x + 7, y + 6, G + 18], 1.5, 'scarf'); s.rod([x + 3.6, y + 3.6, G + 32], [x + 8, y + 8, G + 31.4], 1.1, 'carrot', { r1: 0.5 });
     for (const [u, v] of [[5.4, 1.2], [1.2, 5.4]]) s.ell(x + u, y + v, G + 34, 1, 1, 1, 'coal'); for (const z of [18, 22]) s.ell(x + 5.2, y + 5.2, G + z, 1, 1, 1, 'coal');
@@ -130,7 +135,7 @@ function ground(x, y) {
   if (x > -80 && x < -8) return Math.abs(x + 62) < 2 || Math.abs(x + 18) < 2 ? { c: 'kerb' } : slab(x, y);
   if (x >= -8 && x < 224 && y < 330) { // the garden: a lawn, a path down to the shed, and beds along the fence
     if (y > 204 && y < 222) return slab(x, y); if (Math.abs(x - 176) < 8) return { c: 'path', v: F(y) % 13 === 0 ? -0.12 : 0 };
-    if (y > 310 || x < 6) return { c: 'soil', v: (hash(F(x / 3), F(y / 3)) - 0.5) * 0.1 }; return { c: 'grass', v: y > 238 && y < 258 && x > 30 && hash(F(x / 3), F(y / 3), 8) > 0.74 ? -0.3 : 0 };
+    if (y > 310 || x < 6) return { c: 'soil', v: (hash(F(x / 3), F(y / 3)) - 0.5) * 0.1 }; return !WINTER ? { c: F((x + 400) / 14) % 2 ? 'grass' : 'grass2' } : { c: 'grass', v: y > 238 && y < 258 && x > 30 && hash(F(x / 3), F(y / 3), 8) > 0.74 ? -0.3 : 0 };
   }
   if (y > 336 && y < 352) return { c: 'path' };
   return { c: hash(F(x / 9), F(y / 9), 4) > 0.8 ? 'grass2' : 'grass', v: (hash(F(x / 4), F(y / 4)) - 0.5) * 0.05 };
@@ -145,8 +150,8 @@ function town() {
   s.obj('own', 0, () => {
     s.box(-8, -8, G, 224, 204, -16, (l, n) => {
       const front = n[0] > 0.5, a = front ? l[1] : l[0], z = l[2] - G; if (n[2] > 0.5) return 'stone';
-      const ice = 54 - z; if (ice < 7 && hash(F(a / 2), 4) > 0.45 && ice < hash(F(a / 2), 9) * 6.5) return 'snow';
-      const u8 = ((a % 56) + 56) % 56, hang = 47.5 - 6.5 * (1 - ((u8 - 28) / 28) ** 2), b8 = ((a % 8) + 8) % 8; if (Math.abs(b8 - 4) < 1.5 && Math.abs(z - hang + 1) < 1.7) return LIGHTS[F((a + 800) / 8) % 4]; if (Math.abs(z - hang) < 0.55) return 'coal';
+      const ice = 54 - z; if (WINTER && ice < 7 && hash(F(a / 2), 4) > 0.45 && ice < hash(F(a / 2), 9) * 6.5) return 'snow';
+      const u8 = ((a % 56) + 56) % 56, hang = 47.5 - 6.5 * (1 - ((u8 - 28) / 28) ** 2), b8 = ((a % 8) + 8) % 8; if (WINTER && Math.abs(b8 - 4) < 1.5 && Math.abs(z - hang + 1) < 1.7) return LIGHTS[F((a + 800) / 8) % 4]; if (WINTER && Math.abs(z - hang) < 0.55) return 'coal';
       const spots = front ? [[24, 2], [66, 2], [172, 2]] : [[30, 2], [92, 2], [154, 2], [200, 2]]; let k = 0;
       for (const [m] of spots) { const p = pane(a - m, z - 13, 24, 32, (front ? 2 : 6) + 7000 + k++); if (p) return p; }
       if (front) { const u = a - 118; if (Math.abs(u) < 14 && z < 51) return Math.abs(u) > 11 ? { c: 'stone', v: 0.05 } : z > 49 ? { c: 'stone' } : z > 42 ? (Math.abs(u) > 9.5 ? { c: 'trim' } : { c: 'glass|7100' }) : Math.abs(u) > 9.5 ? { c: 'trim' } : { c: 'door0', v: (Math.abs(Math.abs(u) - 4.5) < 2.6 && ((z > 8 && z < 20) || (z > 25 && z < 38)) ? -0.08 : 0) + (Math.abs(u) < 2 && z > 21 && z < 23 ? 0.6 : 0) }; }
@@ -176,7 +181,7 @@ function town() {
   s.obj('shed', 0, () => { s.box(34, 292, G, 80, 326, G + 34, (l, n) => ({ c: 'shed', v: F(n[0] > 0.5 ? l[1] : l[0]) % 5 === 0 ? -0.1 : 0 })); s.prism([32, 0, 0], basis([0, 1, 0], [0, 0, 1], [1, 0, 0]), [[288, G + 33], [330, G + 33], [309, G + 50]], 50, 'lead'); });
   s.obj('hedge', 0, () => { for (let y = 218; y < 326; y += 11) s.ell(214, y, G + 12, 8, 8, 13, (l, n, w) => ({ c: 'hedge', v: (hash(F(w[0] / 3), F(w[1] / 3), F(w[2] / 3)) - 0.6) * 0.2 })); });
   s.obj('bush', 0, () => { for (const [x, y, r] of [[2, 226, 8], [4, 244, 6], [20, 322, 8], [104, 322, 7], [120, 321, 9]]) s.ell(x, y, G + r * 0.7, r, r, r, (l, n, w) => ({ c: 'hedge', v: (hash(F(w[0] / 3), F(w[1] / 3), F(w[2] / 3)) - 0.6) * 0.22 })); });
-  fir(s, 24, 306, 94, 27, 3, true); fir(s, 204, 322, 58, 16, 4); garden(s);
+  if (WINTER) { fir(s, 24, 306, 94, 27, 3, true); fir(s, 204, 322, 58, 16, 4); } else { tree(s, 24, 306, 96, 25, 3); tree(s, 200, 320, 62, 16, 4); } garden(s);
   for (const [x, y, h, r] of [[-38 - 36, 0, 0, 0], [396, 40, 88, 26], [418, 132, 98, 28], [394, 214, 84, 24], [450, 80, 92, 27], [440, 190, 90, 26], [416, -52, 86, 24], [470, -20, 90, 26], [420, 290, 94, 27], [500, 90, 90, 28], [-168, 150, 74, 20], [-172, 292, 80, 22], [-176, 420, 74, 20], [-330, 260, 78, 22], [-328, 400, 74, 20], [10, 400, 90, 26], [90, 420, 86, 25], [-40, 470, 84, 24], [180, 410, 92, 26], [240, -176, 74, 20], [430, -170, 76, 21], [-172, 30, 70, 18], [150, -170, 70, 18]]) if (h) tree(s, x, y, h, r, F(x * 3 + y * 7 + 9000));
   for (let i = 0; i < 190; i++) { const u = hash(i, 1) * 860 - 480, v = -52 + hash(i, 2) ** 1.4 * 190, x = v + u / 2 + G, y = v - u / 2 + G; if (x < -190 || y < -190) tree(s, x, y, 44 + hash(i, 4) * 26, 13 + hash(i, 5) * 9, i + 40); }
   s.obj('parkrail', 0, () => { for (let y = -60; y < 420; y += 7) s.rod([374, y, G], [374, y, G + 15], 0.5, 'iron'); s.box(373.4, -60, G + 13, 374.6, 420, G + 14.4, 'iron'); });
@@ -217,6 +222,10 @@ const GRADE = {
   night: { haze: hex('#1f3566'), near: 0.14, far: 0.72, grey: 0.12, mul: [0.27, 0.35, 0.6], sun: [0, 0, 0] },
   rain: { haze: hex('#28405a'), near: 0.16, far: 0.76, grey: 0.16, mul: [0.27, 0.36, 0.52], sun: [0, 0, 0] },
 };
+const LIGHT = { // what each season changes: the shade and the sun, and the smoke against the sky
+  winter: { day: { mul: [0.8, 0.92, 1.14], sun: [1.03, 1, 0.96] }, night: { mul: [0.27, 0.35, 0.6] }, rain: { mul: [0.27, 0.36, 0.52] } },
+  green: { day: { mul: [0.9, 0.95, 1.08], sun: [1.06, 1, 0.9] }, night: { mul: [0.23, 0.29, 0.5] }, rain: { mul: [0.23, 0.3, 0.42] } },
+};
 const LAMPLIGHT = [0.8, 0.52, 0.22];
 function seen4(m, day, sunlit, night, warm, far) {
   const b = hex(MAT[m]), y = b[0] * 0.3 + b[1] * 0.55 + b[2] * 0.15;
@@ -244,7 +253,7 @@ const step = (v, dz, by) => Math.round(v / by + dz) * by;
 const drift = (x, y) => Math.sin(x * 0.11 + 2 * Math.sin(y * 0.07)) + Math.sin(y * 0.13 + x * 0.05) + (hash(F(x / 2), F(y / 2), 12) - 0.5) * 0.5;
 /** What a surface looks like once it has snowed: `up` is how far it faces the sky. */
 function snowed(m, up, x, y, z) {
-  if (/^(glass|light|bulb|pool|headlamp|taillamp|coal|carrot|scarf|snow|x$)/.test(m)) return m;
+  if (!WINTER || /^(glass|light|bulb|pool|headlamp|taillamp|coal|carrot|scarf|snow|x$)/.test(m)) return m;
   if (m === 'road' || m === 'mark') { const lane = [x - ROAD.lanes.down, x - ROAD.lanes.up].some((d) => Math.abs(Math.abs(d) - 8) < 5), main = x > ROAD.x0; return main ? (lane || drift(x, y * 0.4) < 0.5 ? m : drift(x, y) > 1.2 ? 'snow' : 'slush') : Math.abs(Math.abs(x + 40) - 9) < 4 || drift(x, y) < -0.6 ? m : drift(x, y) > 0.7 ? 'snow' : 'slush'; }
   if (m === 'pave' || m === 'path') return up > 0.9 && drift(x * 1.4, y * 1.4) > -0.2 ? 'snow' : hash(F(x / 2), F(y / 2), 5) > 0.55 ? 'slush' : m;
   if (/^(leaf|hedge|berry|fir)/.test(m)) return up > 0.34 + hash(F(x / 3), F(y / 3), F(z / 3)) * 0.42 ? 'snow' : m;
@@ -253,7 +262,8 @@ function snowed(m, up, x, y, z) {
 }
 
 /** Every pixel's number, the colours of each number in each sky, and which pixels are a window or stand in front of the road. */
-export function drawOutside() {
+export function drawOutside(season) {
+  WINTER = season === 'winter'; for (const k in LIGHT[season]) Object.assign(GRADE[k], LIGHT[season][k]);
   const { W, H, ox, oy } = OUT, s = town(), high = heights(s), r = render(s, { W, H, ox, oy, light: lights(high), ao: false });
   const N = W * H, keys = new Array(N), win = new Uint8Array(N), front = new Uint8Array(N), count = new Map(), winPx = new Map(), D = (i) => BAYER[(F(i / W) % 4) * 4 + (i % W) % 4];
   const table = new Map(), put = (i, k, c) => { keys[i] = k; if (!table.has(k)) table.set(k, c); count.set(k, (count.get(k) ?? 0) + 1); };
@@ -265,8 +275,8 @@ export function drawOutside() {
     const sky = y < HOR && (r.hitP[i] < 0 || r.base[i] && s.groups[s.prims[r.hitP[i]].g] === 'ground' || false);
     if (sky || r.hitP[i] < 0) {
       const f1 = HOR - roofs(x + 3, 8, 1), hill = HOR - 16 - 9 * Math.sin(x / 74 + 1.1) - 4 * Math.sin(x / 31), f2 = Math.min(hill, HOR - roofs(x + 900, 16, 2));
-      if (y > f1) put(i, `far1/${hash(F(x / 3), F(y / 4), 8) > 0.965 && y > f1 + 3 ? 'w' : ''}`, () => (keys[i].endsWith('w') ? cols('#b4cfd8', '#ffb070', '#c08c48', '#9c7c4c') : cols('#a9c3da', '#96609a', '#213466', '#2b3f5c')));
-      else if (y > f2) put(i, 'far2', () => cols('#d3e4f3', '#d987a8', '#36508c', '#42587a'));
+      if (y > f1) put(i, `far1/${hash(F(x / 3), F(y / 4), 8) > 0.965 && y > f1 + 3 ? 'w' : ''}`, () => (keys[i].endsWith('w') ? cols('#b4cfd8', '#ffb070', '#c08c48', '#9c7c4c') : WINTER ? cols('#a9c3da', '#96609a', '#213466', '#2b3f5c') : cols('#9cbccb', '#8f5688', '#1b2b56', '#22344a')));
+      else if (y > f2) put(i, 'far2', () => (WINTER ? cols('#d3e4f3', '#d987a8', '#36508c', '#42587a') : cols('#a8cfc0', '#b86a8a', '#25386a', '#2a3d54')));
       else { let n = 0; while (n < BANDS.length && y + dz * 13 > BANDS[n]) n++; const q = hash(x, y, 2); put(i, n < 7 && q > 0.9955 ? `star${n}` : `sky${n}`, () => { const c = band(n); return keys[i][1] === 't' ? [...c.slice(0, 6), ...lerp(c.slice(6, 9), [226, 232, 238], q > 0.998 ? 0.85 : 0.5).map(Math.round), ...c.slice(9)] : c; }); }
       continue;
     }
@@ -295,7 +305,7 @@ export function drawOutside() {
   lit.forEach(([k, p], n) => { const q = hash(+k.slice(6), 5), v = +k.slice(6) >= 7000 ? +(k === 'glass|7007' || k === 'glass|7004') * 2 : q < 0.5 ? 0 : q < 0.72 ? 1 : q < 0.9 ? 2 : 3; state.push(v); for (const i of p) { win[i] = n + 1; if (v) cls[i] = to.get('lit' + v); } });
   const pal = SKY.map((_, k) => keep.map((c) => c.slice(k * 3, k * 3 + 3)));
   const roadish = [...to].filter(([k]) => /^(road|mark)/.test(k)).map(([, v]) => v), air = [...to].filter(([k]) => /^(sky|star|moon)/.test(k)).map(([, v]) => v);
-  return { folk: folk(), cls, win, front, pal, state, cars: { CW, CH, ox: 48, oy: 50, px: carKeys.map((a) => Uint8Array.from(a, (k) => (k ? to.get(k) + 1 : 0))) }, id: Object.fromEntries(fixed.map((k) => [k, to.get(k)])), road: [...new Set(roadish)], air: [...new Set(air)], tol, stacks: stacks(s, r) };
+  return { folk: folk(), grade: structuredClone(GRADE), cls, win, front, pal, state, cars: { CW, CH, ox: 48, oy: 50, px: carKeys.map((a) => Uint8Array.from(a, (k) => (k ? to.get(k) + 1 : 0))) }, id: Object.fromEntries(fixed.map((k) => [k, to.get(k)])), road: [...new Set(roadish)], air: [...new Set(air)], tol, stacks: stacks(s, r) };
 }
 /** Chimneys whose tops are in plain sight, for a little smoke. */
 function stacks(s, r) {
@@ -334,14 +344,14 @@ function walker(s, kind, p) {
       const g = -f * 0.95; s.rod(at(e * 5.7, 0, 25.4), at(e * 6.6, g * 0.6, 20), 1.9 * k, 'top'); s.rod(at(e * 6.6, g * 0.6, 20), at(e * 6.4, g + 1, 16), 1.7 * k, 'top'); s.ell(...at(e * 6.4, g + 1.3, 14.6), 1.7 * k, 1.7 * k, 1.7 * k, 'skin');
     }
     s.ell(...at(0, 0, 21.4), 5.6 * k, 3.9 * k, 7.6 * k, 'top'); if (long) s.cyl(0, 0, (10 + up) * k, 6.4 * k, 5 * k, 10 * k, 'top');
-    s.cyl(0, 0, (25.4 + up) * k, 5.4 * k, 5 * k, 3.4 * k, 'bag'); s.rod(at(2.4, 4, 26), at(3, 5, 19), 1.4 * k, 'bag');
+    if (!WINTER) { if (!child) s.box(-3.4, -6.6, 18 + up, 3.4, -3, 26 + up, 'bag'); } else { s.cyl(0, 0, (25.4 + up) * k, 5.4 * k, 5 * k, 3.4 * k, 'bag'); s.rod(at(2.4, 4, 26), at(3, 5, 19), 1.4 * k, 'bag'); }
     const h = child ? 6 : 5.6, z = (child ? 33 : 33) * k + up; s.ell(0, 0.3, z, h, h, h, (l, n) => (n[2] > 0.42 || n[1] < -0.1 || (Math.abs(n[0]) > 0.82 && n[2] > -0.2) ? { c: 'hair' } : { c: 'skin' }));
-    s.ell(0, -0.9, z + 0.6, h + 0.4, h, h * 0.86, 'hair'); s.ell(0, -0.4, z + 2.6, h + 0.9, h + 0.7, h * 0.86, (l) => (l[2] < 0 ? 'x' : { c: 'bag', v: l[2] < 1.8 ? 0.16 : F(Math.atan2(l[1], l[0]) * 4 + 40) % 2 ? -0.08 : 0 })); s.ell(0, -0.6, z + h + 3, 2.2, 2.2, 2, 'white'); if (long) s.ell(0, -3.6, z - 4, 5, 3, 7, 'hair');
+    s.ell(0, -0.9, z + (WINTER ? 0.6 : 1.6), h + 0.4, h, h * 0.86, 'hair'); if (WINTER) s.ell(0, -0.4, z + 2.6, h + 0.9, h + 0.7, h * 0.86, (l) => (l[2] < 0 ? 'x' : { c: 'bag', v: l[2] < 1.8 ? 0.16 : F(Math.atan2(l[1], l[0]) * 4 + 40) % 2 ? -0.08 : 0 })); if (WINTER) s.ell(0, -0.6, z + h + 3, 2.2, 2.2, 2, 'white'); if (long) s.ell(0, -3.6, z - 4, 5, 3, 7, 'hair');
   });
 }
 function dog(s, p) {
   s.obj('dog', 0, () => {
-    const q = [0, 1, 0, -1][p]; s.ell(0, 0, 8.4, 3, 6.6, 3.2, (l, n) => ({ c: Math.abs(l[1]) < 4.4 && l[2] > -2 ? 'bag' : n[1] < -0.5 ? 'hair' : 'top' })); for (const [x, y, e] of [[-1.8, 4.6, 1], [1.8, 4.6, -1], [-1.8, -4.6, -1], [1.8, -4.6, 1]]) s.rod([x, y, 7], [x, y + q * e * 2.6, 0.8], 1.2, 'legs');
+    const q = [0, 1, 0, -1][p]; s.ell(0, 0, 8.4, 3, 6.6, 3.2, (l, n) => ({ c: WINTER && Math.abs(l[1]) < 4.4 && l[2] > -2 ? 'bag' : n[1] < -0.5 ? 'hair' : 'top' })); for (const [x, y, e] of [[-1.8, 4.6, 1], [1.8, 4.6, -1], [-1.8, -4.6, -1], [1.8, -4.6, 1]]) s.rod([x, y, 7], [x, y + q * e * 2.6, 0.8], 1.2, 'legs');
     s.cyl(0, 5.4, 9, 2.4, 2.2, 3.2, 'bag'); s.ell(0, 7.6, 13.4, 3.1, 3.4, 3, 'top'); s.ell(0, 10.6, 12.4, 1.6, 2.2, 1.5, 'shoes'); s.ell(0, 12.4, 13, 0.9, 0.8, 0.8, 'skin'); for (const e of [-1, 1]) s.ell(e * 2.8, 6.8, 13.6, 1.1, 1.6, 2.8, 'hair'); s.rod([0, -6, 9.6], [q * 1.4, -9.6, 14], 0.9, 'hair');
   });
 }

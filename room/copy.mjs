@@ -10,6 +10,7 @@ const interest = (l) => profile.interests.find((i) => i.label === l).value;
 const relink = (h) => h.replaceAll('class="link" ', '').replaceAll('#figure-1', '#thesis');
 
 const project = (p, h = 'h3') => `<section class="proj"><${h}>${esc(p.title)}</${h}>${p.result ? `<p class="result">${esc(p.result)}</p>` : ''}<p>${esc(p.description).replace('the paper in §3', a('#research', 'the paper under Research'))}</p>${tech(p.tech)}<p class="links">${[p.repo && a(p.repo, 'Code'), p.status && `<span>${esc(p.status)}</span>`].filter(Boolean).join(' ')}</p></section>`;
+const brief = (p) => `<section class="proj small"><h3>${esc(p.title)}</h3><p>${esc(p.line).replace('the paper in §3', a('#research', 'the paper under Research'))}${p.repo ? ' ' + a(p.repo, 'Code') : ''}${p.status ? ` <span class="note">${esc(p.status)}</span>` : ''}</p></section>`;
 const paper = research[0];
 // One entry on the timeline: the dates down the side, the work beside them.
 const row = (when, body, attrs = '', after = '') => `<section class="row"${attrs}><p class="when">${when.replace(' – ', '<br>– ').replace('Alongside delivery work', 'Alongside')}</p><div>${body}</div>${after}</section>`;
@@ -22,8 +23,10 @@ export const PLAYLIST = { id: '37i9dQZF1DWV7EzJMK2FUI', name: 'Jazz in the Backg
 // The CV sections, in reading order, then the things in the room that open but aren't sections.
 // slug, id in the picture (ID in scene.mjs), title, line under the title, body
 const sections = [
-  ['experience', 3, 'Experience', '', experience.map(job).join('')],
   ['education', 5, 'Education', '', education.map(school).join('')],
+  ['experience', 3, 'Experience', '', experience.map(job).join('')],
+  ['skills', 6, 'Skills', '', `${row('Certified', `<p>${esc(profile.facts.find((f) => f.label === 'Certifications').value)}</p>`)}${skills.map((g) => row(esc(g.name), `<p>${g.items.map(esc).join(', ')}</p>`)).join('')}`],
+  ['projects', 4, 'Projects', '', projects.map((p) => (p.line ? brief(p) : project(p))).join('')],
   ['research', 2, 'Research', '', row(paper.date, `<h3>${esc(paper.title)}</h3><p class="meta">${paper.authors}. ${paper.status}</p>
     <p>${esc(paper.summary)}</p>
     <p class="actions">${a(site + paper.pdf, 'Read the PDF')} ${a(paper.links[0].href, paper.links[0].label)}</p>
@@ -33,8 +36,6 @@ const sections = [
     <div class="figbar js-only"><button type="button" id="flowrun">Pause the flow</button><label for="tail">Tail angle <output id="tailout">free</output></label><input id="tail" type="range" min="-45" max="45" step="1" value="0"><button type="button" id="tailfree" aria-pressed="true">Let it swing</button></div>
     <p class="read js-only">Drag coefficient <b id="cd">not running</b> <span id="ft"></span></p><noscript><p class="note">The picture of the room shows one computed frame. The live version needs JavaScript.</p></noscript></div>
     <p class="note">This is a real lattice Boltzmann solver running in the page. Here you move the tail yourself; in ${a(text + '#figure-1', 'Figure 1 on the text version')} an agent learns to do it, on a finer grid.</p></div>`)],
-  ['projects', 4, 'Projects', '', projects.map((p) => project(p)).join('')],
-  ['skills', 6, 'Skills', '', `${skills.map((g) => row(esc(g.name), `<p>${g.items.map(esc).join(', ')}</p>`)).join('')}${row('Certified', `<p>${esc(profile.facts.find((f) => f.label === 'Certifications').value).split(' · ').join('<br>')}</p>`)}`],
 ];
 const extras = [
   ['piano', 7, 'Piano', 'Piano Teacher', `<p>${esc(interest('Music'))}</p>${project(P('Piano Teacher'))}`],
@@ -50,6 +51,6 @@ const extras = [
 ];
 const article = ([slug, id, name, opens, body], n) => `<article id="${slug}" data-id="${id}" data-n="${n}" data-name="${name}" data-opens="${esc(opens)}"><h2><span class="n">${n}</span><span class="o">${name}</span></h2><div class="in" id="${slug}-text">${opens ? `<p class="opens">${esc(opens)}</p>` : ''}${body}</div></article>`;
 export const articles = [...sections.map((s, i) => article(s, i + 1)), ...extras.map((s) => article(s, ''))].join('\n'); // the headings of the extras show only when open or focused
-export const intro = profile.introHtml.map((p) => `<p>${relink(p).replace('In the figure below, an agent learns to cut drag in the set-up from', 'The monitor on the desk shows the flow from')}</p>`).join('');
+export const intro = profile.introHtml.map((p) => `<p>${relink(p).replace('In the figure below, an agent learns to cut drag in the set-up from', 'The desk monitor shows the flow from')}</p>`).join('');
 export const head = { title: `${profile.name} — ${profile.role}`, tagline: esc(profile.tagline).replace(/"/g, '&quot;'), name: profile.name, site };
 export const header = `<h1>${profile.name}</h1><p class="role">${esc(profile.role).split(' · ').map((v) => v.replaceAll(' ', '&nbsp;')).join('&nbsp;· ')}</p><p class="cta">${`<a class="btn" href="${cv}" download="${profile.cvName}">Download CV</a>`} <a class="btn line" href="${mail}">Email me</a></p><p class="addr">${profile.links.map((l) => a(l.href, l.label)).join(' ')}</p>`;

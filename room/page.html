@@ -69,7 +69,7 @@ article ul{list-style:none;padding:0}article li{position:relative;padding-left:1
 .row{display:grid;grid-template-columns:4.7rem minmax(0,1fr);gap:0 1rem}.row+.row{margin-top:1.6rem}.wide{grid-column:1/-1;margin-top:.9rem}.when{font-size:.875rem;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:.08rem}
 .meta,.tech,.note{color:var(--muted);font-size:.9rem}.meta{margin-top:.1rem}
 .tech{font-size:.875rem;line-height:1.5}
-p+.proj{margin-top:1.2rem}.result{color:var(--accent)}.proj+.proj{margin-top:1.5rem;padding-top:1.4rem;border-top:1px solid var(--rule)}
+p+.proj{margin-top:1.2rem}.result{color:var(--accent)}.proj+.proj{margin-top:1.5rem;padding-top:1.4rem;border-top:1px solid var(--rule)}.small+.small{margin-top:.95rem;padding-top:0;border-top:0}
 .links{display:flex;gap:1rem}.links span{color:var(--muted)}.links:empty{display:none}
 .actions{display:flex;gap:1.25rem;flex-wrap:wrap}
 .todo{border:1px dashed var(--line);padding:.6rem .8rem;font-size:1rem;border-radius:3px}.todo b{font:500 .8rem/1 var(--mono)}
@@ -92,14 +92,14 @@ output{display:inline-block;min-width:3.2em;color:var(--muted)}
 .pads{display:none;grid-template-columns:repeat(6,1fr);gap:.5rem;margin-top:.7rem}.pads button{min-height:54px;border:1.5px solid var(--line);border-radius:3px;background:none;color:var(--ink);font:500 .95rem/1 var(--mono);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;grid-column:span 2}.pads button:active{background:var(--btn);color:var(--on)}
 .pads button:nth-child(n+4){grid-column:span 3}
 @media (pointer:coarse){.pads{display:grid}.hands{display:none}}
-.stage{position:sticky;top:0;height:100vh;min-width:0;overflow:hidden;background:linear-gradient(#6fbcee,#dcf1f0 38%,#dfe8f6 38%)}
-[data-sky=dusk] .stage{background:linear-gradient(#66507f,#f2bf80 38%,#a878a4 38%)}[data-sky=night] .stage{background:linear-gradient(#152340,#2d456c 38%,#35497a 38%)}[data-sky=rain] .stage{background:linear-gradient(#1b2431,#2f3c4c 38%,#34455e 38%)}
+.stage{position:sticky;top:0;height:100vh;min-width:0;overflow:hidden;background:linear-gradient(#6fbcee,#dcf1f0 38%,var(--land,#8fb862) 38%)}
+[data-sky=dusk] .stage{background:linear-gradient(#66507f,#f2bf80 38%,var(--land,#7a5a6e) 38%)}[data-sky=night] .stage{background:linear-gradient(#152340,#2d456c 38%,var(--land,#22375a) 38%)}[data-sky=rain] .stage{background:linear-gradient(#1b2431,#2f3c4c 38%,var(--land,#24384a) 38%)}
 .view{position:absolute;inset:0}
 .room{position:absolute;left:var(--rx,calc(var(--panel) + 1.5rem));top:var(--ry,8vh);width:var(--rw,calc(100vw - var(--panel) - 2rem));isolation:isolate;line-height:0}
 .room img,.room canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
 .room img.out{position:absolute;z-index:-1;left:{{outX}}%;top:{{outY}}%;width:{{outW}}%;max-width:none}
 #out,.rain{position:absolute;z-index:-1;pointer-events:none}.room #out{max-width:none;cursor:default}
-.rain{image-rendering:pixelated;opacity:0;transition:opacity .5s}.rain.on{opacity:1}.moving .rain.on{animation:rain 9.4s steps(160) infinite}.moving .rain.few{animation-duration:15s}@keyframes rain{to{transform:translate(var(--fall),var(--fall))}}
+.rain{image-rendering:pixelated;opacity:0;transition:opacity .5s}.rain.on{opacity:1}.moving .rain.on{animation:rain 9.4s steps(160) infinite}.moving.moving .rain.few{animation-duration:15s}[data-season=green] .few{display:none}[data-season=green] .moving .rain.on,[data-season=green].moving .rain.on{animation:shower .62s steps(16) infinite}@keyframes shower{to{transform:translateY(var(--fall))}}[data-season=winter]{--land:#dfe8f6}[data-season=winter][data-sky=dusk]{--land:#a878a4}[data-season=winter][data-sky=night]{--land:#35497a}[data-season=winter][data-sky=rain]{--land:#34455e}animation-duration:15s}@keyframes rain{to{transform:translate(var(--fall),var(--fall))}}
 #cv{height:100%;cursor:pointer;touch-action:manipulation}
 #cv:focus-visible{outline-offset:-2px}
 .room img.n{display:none}
@@ -136,6 +136,7 @@ html:not(.js) .js-only,html:not(.js) #flow{display:none}
  .id .card{display:block;position:absolute;z-index:-1;inset:0;background:var(--page);border:3px solid var(--cut)}.id .role{margin-top:.25rem}.id{position:relative}
  .stage{grid-area:1/1;position:relative;height:var(--sh,calc(9rem + 90vw));width:100%}.room{left:var(--rx,0);top:var(--ry,8.2rem);width:var(--rw,100vw)}
  .body{grid-area:2/1;padding:0 1.1rem 6.5rem;width:100%;border-top:3px solid var(--cut);background:var(--page)}.intro{padding-top:1.25rem}
+ .ix{margin-top:.5rem}.ix+script+.intro,.ix+.intro{padding-top:1.4rem}
  .tools{right:.6rem;bottom:.6rem}
  .cta{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;padding:.6rem 1.1rem calc(.6rem + env(safe-area-inset-bottom));background:var(--page);border-top:1px solid var(--rule)}
  .cta .btn{flex:1;justify-content:center}
@@ -157,6 +158,11 @@ const place = () => {
 };
 place();
 { const hour = new Date().getHours(); document.documentElement.dataset.sky = /[?&]sky=(day|dusk|night|rain)/.exec(location.search)?.[1] ?? (hour >= 8 && hour < 16 ? 'day' : hour === 7 || (hour >= 16 && hour < 18) ? 'dusk' : 'night'); } // the time where the visitor is
+{ // the street of the season: snow from December to February. Only that one is fetched, beside the page.
+  const v = {{streets}}, m = new Date().getMonth(), want = /[?&]season=(winter|green)/.exec(location.search)?.[1] ?? (m === 11 || m < 2 ? 'winter' : 'green'); document.documentElement.dataset.season = want;
+  const get = (n) => new Promise((yes, no) => { const s = document.createElement('script'); s.src = `street/${n}.js?v=${v[n]}`; s.onload = yes; s.onerror = no; document.head.append(s); });
+  window.streetReady = get(want).catch(() => get(want === 'winter' ? 'green' : 'winter')).then(() => { document.documentElement.dataset.season = STREET.season; const show = () => { const i = document.querySelector('.room img.out'); if (i) i.src = STREET.img; else setTimeout(show, 20); }; show(); });
+}
 if (!matchMedia('(prefers-reduced-motion: reduce)').matches && location.hash.length < 2) { document.documentElement.classList.add('wait'); setTimeout(() => document.documentElement.classList.remove('wait'), 4000); }
 </script>
 </head>
@@ -170,13 +176,14 @@ if (!matchMedia('(prefers-reduced-motion: reduce)').matches && location.hash.len
    <div class="ix">
 {{articles}}
    </div>
+   <script>{ const q = matchMedia('(max-width:900px)'), put = () => { const i = document.querySelector('.intro'), x = document.querySelector('.ix'); if (q.matches) x.after(i); else x.before(i); }; put(); q.addEventListener('change', put); }</script>
   </div>
  </main>
  <section class="stage" aria-label="The room">
   <div class="view" id="view"><div class="room" id="room" style="aspect-ratio:{{W}}/{{H}}">
    <img class="d" src="{{dayStill}}" width="{{W}}" height="{{H}}" alt="Pixel drawing of a study: a desk with a wide monitor showing a computed flow, a piano, two guitars on the wall, a bookshelf, a whiteboard, a television with old consoles, a model of a yellow Toyota Supra, an armchair beside a table with a paper on it, LEGO, a record player and a tabby cat on a red rug.">
    <img class="n" src="{{nightStill}}" width="{{W}}" height="{{H}}" alt="The same study in the evening, lit by a floor lamp and the screens.">
-   <img class="out" src="{{street}}" width="896" height="640" alt="">
+   <img class="out" width="896" height="640" alt=""><noscript><img class="out" src="street/green.png" width="896" height="640" alt=""></noscript>
   </div></div>
   <div class="tools js-only">
    <button type="button" id="hush" hidden>Stop music</button><button type="button" id="motion" class="unseen">Pause motion</button>
@@ -192,7 +199,7 @@ const CHARACTER = {
   jacket: '#a33b32', lining: '#6e2b30', tee: '#9a9ea6', trousers: '#3f5068', shoes: '#2e2d38', sole: '#ebe6da', outline: '#1d1a20',
 };
 const D = {{data}};
-const IMG = { base: '{{base}}', lamps: '{{lamps}}', rest: '{{rest}}', meta: '{{meta}}', cat: '{{cat}}', sheet: '{{sheet}}', wake: '{{wake}}', street: document.querySelector('.room img.out').src, yard: '{{yard}}' };
+const IMG = { base: '{{base}}', lamps: '{{lamps}}', rest: '{{rest}}', meta: '{{meta}}', cat: '{{cat}}', sheet: '{{sheet}}', wake: '{{wake}}' };
 const LEVELS = D.LEVELS;
 {{ramp}}
 {{fight}}
@@ -202,19 +209,20 @@ function flowWorker() {
 {{lbm}}
 const STOPS = [[-6, [30, 62, 120]], [-2, [63, 116, 184]], [-0.5, [190, 210, 222]], [0, [244, 241, 230]], [0.5, [236, 196, 176]], [2, [206, 92, 66]], [6, [130, 32, 24]]];
 const LUT = new Uint32Array(256).map((_, i) => { const v = (i / 255) * 12 - 6; let j = 1; while (j < STOPS.length - 1 && v > STOPS[j][0]) j++; const [a, A] = STOPS[j - 1], [b, B] = STOPS[j], q = Math.min(1, Math.max(0, (v - a) / (b - a))), c = A.map((u, n) => u + (B[n] - u) * q); return 0xff000000 | (c[2] << 16) | (c[1] << 8) | c[0] | 0; });
-let sim, run = false, timer = 0;
+let sim, run = false, timer = 0, gap = 33;
 const send = () => {
   const { nx, ny } = sim, px = new Uint32Array(nx * ny);
   for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { const c = y * nx + x; px[c] = sim.solid[c] ? 0xff423d3a : x && y && x < nx - 1 && y < ny - 1 ? LUT[Math.max(0, Math.min(255, Math.round((sim.vorticity(x, y) + 6) * 21.25)))] : LUT[128]; }
   postMessage({ px, cd: sim.t - sim.t0 < 3 ? 'settling' : sim.cd.toFixed(2), t: sim.t.toFixed(0) }, [px.buffer]);
 };
-const loop = () => { timer = 0; if (!run) return; const t = performance.now(); let n = 0; do { sim.step(); n++; } while (n < 14 && performance.now() - t < 13); send(); timer = setTimeout(loop, Math.max(4, 33 - (performance.now() - t))); };
+const loop = () => { timer = 0; if (!run) return; const t = performance.now(); let n = 0; do { sim.step(); n++; } while (n < 14 && performance.now() - t < 13); send(); timer = setTimeout(loop, Math.max(4, gap - (performance.now() - t))); };
 onmessage = ({ data: d }) => {
   if (d.wake) { // carry on from a saved frame of this same solver, so the wake is already there
     sim = new TailedCylinderFlow(d.opt); const f = new Float32Array(sim.nx * sim.ny * 9), b = d.wake, at = (v, lo, hi) => lo + (v / 255) * (hi - lo);
     for (let c = 0; c < sim.nx * sim.ny; c++) { sim.ux[c] = at(b[c * 4], -0.1, 0.2); sim.uy[c] = at(b[c * 4 + 1], -0.15, 0.15); sim.setEquilibrium(f, c, at(b[c * 4 + 2], 0.94, 1.06), sim.ux[c], sim.uy[c]); }
     sim.load({ f, ...d.flow }); sim.t0 = sim.t; send();
   }
+  if (d.gap) gap = d.gap;
   if ('target' in d) sim.target = d.target;
   if ('run' in d) { run = d.run; if (run && !timer) loop(); }
 };
@@ -230,7 +238,8 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)'), dark = matchMedia
 const load = async (src) => { const i = new Image(); i.src = src; await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0); return g.getImageData(0, 0, c.width, c.height); };
 
 (async () => {
-const [base, lamps, rest, meta, cats, sheet, wake, street, yard] = await Promise.all([IMG.base, IMG.lamps, IMG.rest, IMG.meta, IMG.cat, IMG.sheet, IMG.wake, IMG.street, IMG.yard].map(load));
+await window.streetReady; D.out = STREET.out; const SNOW = STREET.season === 'winter';
+const [base, lamps, rest, meta, cats, sheet, wake, street, yard] = await Promise.all([IMG.base, IMG.lamps, IMG.rest, IMG.meta, IMG.cat, IMG.sheet, IMG.wake, STREET.img, STREET.yard].map(load));
 root.classList.add('js');
 const names = [...document.querySelectorAll('article')].map((a) => ({ el: a, slug: a.id, id: +a.dataset.id, name: a.dataset.name, opens: a.dataset.opens, n: a.dataset.n })).sort((a, b) => a.id - b.id); // in the order of the ids in the picture
 const folds = [...names]; // the sections; the monitor has no section of its own, it opens a place within one
@@ -400,6 +409,9 @@ solver?.postMessage({ wake: wake.data, opt: D.OPT, flow: D.flow });
 let running = moving, started = false, frames = 0;
 const drawFlow = () => fg.putImageData(fimg, 0, 0);
 if (solver) solver.onmessage = ({ data: d }) => { fpx.set(d.px); if (!started) drawFlow(); started = true; dirty ||= !moving; if (opened === byId(D.ID.monitor).within.id) { drawFlow(); if (frames++ % 4 === 0) { $('#cd').textContent = d.cd; $('#ft').textContent = `at t = ${d.t}`; } } };
+// A phone does less while nobody is looking closely: the flow and the room are drawn less often, and not at all once scrolled out of sight.
+const away = () => narrow() && scrollY > $('.stage').offsetHeight, calm = () => narrow() && !(opened && opened === byId(D.ID.monitor).within.id) && !bout.on;
+let paced = 0; const pace = (c) => { const g = c ? (away() ? 1000 : 110) : 33; if (g !== paced) { paced = g; solver?.postMessage({ gap: g }); } };
 const setRun = (r) => { running = r; solver?.postMessage({ run: r && !document.hidden }); $('#flowrun').textContent = r ? 'Pause the flow' : 'Run the flow'; };
 document.addEventListener('visibilitychange', () => solver?.postMessage({ run: running && !document.hidden }));
 $('#flowrun').addEventListener('click', () => setRun(!running));
@@ -536,10 +548,11 @@ function paint(t) {
 }
 
 // ---------- the loop ----------
-let last = 0, drawn = 0;
+let last = 0, drawn = 0, beatAt = 0, due = true; // on a phone the street and the room move on the same beat, so the screen is made up once for both
 function tick(t) {
   requestAnimationFrame(tick); const dt = Math.min(0.05, (t - last) / 1000); last = t; now = t;
   if (document.hidden) return;
+  { const c = calm(); due = !c || t - beatAt > (away() ? 1000 : 88); if (due) beatAt = t; pace(c); }
   let step = 0; me.walking = false;
   if (keys.size) {
     let dx = 0, dy = 0; for (const q of keys) { dx += DIRS[q][0]; dy += DIRS[q][1]; }
@@ -556,7 +569,7 @@ function tick(t) {
   runBout(dt);
   if (playing && moving) spin = t * 0.0035;
   if (moving) tv = Math.floor(t / 260) % FIGHT_FRAMES;
-  if (dirty || (me.walking && !me.slow && t - drawn > 15) || (me.walking && t - drawn > 30) || ((moving || running || bout.on) && t - drawn > 40) || sparks.length || t - flash < 2400) { drawn = t; dirty = false; paint(t); }
+  if (dirty || (me.walking && !me.slow && t - drawn > 15) || (me.walking && due && t - drawn > 30) || ((moving || running || bout.on) && due && t - drawn > 40) || sparks.length || t - flash < 2400) { drawn = t; dirty = false; paint(t); }
 }
 const first = target(location.hash); now = performance.now(); plan.last = now;
 want.sky = root.dataset.sky; outTo(want.sky, 0); setMoving(moving); fit(); addEventListener('resize', fit); new ResizeObserver(fit).observe(view); document.fonts?.ready.then(unroll); setTimeout(() => root.classList.add('set', ...(moving ? ['glide'] : [])), 300);

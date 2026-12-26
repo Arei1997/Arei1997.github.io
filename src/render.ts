@@ -7,11 +7,11 @@ import { esc } from './lib/html.ts';
 
 export const SECTIONS = [
   { id: 'about', title: 'About' },
-  { id: 'experience', title: 'Experience' },
-  { id: 'research', title: 'Research' },
-  { id: 'projects', title: 'Projects' },
   { id: 'education', title: 'Education' },
+  { id: 'experience', title: 'Experience' },
   { id: 'skills', title: 'Skills' },
+  { id: 'projects', title: 'Projects' },
+  { id: 'research', title: 'Research' },
   { id: 'contact', title: 'Contact' },
 ] as const;
 
@@ -268,7 +268,7 @@ function projectEntry(p: (typeof projects)[number]) {
             </p>
           </div>
           ${p.result ? `<p class="project-result">${esc(p.result)}</p>` : ''}
-          <p>${esc(p.description)}</p>
+          <p>${esc(p.description.replace('§3', `§${sectionNumber('research')}`))}</p>
           ${techLine(p.tech)}
         </li>`;
 }
@@ -352,11 +352,11 @@ export function renderPage() {
     ${hero()}
     ${figure()}
     ${about()}
-    ${work()}
-    ${researchList()}
-    ${projectList()}
     ${schooling()}
+    ${work()}
     ${skillList()}
+    ${projectList()}
+    ${researchList()}
     ${contact()}
   </main>
   ${footer()}`;
