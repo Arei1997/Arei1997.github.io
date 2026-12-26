@@ -46,10 +46,10 @@ h1{font:500 1.5rem/1.15 var(--mono);letter-spacing:-.02em}
 .ix{margin-top:1.9rem;border-bottom:1px solid var(--rule)}
 article{border-top:1px solid var(--rule);background:var(--page)}
 article h2{margin:0 -.5rem}
-.fold{display:grid;grid-template-columns:1.9rem 1fr auto;align-items:baseline;width:100%;padding:.72rem .5rem .76rem;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;outline-offset:-2px!important}
+.fold{display:grid;grid-template-columns:1.9rem 1fr auto;align-items:baseline;width:100%;padding:.72rem .5rem .76rem;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;touch-action:manipulation;outline-offset:-2px!important}
 .n{display:inline-block;min-width:1.9rem;font:500 .75rem/1 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
 .o{font:500 1.05rem/1.35 var(--mono)}
-.mark{align-self:center;width:11px;height:11px;color:var(--muted);background:linear-gradient(currentColor,currentColor) center/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) center/1.5px 100% no-repeat;transition:background-size .2s}
+.mark{align-self:center;width:11px;height:11px;color:var(--muted);background:linear-gradient(currentColor,currentColor) center/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) center/1.5px 100% no-repeat;transition:background-size .15s}
 .fold[aria-expanded=true] .mark{background-size:100% 1.5px,1.5px 0}
 .fold:hover,.fold.lit{background:color-mix(in srgb,var(--tag) 26%,var(--page))}.fold:hover .mark{color:var(--ink)}
 .in{padding:.55rem 0 2.4rem}
@@ -102,7 +102,7 @@ output{display:inline-block;min-width:3.2em;color:var(--muted)}
 kbd{font:500 .78rem/1 var(--mono);border:1px solid var(--line);border-radius:3px;padding:.1rem .3rem;color:var(--ink)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 [hidden]{display:none!important}
-.js article{scroll-margin-top:-4rem}.js article:not(.open) .in{display:none}
+.js article{scroll-margin-top:-4rem}.js article:not(.open,.leaving) .in{display:none}.leaving{position:relative}.leaving .in{position:absolute;top:100%;left:0;right:0;pointer-events:none}
 .js article.open h2{position:sticky;top:0;z-index:1;background:var(--page)}.js article.open h2::after{content:"";position:absolute;left:.5rem;right:.5rem;bottom:0;height:1px;background:var(--rule)}
 .js article[data-n=""]:not(.open):not(:has(:focus-visible)){border:0}.js article[data-n=""]:not(.open):not(:has(:focus-visible)) h2{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)} /* piano, console and the rest are opened from the picture, or with the keyboard */
 .js .room img{display:none}
@@ -158,7 +158,28 @@ const LEVELS = D.LEVELS;
 {{ramp}}
 {{fight}}
 {{game}}
+// The flow runs in a worker, so it never holds up the page. It sends back pictures about thirty times a second.
+function flowWorker() {
 {{lbm}}
+const STOPS = [[-6, [30, 62, 120]], [-2, [63, 116, 184]], [-0.5, [190, 210, 222]], [0, [244, 241, 230]], [0.5, [236, 196, 176]], [2, [206, 92, 66]], [6, [130, 32, 24]]];
+const LUT = new Uint32Array(256).map((_, i) => { const v = (i / 255) * 12 - 6; let j = 1; while (j < STOPS.length - 1 && v > STOPS[j][0]) j++; const [a, A] = STOPS[j - 1], [b, B] = STOPS[j], q = Math.min(1, Math.max(0, (v - a) / (b - a))), c = A.map((u, n) => u + (B[n] - u) * q); return 0xff000000 | (c[2] << 16) | (c[1] << 8) | c[0] | 0; });
+let sim, run = false, timer = 0;
+const send = () => {
+  const { nx, ny } = sim, px = new Uint32Array(nx * ny);
+  for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { const c = y * nx + x; px[c] = sim.solid[c] ? 0xff423d3a : x && y && x < nx - 1 && y < ny - 1 ? LUT[Math.max(0, Math.min(255, Math.round((sim.vorticity(x, y) + 6) * 21.25)))] : LUT[128]; }
+  postMessage({ px, cd: sim.t - sim.t0 < 3 ? 'settling' : sim.cd.toFixed(2), t: sim.t.toFixed(0) }, [px.buffer]);
+};
+const loop = () => { timer = 0; if (!run) return; const t = performance.now(); let n = 0; do { sim.step(); n++; } while (n < 14 && performance.now() - t < 13); send(); timer = setTimeout(loop, Math.max(4, 33 - (performance.now() - t))); };
+onmessage = ({ data: d }) => {
+  if (d.wake) { // carry on from a saved frame of this same solver, so the wake is already there
+    sim = new TailedCylinderFlow(d.opt); const f = new Float32Array(sim.nx * sim.ny * 9), b = d.wake, at = (v, lo, hi) => lo + (v / 255) * (hi - lo);
+    for (let c = 0; c < sim.nx * sim.ny; c++) { sim.ux[c] = at(b[c * 4], -0.1, 0.2); sim.uy[c] = at(b[c * 4 + 1], -0.15, 0.15); sim.setEquilibrium(f, c, at(b[c * 4 + 2], 0.94, 1.06), sim.ux[c], sim.uy[c]); }
+    sim.load({ f, ...d.flow }); sim.t0 = sim.t; send();
+  }
+  if ('target' in d) sim.target = d.target;
+  if ('run' in d) { run = d.run; if (run && !timer) loop(); }
+};
+}
 
 // ---------- where things stand on the floor (x runs right-down, y runs left-down) ----------
 const PAD = 5;
@@ -244,22 +265,33 @@ const narrow = () => innerWidth <= 900, scroller = () => (narrow() ? document.sc
 const bring = (el, smooth = true) => scroller().scrollBy({ top: el.getBoundingClientRect().top - edge(), behavior: smooth && !still() ? 'smooth' : 'instant' });
 const EASE = 'cubic-bezier(.22,.8,.3,1)', still = () => reduce.matches || !moving;
 const lines = (el) => [...el.children].flatMap((c) => (/^(SECTION|UL|OL|DL|DIV)$/.test(c.tagName) && !c.classList.contains('fig') ? lines(c) : [c]));
-// Section t folds open under its own heading, whatever was open folds shut, and the headings below slide to make room. The heading in use stays where it was.
-function fold(t, { first = false } = {}) {
-  const was = names.find((q) => q.el.classList.contains('open')), place = () => new Map(names.filter((q) => q.n || q.el.classList.contains('open')).map((q) => [q, q.fold.getBoundingClientRect().top]));
-  for (const q of names) q.el.getAnimations().forEach((a) => a.cancel());
-  const before = place(), held = t ? byId(t) : was, at = before.get(held), seen = at > edge() - 2 && at < innerHeight;
-  for (const q of names) { q.el.classList.toggle('open', q.id === t); q.fold.setAttribute('aria-expanded', q.id === t); }
-  if (seen && (held.n || t)) scroller().scrollTop += held.fold.getBoundingClientRect().top - at;
-  const after = place(), jump = first || (!seen && was && !narrow()), from = after.get(held);
-  if (t) bring(held.el, !jump);
+// Section t folds open under its own heading and whatever was open folds shut. The page goes to where it will end up at once,
+// and everything on screen then glides there from where it was: one movement, which the browser can run without waiting for the page.
+let gliding = [];
+const yOf = (el) => el.getBoundingClientRect().top, GLIDE = { duration: 340, easing: 'cubic-bezier(.2,.9,.25,1)' };
+function fold(t, { first = false, home = false } = {}) {
+  const was = names.find((q) => q.el.classList.contains('open')), n = t ? byId(t) : was, s = scroller(), far = innerHeight;
+  const parts = [...(narrow() ? document.querySelectorAll('.id>:not(.cta),.stage') : []), $('.intro'), ...document.querySelectorAll('article')], mid = parts.indexOf(n.el);
+  const at = yOf(n.fold), text = was?.el.lastElementChild, textAt = text && yOf(text), before = parts.map((el) => (el === n.el ? at : yOf(el)));
+  gliding.forEach((a) => a.cancel()); gliding = [];
+  for (const q of names) { q.el.classList.remove('leaving'); q.el.classList.toggle('open', q.id === t); q.fold.setAttribute('aria-expanded', q.id === t); }
+  s.scrollTop += home ? yOf($('.stage')) : t ? yOf(n.el) - edge() : n.n ? yOf(n.fold) - at : 0;
   if (still() || first) return;
-  if (!jump) for (const [q, y] of after) {
-    const d = (before.get(q) ?? y) - y; if (y < from || Math.abs(d) < 1) continue;
-    const a = Math.min(d, innerHeight), b = Math.min(0, d + innerHeight); // no further than off the screen
-    q.el.animate([{ transform: `translateY(${a}px)` }, { transform: `translateY(${b}px)` }], { duration: 340, easing: EASE });
+  const go = (el, a, b, o) => { if (Math.abs(a) >= 1 || Math.abs(b) >= 1) gliding.push(el.animate([{ transform: `translateY(${a}px)` }, { transform: `translateY(${b}px)` }], { ...GLIDE, ...o })); };
+  const moves = parts.map((el, i) => {
+    const d = before[i] - yOf(el);
+    if (i < mid) return Math.abs(d) < 2 * far ? [d, 0] : [0, 0]; // above: moves along with the heading
+    if (i === mid) return [Math.abs(d) < 2 * far ? d : Math.sign(d) * far, 0];
+    return d < 0 ? [d, Math.min(0, d + far)] : [Math.min(d, far), 0]; // below: makes room, or closes up
+  });
+  if (was && was !== n || !t) { // the old text goes along while it fades
+    was.el.classList.add('leaving'); const i = parts.indexOf(was.el), a = textAt - yOf(text) - moves[i][0];
+    go(text, a, i < mid ? a - moves[mid][0] : a); const f = text.animate([{ opacity: 1 }, { opacity: 0 }], { duration: t ? 200 : 110, easing: 'ease-out', fill: 'forwards' }); gliding.push(f);
+    f.finished.then(() => { was.el.classList.remove('leaving'); f.cancel(); }, () => {});
   }
-  if (t) lines(held.el.lastElementChild).filter((el) => el.offsetParent && el.getBoundingClientRect().top < held.el.getBoundingClientRect().top + innerHeight).forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: Math.min(i * 45, 540), easing: EASE, fill: 'backwards' }));
+  const enter = t ? lines(n.el.lastElementChild).filter((el) => el.offsetParent && yOf(el) < far) : [];
+  parts.forEach((el, i) => go(el, ...moves[i]));
+  enter.forEach((el, i) => gliding.push(el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: Math.min(i * 16, 130), easing: 'ease-out', fill: 'backwards' })));
 }
 function show(t, { focus = false, push = true, first = false } = {}) {
   const was = opened, n = byId(t); if (was === t) { bring(n.el); return; }
@@ -273,8 +305,8 @@ function close() { if (!opened) return; hide(); if (history.state?.open) history
 function hide() {
   const n = byId(opened); opened = 0; if (me.goal === n.id) me.goal = 0; stand(); // a figure still on its way must not open it again
   if (listed) n.fold.focus({ preventScroll: true });
-  const stay = listed && (n.n || n.fold.matches(':focus-visible')); fold(0);
-  if (!stay) { cv.focus({ preventScroll: true }); if (narrow()) bring($('.stage')); }
+  const stay = listed && (n.n || n.fold.matches(':focus-visible')); if (!stay) cv.focus({ preventScroll: true });
+  fold(0, { home: !stay && narrow() });
   say(`Closed ${n.name}`); dirty = true;
 }
 for (const q of names) {
@@ -314,26 +346,17 @@ addEventListener('keydown', (e) => {
 addEventListener('keyup', (e) => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
 
 // ---------- the flow ----------
-const sim = new TailedCylinderFlow(D.OPT), flow = $('#flow'), fg = flow.getContext('2d'), fimg = fg.createImageData(sim.nx, sim.ny), fpx = new Uint32Array(fimg.data.buffer);
-{ // carry on from a saved frame of this same solver, so the wake is already there
-  const f = new Float32Array(sim.nx * sim.ny * 9), b = wake.data, at = (v, lo, hi) => lo + (v / 255) * (hi - lo);
-  for (let c = 0; c < sim.nx * sim.ny; c++) { sim.ux[c] = at(b[c * 4], -0.1, 0.2); sim.uy[c] = at(b[c * 4 + 1], -0.15, 0.15); sim.setEquilibrium(f, c, at(b[c * 4 + 2], 0.94, 1.06), sim.ux[c], sim.uy[c]); }
-  sim.load({ f, ...D.flow }); sim.t0 = sim.t;
-}
-let running = moving, started = false;
-const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), STOPS = [[-6, [30, 62, 120]], [-2, [63, 116, 184]], [-0.5, [190, 210, 222]], [0, [244, 241, 230]], [0.5, [236, 196, 176]], [2, [206, 92, 66]], [6, [130, 32, 24]]];
-const LUT = new Uint32Array(256).map((_, i) => { const v = (i / 255) * 12 - 6; let j = 1; while (j < STOPS.length - 1 && v > STOPS[j][0]) j++; const [a, A] = STOPS[j - 1], [b, B] = STOPS[j], c = mix(A, B, Math.min(1, Math.max(0, (v - a) / (b - a)))); return 0xff000000 | (c[2] << 16) | (c[1] << 8) | c[0] | 0; });
-function drawFlow() { const { nx, ny } = sim; for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { const c = y * nx + x; fpx[c] = sim.solid[c] ? 0xff423d3a : x && y && x < nx - 1 && y < ny - 1 ? LUT[Math.max(0, Math.min(255, Math.round((sim.vorticity(x, y) + 6) * 21.25)))] : LUT[128]; } }
-function stepFlow() {
-  const t0 = performance.now(); let n = 0;
-  do { sim.step(); n++; } while (performance.now() - t0 < 6 && n < 7);
-  started = true; drawFlow();
-  if (opened === D.ID.monitor) { fg.putImageData(fimg, 0, 0); if (sim.steps % 5 < n) { $('#cd').textContent = sim.t - sim.t0 < 3 ? 'settling' : sim.cd.toFixed(2); $('#ft').textContent = `at t = ${sim.t.toFixed(0)}`; } }
-}
-const setRun = (r) => { running = r; $('#flowrun').textContent = r ? 'Pause the flow' : 'Run the flow'; };
+const flow = $('#flow'), fg = flow.getContext('2d'), FX = wake.width, fimg = fg.createImageData(FX, wake.height), fpx = new Uint32Array(fimg.data.buffer);
+let solver = null; try { solver = new Worker(URL.createObjectURL(new Blob([`(${flowWorker})()`], { type: 'text/javascript' }))); } catch {} // without one, the monitor keeps its still picture
+solver?.postMessage({ wake: wake.data, opt: D.OPT, flow: D.flow });
+let running = moving, started = false, frames = 0;
+const drawFlow = () => fg.putImageData(fimg, 0, 0);
+if (solver) solver.onmessage = ({ data: d }) => { fpx.set(d.px); if (!started) drawFlow(); started = true; dirty ||= !moving; if (opened === D.ID.monitor) { drawFlow(); if (frames++ % 4 === 0) { $('#cd').textContent = d.cd; $('#ft').textContent = `at t = ${d.t}`; } } };
+const setRun = (r) => { running = r; solver?.postMessage({ run: r && !document.hidden }); $('#flowrun').textContent = r ? 'Pause the flow' : 'Run the flow'; };
+document.addEventListener('visibilitychange', () => solver?.postMessage({ run: running && !document.hidden }));
 $('#flowrun').addEventListener('click', () => setRun(!running));
-$('#tail').addEventListener('input', (e) => { sim.target = -e.target.value * Math.PI / 180; $('#tailout').textContent = e.target.value + '°'; $('#tailfree').setAttribute('aria-pressed', 'false'); });
-$('#tailfree').addEventListener('click', () => { sim.target = null; $('#tailout').textContent = 'free'; $('#tailfree').setAttribute('aria-pressed', 'true'); });
+$('#tail').addEventListener('input', (e) => { solver?.postMessage({ target: -e.target.value * Math.PI / 180 }); $('#tailout').textContent = e.target.value + '°'; $('#tailfree').setAttribute('aria-pressed', 'false'); });
+$('#tailfree').addEventListener('click', () => { solver?.postMessage({ target: null }); $('#tailout').textContent = 'free'; $('#tailfree').setAttribute('aria-pressed', 'true'); });
 
 // ---------- the game on the television ----------
 const ring = $('#ring'), rg = ring.getContext('2d', { willReadFrequently: true }), call = $('#call'), play = $('#fightgo'), bout = { on: false, g: RING.newFight(), owed: 0 };
@@ -416,12 +439,19 @@ const VINYL = []; for (let i = 0; i < W * H; i++) if (id[i] === D.ID.records) { 
 const TUNE = [0, 2, 4, 7, 9, 7, 4, 2, 1, 4, 6, 8, 11, 8, 6, 4]; // a plain run of keys, not a real piece
 const DECK = { mark: u32('#f0e5c8'), label: u32('#b0442c'), glint: u32('#8a8892'), groove: u32('#3a3940'), black: u32('#232228') };
 let tipFor = 0, tv = 3, ringLit = u32('#fffaf0'), ringDark = u32('#222226');
+const dT = T.slice(), covered = []; // the room's depths with the cat and the figure in them, and which of them to put back
+const cover = (q, v) => { dT[q] = v; covered.push(q); };
+const rings = {}, ringOf = (n) => (rings[n] ??= (() => { // the two-pixel outline of an object, worked out once
+  const lit = [], dim = []; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const q = y * W + x; if (id[q] === n) continue; if (id[q - 1] === n || id[q + 1] === n || id[q - W] === n || id[q + W] === n) lit.push(q); else if (x > 1 && x < W - 2 && y > 1 && y < H - 2 && (id[q - 2] === n || id[q + 2] === n || id[q - 2 * W] === n || id[q + 2 * W] === n || id[q - W - 1] === n || id[q - W + 1] === n || id[q + W - 1] === n || id[q + W + 1] === n)) dim.push(q); }
+  return [lit, dim]; })());
+let tvAt = -1; const tvNow = new Uint32Array(tvPx.length);
 function paint(t) {
-  px.set(src[time].subarray(0, W * H));
-  const dT = T.slice(), dId = id, p = catPose(t), c = D.cat, s = src[time]; const live = new Uint8Array(0);
-  if (p) for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const a = (H + y) * W + p * c.w + x, b = (c.y + y) * W + c.x + x; px[b] = s[a]; dT[b] = meta.data[a * 4] - 20; }
-  if (started) for (const [i, u, v] of monPx) px[i] = fpx[Math.min(83, v) * sim.nx + u];
-  for (const [i, u, v] of tvPx) px[i] = bout.on ? ringPx[Math.min(91, (v * 92 / 26 | 0) + 1) * 160 + Math.min(159, (u * 160 / 34 | 0) + 2)] : tvCol(fightPixel(u, v, tv));
+  px.set(src[time].subarray(0, W * H)); for (const q of covered) dT[q] = T[q]; covered.length = 0;
+  const p = catPose(t), c = D.cat, s = src[time];
+  if (p) for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const a = (H + y) * W + p * c.w + x, b = (c.y + y) * W + c.x + x; px[b] = s[a]; cover(b, meta.data[a * 4] - 20); }
+  if (started) for (const [i, u, v] of monPx) px[i] = fpx[Math.min(83, v) * FX + u];
+  if (bout.on) for (const [i, u, v] of tvPx) px[i] = ringPx[Math.min(91, (v * 92 / 26 | 0) + 1) * 160 + Math.min(159, (u * 160 / 34 | 0) + 2)];
+  else { if (tvAt !== tv) { tvAt = tv; tvPx.forEach(([, u, v], n) => { tvNow[n] = tvCol(fightPixel(u, v, tv)); }); } for (let n = 0; n < tvPx.length; n++) px[tvPx[n][0]] = tvNow[n]; }
   if (me.seat && me.seatOf === D.ID.piano) { const n = moving ? TUNE[Math.floor(t / 320) % TUNE.length] : 7; for (const [i, q] of keyPx) if (q === n || q === (n + 4) % 15) px[i] = u32(q === n ? '#f0a13c' : '#6fb58e'); }
   if (playing) for (const [i, a, d] of VINYL) { // 33 turns a minute, near enough, with two glints on the grooves and a mark on the label
     const q = Math.abs(((a - spin) % Math.PI + Math.PI) % Math.PI - Math.PI / 2), far = Math.cos(a - spin) > 0.6; px[i] = d < 3 ? (far && d > 1.2 ? DECK.mark : DECK.label) : q < 0.3 ? DECK.glint : Math.floor(d) % 2 ? DECK.groove : DECK.black; }
@@ -433,11 +463,11 @@ function paint(t) {
     const a = ((me.dir * P.FH + y) * sheet.width + f * P.FW + x) * 4, m = sheet.data[a]; if (!m) continue;
     const X2 = fx - P.FOX + x, Y2 = fy - P.FOY + y; if (X2 < 0 || Y2 < 0 || X2 >= W || Y2 >= H) continue;
     const q = Y2 * W + X2; if (sheet.data[a + 2] - 40 + 1.5 < dT[q]) continue;
-    px[q] = matCol(m, sheet.data[a + 1]); dT[q] = 999;
+    px[q] = matCol(m, sheet.data[a + 1]); cover(q, 999);
   }
   // outline of the object being pointed at, or within reach
   const sel = hover || (opened ? 0 : near);
-  if (sel) for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const q = y * W + x; if (dId[q] === sel || dT[q] === 999) continue; if (dId[q - 1] === sel || dId[q + 1] === sel || dId[q - W] === sel || dId[q + W] === sel) px[q] = ringLit; else if (x > 1 && x < W - 2 && y > 1 && y < H - 2 && (dId[q - 2] === sel || dId[q + 2] === sel || dId[q - 2 * W] === sel || dId[q + 2 * W] === sel || dId[q - W - 1] === sel || dId[q - W + 1] === sel || dId[q + W - 1] === sel || dId[q + W + 1] === sel)) px[q] = ringDark; }
+  if (sel) { const [lit, dim] = ringOf(sel); for (const q of lit) if (dT[q] !== 999) px[q] = ringLit; for (const q of dim) if (dT[q] !== 999) px[q] = ringDark; }
   ag.putImageData(frame, 0, 0); cg.imageSmoothingEnabled = false; cg.clearRect(0, 0, cv.width, cv.height); cg.drawImage(art, 0, 0, W * k, H * k);
   if (sel && sel !== tipFor && !still()) tip.animate([{ opacity: 0, translate: '0 5px' }, { opacity: 1, translate: '0 0' }], { duration: 200, easing: EASE });
   tipFor = sel; tip.hidden = !sel;
@@ -447,7 +477,7 @@ function paint(t) {
 }
 
 // ---------- the loop ----------
-let last = 0, drawn = 0, flowAt = 0;
+let last = 0, drawn = 0;
 function tick(t) {
   requestAnimationFrame(tick); const dt = Math.min(0.05, (t - last) / 1000); last = t; now = t;
   if (document.hidden) return;
@@ -463,18 +493,19 @@ function tick(t) {
   me.phase += step / 4.2;
   let b = 0, bd = 22; for (let i = 1; i <= names.length; i++) { const d = Math.hypot(SPOTS[i][0] - me.x, SPOTS[i][1] - me.y); if (d < bd) { bd = d; b = i; } }
   if (b !== near) { near = b; dirty = true; if (b && keys.size) say(`Near ${byId(b).name}. Press Space to look.`); }
-  if (running && t - flowAt > 15) { flowAt = t; stepFlow(); }
   runBout(dt);
   if (playing && moving) spin = t * 0.0035;
   if (moving) tv = Math.floor(t / 260) % FIGHT_FRAMES;
-  if (dirty || me.walking || ((moving || running || bout.on) && t - drawn > 40) || cat.look > t - 100) { drawn = t; dirty = false; paint(t); }
+  if (dirty || (me.walking && t - drawn > 15) || ((moving || running || bout.on) && t - drawn > 40) || cat.look > t - 100) { drawn = t; dirty = false; paint(t); }
 }
 setMoving(moving); fit(); addEventListener('resize', fit); new ResizeObserver(fit).observe(view);
-drawFlow(); fg.putImageData(fimg, 0, 0);
 const first = names.find((q) => '#' + q.slug === location.hash);
 if (first) { [me.x, me.y] = SPOTS[first.id]; me.goal = first.id; show(first.id, { push: false, first: true }); arrive(); }
-window.__room = { me, bout, get near() { return near; }, get opened() { return opened; }, sim, free, SPOTS, route, top, get moving() { return moving; } };
+window.__room = { me, bout, get near() { return near; }, get opened() { return opened; }, free, SPOTS, route, top, get moving() { return moving; } };
 requestAnimationFrame(tick);
+// lay each closed section out once while nothing else is going on, so that the first click on it is quick
+const spare = window.requestIdleCallback ?? ((f) => setTimeout(f, 200)), waiting = names.map((q) => q.el.lastElementChild);
+spare(function ready() { const el = waiting.shift(); if (!el) return; if (!opened) { el.style.display = 'block'; void el.offsetHeight; el.style.display = ''; } spare(ready); });
 })();
 </script>
 </body>
