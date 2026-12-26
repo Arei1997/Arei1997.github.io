@@ -100,7 +100,7 @@ function hero() {
         <div class="badge">
           <span class="badge-slot" aria-hidden="true"></span>
           <img class="badge-photo" src="/portrait.png" width="280" height="307" alt="Illustration of ${esc(profile.name)}" />
-          <h1 class="badge-name">${esc(profile.name).replace(' ', ' <br />')}</h1>
+          <h1 class="badge-name">${esc(profile.name)}</h1>
           <p class="badge-role">${esc(profile.role).split(' · ').join(' <br />')}</p>
         </div>
         <div class="tag-lift">

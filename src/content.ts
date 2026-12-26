@@ -95,7 +95,7 @@ export interface SkillGroup {
 }
 
 export const profile = {
-  name: 'Arei Mohammed',
+  name: 'Arei M',
   initials: 'AM',
   role: 'Software engineer · AI engineering · Active SC clearance',
   location: 'Stockport, Greater Manchester',
@@ -115,7 +115,7 @@ export const profile = {
   /** Put a PDF in /public (e.g. public/cv.pdf) and set this to '/cv.pdf'. Leave empty to hide the button. */
   cv: '/cv.pdf',
   /** Filename the CV is saved as when downloaded. */
-  cvName: 'Arei-Mohammed-CV.pdf',
+  cvName: 'Arei-M-CV.pdf',
   links: [
     { label: 'GitHub', href: 'https://github.com/Arei1997' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/arei1/' },
@@ -297,7 +297,7 @@ export const research: Paper[] = [
   {
     title:
       'The Sharpe Ratio of Meta-Labelled Strategies: Exact Formulae, the Cost of Bet-Count Risk, and the Sharpe-Optimal Threshold',
-    authors: 'Arei Mohammed',
+    authors: 'Arei M',
     date: 'December 2026',
     status: 'Working paper',
     summary:
@@ -305,7 +305,7 @@ export const research: Paper[] = [
     abstractHtml:
       'Meta-labelling separates the decision of which side to bet on (a primary model) from the decision of whether to bet at all (a secondary classifier). We derive how the classifier’s operating point determines the Sharpe ratio of the resulting strategy. In the binomial-bet framework of López de Prado, the Sharpe ratio depends on the filter only through a single quantity, the edge intensity <i>κ</i> = <i>µ</i><sup>2</sup>/E[<i>R</i><sup>2</sup>], whatever the arrival process of signals. The natural plug-in formula overstates the Sharpe ratio, because filtering makes the number of bets random; we give the exact correction. Meta-labelling helps if and only if it raises <i>κ</i>, which defines an explicit frontier in ROC space. The Sharpe-optimal policy is a threshold on the calibrated meta-probability; for symmetric payoffs it is <i>t</i><sup>∗</sup> = (1 + 2<i>p</i>′)/4, where <i>p</i>′ is the precision of the traded bets, so <i>t</i><sup>∗</sup> lies between ½ and ¾, and it is unique under log-concavity. We also give tests computable from a single confusion matrix. The algebraic core is machine-checked in Lean 4, and the quantitative claims are checked by Monte Carlo simulation. Out of sample on four US equity ETFs (2018–2026), the formula predicts single-ETF Sharpe ratios with correlation 0.997; after a design-effect correction for cross-ETF correlation, estimated in sample, the pooled predictions have mean absolute error 0.008.',
     pdf: '/research/edge-intensity.pdf',
-    pdfName: 'Mohammed-2026-Sharpe-Ratio-of-Meta-Labelled-Strategies.pdf',
+    pdfName: 'Arei-M-2026-Sharpe-Ratio-of-Meta-Labelled-Strategies.pdf',
     pagesDir: '/research/pages',
     pageCount: 40,
     pageSize: [1075, 1520],
