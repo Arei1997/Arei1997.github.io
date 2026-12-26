@@ -11,11 +11,18 @@ export interface Row {
   value: string;
 }
 
+/** The same work told more briefly, for the timeline beside the room: one opening line, then short points. */
+export interface Brief {
+  lead: string;
+  points: string[];
+}
+
 /** A project or line of work inside a job (e.g. one client engagement), shown nested under it. */
 export interface Engagement {
   name: string;
   period: string;
   highlights: string[];
+  brief: Brief;
   tech?: string[];
 }
 
@@ -26,6 +33,8 @@ export interface Experience {
   location?: string;
   summary?: string;
   highlights?: string[];
+  /** For a job without engagements. */
+  brief?: Brief;
   tech?: string[];
   /** Optional link to code from this role. */
   repo?: string;
@@ -156,6 +165,14 @@ export const experience: Experience[] = [
           'Building an end-to-end serverless Scala backend that produces football league fixture schedules with constraint-based solvers, on AWS Lambda and S3 with Terraform and GitHub Actions CI/CD.',
           'Built a code generator that turns the API’s Scala JSON schemas into TypeScript types, so API clients get compile-time type safety that stays in sync with the backend. Snapshot tests surface any API contract change in code review.',
         ],
+        brief: {
+          lead: 'Building an end-to-end serverless Scala backend that produces football league fixture schedules.',
+          points: [
+            'Constraint-based solvers on AWS Lambda and S3, with Terraform and GitHub Actions CI/CD.',
+            'A code generator turns the API’s Scala JSON schemas into TypeScript types, so API clients get compile-time type safety that stays in sync with the backend.',
+            'Snapshot tests surface any API contract change in code review.',
+          ],
+        },
         tech: ['Scala', 'AWS Lambda', 'S3', 'Terraform', 'GitHub Actions', 'TypeScript'],
       },
       {
@@ -165,6 +182,13 @@ export const experience: Experience[] = [
           'Cut the technical failure rate of HMRC’s most business-critical automation from 16% to 9%.',
           'Monitored and supported 75+ production robots handling sensitive taxpayer data across Self Assessment, Fraud and Pensions, and reported reliability and failure trends to senior stakeholders.',
         ],
+        brief: {
+          lead: 'Cut the technical failure rate of HMRC’s most business-critical automation from 16% to 9%.',
+          points: [
+            'Monitored and supported 75+ production robots handling sensitive taxpayer data across Self Assessment, Fraud and Pensions.',
+            'Reported reliability and failure trends to senior stakeholders.',
+          ],
+        },
       },
       {
         name: 'NCTS (New Computerised Transit System)',
@@ -176,6 +200,17 @@ export const experience: Experience[] = [
           'Led parts of the Scala 3 migration across several of HMRC’s open-source microservices, and refactored over 6,000 lines of legacy code from the NCTS auditing service.',
           'Worked in Agile/Scrum teams, contributing to design, estimation, code review and documentation.',
         ],
+        brief: {
+          lead: 'Developed and maintained critical national infrastructure REST APIs and microservices in Scala and the Play Framework.',
+          points: [
+            'The services validate, convert and route messages.',
+            'Built a Python pipeline that turns the NCTS Phase 6 Technical Interface Specification into documentation on the live HMRC Developer Hub, so external developers can integrate with NCTS.',
+            'Improved MongoDB query performance with a compound index and deterministic result ordering.',
+            'Led parts of the Scala 3 migration across several of HMRC’s open-source microservices.',
+            'Refactored over 6,000 lines of legacy code from the NCTS auditing service.',
+            'Contributed to design, estimation, code review and documentation in Agile/Scrum teams.',
+          ],
+        },
         tech: ['Scala', 'Play Framework', 'Python', 'MongoDB', 'Microservices'],
       },
       {
@@ -184,6 +219,13 @@ export const experience: Experience[] = [
         highlights: [
           'Designed and delivered a hands-on Java curriculum for junior developer cohorts (TDD, SOLID, Spring Boot), and mentored new engineers through onboarding and code review.',
         ],
+        brief: {
+          lead: 'Designed and delivered a hands-on Java curriculum for junior developer cohorts.',
+          points: [
+            'Covers TDD, SOLID and Spring Boot.',
+            'Mentored new engineers through onboarding and code review.',
+          ],
+        },
         tech: ['Java', 'Spring Boot', 'TDD'],
       },
     ],
@@ -197,6 +239,13 @@ export const experience: Experience[] = [
       'Built a Python and React application with its API from scratch, and trained IBM Watson NLP models on real data from stroke patients so users with speech impairments could operate it by voice.',
       'Deployed the models on IBM Cloud and presented progress to senior stakeholders.',
     ],
+    brief: {
+      lead: 'Built a Python and React application, with its API, that users with speech impairments could operate by voice.',
+      points: [
+        'Trained IBM Watson NLP models on real data from stroke patients.',
+        'Deployed the models on IBM Cloud and presented progress to senior stakeholders.',
+      ],
+    },
     tech: ['Python', 'React', 'IBM Watson', 'IBM Cloud'],
     repo: 'https://github.com/Arei1997/IBM-Watson-speech-chatbot',
   },
@@ -208,6 +257,13 @@ export const experience: Experience[] = [
     highlights: [
       'Built a Python data visualisation tool combining Excel and JSON sources to map jet engine energy usage across East Asia, saving the researchers an estimated 40 hours.',
     ],
+    brief: {
+      lead: 'Built a Python data visualisation tool that maps jet engine energy usage across East Asia.',
+      points: [
+        'Combines Excel and JSON sources.',
+        'Saved the researchers an estimated 40 hours.',
+      ],
+    },
     tech: ['Python', 'Data visualisation'],
   },
 ];

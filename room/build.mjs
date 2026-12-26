@@ -42,7 +42,7 @@ const strip = (f) => stripTypeScriptTypes(fs.readFileSync(new URL(f, import.meta
 const data = { W, H, ox: VIEW.ox, oy: VIEW.oy, RW, RD, SCREENS, ID, OPT, cat: { x: x0, y: y0, w: cw, h: ch }, person: { FW, FH, FOX, FOY, MATS }, LEVELS, flow: frame().state, playlist: PLAYLIST.id };
 const out = fs.readFileSync(new URL('./page.html', import.meta.url), 'utf8')
   .replace(/\{\{(\w+)\}\}/g, (_, k) => ({
-    news: uri(file('news.woff2'), 'font/woff2'), newsi: uri(file('newsi.woff2'), 'font/woff2'), mono: uri(file('mono.woff2'), 'font/woff2'),
+    sans: uri(file('sans.woff2'), 'font/woff2'), mono: uri(file('mono.woff2'), 'font/woff2'),
     day: img.day, night: img.night, dayStill: img.dayStill, nightStill: img.nightStill, meta: img.meta, sheet: uri(pngRGB(sh.W, sh.H, sh.d)), wake: uri(pngRGB(frame().nx, frame().ny, new Uint8Array(frame().s))),
     ...head, header, index, intro, articles, data: JSON.stringify(data), lbm: 'const TailedCylinderFlow = (() => {\n' + strip('../src/lbm.ts') + '\nreturn TailedCylinderFlow;\n})();', fight: strip('./fight.js'), game: 'const RING = (() => {\n' + strip('./game.js') + '\nreturn { GW, GH, newFight, startFight, stepFight, drawFight };\n})();', ramp: 'const ramps = new Map();\nconst hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));\n' + ramp.toString(),
     W, H,
