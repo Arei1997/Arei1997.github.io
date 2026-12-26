@@ -7,42 +7,46 @@ const tech = (t) => (t ? `<p class="tech">${t.map(esc).join(', ')}</p>` : '');
 const list = (h) => (h ? `<ul>${h.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '');
 const mail = `mailto:${profile.email}`, cv = site + profile.cv;
 const interest = (l) => profile.interests.find((i) => i.label === l).value;
-const relink = (h) => h.replaceAll('class="link" ', '').replaceAll('#experience', '#laptop').replaceAll('#education', '#whiteboard').replaceAll('#figure-1', '#monitor');
+const relink = (h) => h.replaceAll('class="link" ', '').replaceAll('#figure-1', '#simulation');
 
-const project = (p, h = 'h3') => `<section class="proj"><${h}>${esc(p.title)}</${h}>${p.result ? `<p class="result">${esc(p.result)}</p>` : ''}<p>${esc(p.description).replace('the paper in §3', a('#paper', 'the paper on the table'))}</p>${tech(p.tech)}<p class="links">${[p.repo && a(p.repo, 'Code'), p.status && `<span>${esc(p.status)}</span>`].filter(Boolean).join(' ')}</p></section>`;
-const paper = research[0], phd = education[0];
+const project = (p, h = 'h3') => `<section class="proj"><${h}>${esc(p.title)}</${h}>${p.result ? `<p class="result">${esc(p.result)}</p>` : ''}<p>${esc(p.description).replace('the paper in §3', a('#research', 'the paper under Research'))}</p>${tech(p.tech)}<p class="links">${[p.repo && a(p.repo, 'Code'), p.status && `<span>${esc(p.status)}</span>`].filter(Boolean).join(' ')}</p></section>`;
+const paper = research[0];
 const job = (j) => `<section><h3>${esc(j.role)}, ${esc(j.company)}</h3><p class="meta">${j.period}${j.location ? `, ${j.location}` : ''}</p>${list(j.highlights)}${tech(j.tech)}${(j.engagements ?? []).map((e) => `<h4>${esc(e.name)}</h4><p class="meta">${e.period}</p>${list(e.highlights)}${tech(e.tech)}`).join('')}${j.repo ? `<p class="links">${a(j.repo, 'Code')}</p>` : ''}</section>`;
 const school = (e) => `<section><h3>${esc(e.degree)}</h3><p class="meta">${esc(e.school)}, ${e.period.replace(/^From/, "from")}</p>${e.project ? `<p>${esc(e.project)}</p>` : ''}${e.modules ? `<p class="tech">${esc(e.modules)}</p>` : ''}</section>`;
 
-// slug, id in the picture, object name, what it opens, body
-const items = [
-  ['monitor', 'Monitor', 'Live flow simulation', `
+// The CV sections, in reading order, then the things in the room that open but aren't sections.
+// slug, id in the picture (ID in scene.mjs), title, line under the title, body
+const sections = [
+  ['experience', 3, 'Experience', '', experience.map(job).join('')],
+  ['education', 5, 'Education', '', education.map(school).join('')],
+  ['research', 2, 'Research', '', `
+    <h3>${esc(paper.title)}</h3><p class="meta">${paper.authors}. ${paper.status}, ${paper.date}</p>
+    <p>${esc(paper.summary)}</p>
+    <p class="actions">${a(site + paper.pdf, 'Read the PDF')} ${a(paper.links[0].href, paper.links[0].label)}</p>
+    <details><summary>Abstract</summary><p>${paper.abstractHtml}</p></details>
+    <p class="note">All 40 pages can also be read ${a(site + '/#research', 'on the main page')}.</p>
+    <section><h3>Live flow simulation</h3><p>The set-up from my undergraduate thesis: flow past a cylinder with a hinged tail. ${a('#simulation', 'Run it here')}.</p></section>`],
+  ['projects', 4, 'Projects', '', projects.map((p) => project(p)).join('')],
+  ['skills', 6, 'Skills', '', `<dl>${skills.map((g) => `<dt>${esc(g.name)}</dt><dd>${g.items.map(esc).join(', ')}</dd>`).join('')}</dl><section><h3>Certifications</h3><p>${esc(profile.facts.find((f) => f.label === 'Certifications').value)}</p></section>`],
+];
+const extras = [
+  ['simulation', 1, 'Live flow simulation', '', `
     <div class="fig" id="fig"><canvas id="flow" width="224" height="84" role="img" aria-label="Computed flow past a cylinder with a hinged tail, red and blue showing which way the fluid spins"></canvas>
     <div class="figbar js-only"><button type="button" id="flowrun">Pause the flow</button><label for="tail">Tail angle <output id="tailout">free</output></label><input id="tail" type="range" min="-45" max="45" step="1" value="0"><button type="button" id="tailfree" aria-pressed="true">Let it swing</button></div>
     <p class="read js-only">Drag coefficient <b id="cd">not running</b> <span id="ft"></span></p><noscript><p class="note">The picture of the room shows one computed frame. The live version needs JavaScript.</p></noscript></div>
     <p>The set-up from my undergraduate thesis: flow past a cylinder with a hinged tail, at a Reynolds number of 150. Move the tail and watch the drag change.</p>
     <p class="note">This is a real lattice Boltzmann solver running in the page. Here you move the tail yourself; in ${a(site + '/#figure-1', 'Figure 1 on the main page')} an agent learns to do it, on a finer grid.</p>
     ${project(P('Deep RL for Active Flow Control'))}`],
-  ['paper', 'Paper on the table', 'Working paper', `
-    <h3>${esc(paper.title)}</h3><p class="meta">${paper.authors}. ${paper.status}, ${paper.date}</p>
-    <p>${esc(paper.summary)}</p>
-    <p class="actions">${a(site + paper.pdf, 'Read the PDF')} ${a(paper.links[0].href, paper.links[0].label)}</p>
-    <details><summary>Abstract</summary><p>${paper.abstractHtml}</p></details>
-    <p class="note">All 40 pages can also be read ${a(site + '/#research', 'on the main page')}.</p>`],
-  ['laptop', 'Laptop', 'Experience', experience.map(job).join('')],
-  ['drawers', 'Drawers', 'Nine projects', projects.map((p) => project(p)).join('')],
-  ['whiteboard', 'Whiteboard', 'PhD, from April 2027', `${school(phd)}`],
-  ['bookshelf', 'Bookshelf', 'Education and skills', `${education.slice(1).map(school).join('')}<section><h3>Skills</h3><dl>${skills.map((g) => `<dt>${esc(g.name)}</dt><dd>${g.items.map(esc).join(', ')}</dd>`).join('')}</dl></section><section><h3>Certifications</h3><p>${esc(profile.facts.find((f) => f.label === 'Certifications').value)}</p></section>`],
-  ['piano', 'Piano', 'Piano Teacher', `<p>${esc(interest('Music'))}</p>${project(P('Piano Teacher'))}`],
-  ['console', 'PS1 and NES', 'Play a round', `
+  ['piano', 7, 'Piano', 'Piano Teacher', `<p>${esc(interest('Music'))}</p>${project(P('Piano Teacher'))}`],
+  ['console', 8, 'PS1 and NES', 'Play a round', `
     <div class="fig game js-only" id="game"><div class="screen"><canvas id="ring" width="160" height="92" tabindex="0" role="img" aria-label="A small fighting game: you, in a red jacket, against a fighter in blue"></canvas><p class="call" id="call" role="status"></p><button type="button" id="fightgo">Play</button></div>
     <div class="pads"><button type="button" data-k="left" aria-label="Move left">←</button><button type="button" data-k="right" aria-label="Move right">→</button><button type="button" data-k="block">Block</button><button type="button" data-k="punch">Punch</button><button type="button" data-k="kick">Kick</button></div>
     <p class="hands"><kbd>←</kbd> <kbd>→</kbd> move, <kbd>↓</kbd> block, <kbd>J</kbd> punch, <kbd>K</kbd> kick</p></div>
     <p>A one-on-one fight in the spirit of Tekken. You are in the red jacket, and the first to win two rounds takes the match. Blocking and hitting back works better than mashing.</p><p>With games, what interests me is ${esc(interest('Games').replace(/^H/, 'h'))}</p>${project(P('Pickpath'))}`],
 ];
-const WORK = 6;
-export const articles = items.map(([slug, name, opens, body], i) => `<article id="${slug}" data-id="${i + 1}" data-name="${name}" data-opens="${esc(opens)}"><h2 tabindex="-1">${name}</h2><p class="opens">${esc(opens)}</p>${body}</article>`).join('\n');
-const li = ([slug, name, opens], i) => `<li><a href="#${slug}" data-id="${i + 1}"><span class="n">${i + 1}</span><span class="o">${esc(opens)}</span><span class="w">${name}</span></a></li>`;
-export const index = `<h2 id="work-h">Work</h2><ol class="ix work" aria-labelledby="work-h">${items.slice(0, WORK).map(li).join('')}</ol>`;
+const article = ([slug, id, name, opens, body], n) => `<article id="${slug}" data-id="${id}" data-n="${n}" data-name="${name}" data-opens="${esc(opens)}"><h2 tabindex="-1">${name}</h2>${opens ? `<p class="opens">${esc(opens)}</p>` : ''}${body}</article>`;
+export const articles = [...sections.map((s, i) => article(s, i + 1)), ...extras.map((s) => article(s, ''))].join('\n');
+export const index = `<nav aria-label="Sections"><ol class="ix">${sections.map(([slug, id, name], i) => `<li><a href="#${slug}" data-id="${id}"><span class="n">${i + 1}</span><span class="o">${name}</span></a></li>`).join('')}</ol>
+<ul class="also"><li><a href="#piano" data-id="7">Piano</a></li><li><a href="#console" data-id="8">Fighting game on the television</a></li></ul></nav>`; // .also shows only when focused: the piano and the game can otherwise only be reached through the picture
 export const intro = profile.introHtml.map((p) => `<p>${relink(p).replace('In the figure below, an agent learns to cut drag in the set-up from', 'The monitor on the desk shows the flow from')}</p>`).join('');
 export const header = `<h1>${profile.name}</h1><p class="role">${esc(profile.role)}</p><p class="cta">${`<a class="btn" href="${cv}" download="${profile.cvName}">Download CV</a>`} <a class="btn line" href="${mail}">Email me</a></p><p class="addr"><a href="${mail}">${profile.email}</a> ${profile.links.map((l) => a(l.href, l.label)).join(' ')}</p>`;

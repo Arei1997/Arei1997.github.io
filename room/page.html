@@ -33,17 +33,15 @@ h1{font:500 1.5rem/1.15 var(--mono);letter-spacing:-.02em}
 .addr{font:400 .8125rem/1.6 var(--mono);margin-top:.8rem;display:flex;flex-wrap:wrap;gap:.1rem 1rem}
 .body{padding:1.5rem 2rem 4rem;flex:1}
 .home>div:first-child p+p{margin-top:.75rem}
-.home h2{font:500 .9rem/1.3 var(--mono);margin:1.9rem 0 .35rem}
-.ix{list-style:none;padding:0}
-.ix a{display:grid;grid-template-columns:1.9rem 1fr;align-items:baseline;padding:.42rem .5rem .46rem 0;text-decoration:none;border-top:1px solid var(--rule);color:var(--ink)}
+.ix{list-style:none;padding:0;margin-top:1.9rem;border-bottom:1px solid var(--rule)}
+.ix a{display:grid;grid-template-columns:1.9rem 1fr;align-items:baseline;padding:.72rem .5rem .76rem 0;text-decoration:none;border-top:1px solid var(--rule);color:var(--ink)}
+.also{list-style:none;padding:0}.also li+li{margin:0}.also a{display:block;padding:.6rem 0 .6rem 1.9rem;font:500 .92rem/1.35 var(--mono)}.also a:not(:focus){position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .ix .n{font:500 .75rem/1 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
-.ix .o{font:500 .92rem/1.35 var(--mono)}
-.ix .w{grid-column:2;font-size:1rem;line-height:1.35;color:var(--muted)}
+.ix .o{font:500 1.05rem/1.35 var(--mono)}
 .ix a:hover,.ix a.lit{background:color-mix(in srgb,var(--tag) 26%,transparent)}
-.ix a{grid-template-columns:1.9rem 12.2rem 1fr}.ix .w{grid-column:3}
 article{padding-top:2rem;margin-top:2rem;border-top:1px solid var(--rule);scroll-margin-top:1rem}
 article h2{font:500 1.35rem/1.2 var(--mono);letter-spacing:-.02em;outline:none}
-.opens{color:var(--muted);margin:.15rem 0 1.1rem}
+.opens{color:var(--muted);margin:.15rem 0 1.1rem}article h2:not(:has(+.opens)){margin-bottom:1.1rem}
 article h3{font:500 1rem/1.35 var(--mono);margin-top:1.7rem}article>h3:first-of-type{margin-top:0}
 article h4{font:500 .9rem/1.35 var(--mono);margin-top:1.2rem}
 article p+p,article ul+p,article p+ul,.fig+p{margin-top:.65rem}
@@ -102,17 +100,17 @@ html:not(.js) .js-only,html:not(.js) #flow{display:none}
  .js .panel{height:100vh;position:sticky;top:0}.js .body{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
  .id{position:sticky;top:0;z-index:1}
 }
-@media (max-width:1180px) and (min-width:901px){.wrap{grid-template-columns:23rem minmax(0,1fr)}.id,.body{padding-left:1.4rem;padding-right:1.4rem}.ix a{grid-template-columns:1.9rem 1fr}.ix .w{grid-column:2}}
+@media (max-width:1180px) and (min-width:901px){.wrap{grid-template-columns:23rem minmax(0,1fr)}.id,.body{padding-left:1.4rem;padding-right:1.4rem}}
 @media (max-width:900px){
+ html{scroll-padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))} /* the fixed bar must not cover what has focus */
+ .js .reading .body{min-height:100vh;min-height:100svh} /* so that a short section can still reach the top */
  .wrap{display:flex;flex-direction:column}
  .panel{display:contents}.id{order:0;padding:1.25rem 1.1rem 1rem;border:0;width:100%}.stage{order:1;position:relative;height:auto;width:100%}.body{order:2;padding:1.25rem 1.1rem 6.5rem;width:100%}
  .view{padding:.5rem 0 0}.tools{padding:.6rem 1.1rem 1rem}.keys{display:none}
  .cta{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;padding:.6rem 1.1rem calc(.6rem + env(safe-area-inset-bottom));background:var(--page);border-top:1px solid var(--rule)}
  .cta .btn{flex:1;justify-content:center}
  .tag{min-width:17px;height:17px;font-size:11px;line-height:17px;padding:0 3px}
- .body{scroll-margin-top:38vh}
 }
-@media (max-width:480px){.ix a{grid-template-columns:1.9rem 1fr;padding:.55rem 0}.ix .w{grid-column:2}}
 @media (max-width:900px) and (pointer:fine){.keys{display:inline}}
 </style>
 </head>
@@ -133,7 +131,7 @@ html:not(.js) .js-only,html:not(.js) #flow{display:none}
   </div></div>
   <div class="tools js-only">
    <p class="keys" id="keys"><kbd>Arrows</kbd> walk, <kbd>Space</kbd> look, <kbd>Esc</kbd> close. Or click anything that lights up.</p>
-   <p class="keys touch">Tap a number, the piano or the television.</p>
+   <p class="keys touch">Tap a number, the monitor, the piano or the television.</p>
    <div><button type="button" id="motion">Pause motion</button><button type="button" id="time">Evening</button></div>
   </div>
  </section>
@@ -166,7 +164,7 @@ const load = async (src) => { const i = new Image(); i.src = src; await i.decode
 (async () => {
 const [day, night, meta, sheet, wake] = await Promise.all([IMG.day, IMG.night, IMG.meta, IMG.sheet, IMG.wake].map(load));
 root.classList.add('js');
-const names = [...document.querySelectorAll('article')].map((a) => ({ el: a, slug: a.id, id: +a.dataset.id, name: a.dataset.name, opens: a.dataset.opens }));
+const names = [...document.querySelectorAll('article')].map((a) => ({ el: a, slug: a.id, id: +a.dataset.id, name: a.dataset.name, opens: a.dataset.opens, n: a.dataset.n })).sort((a, b) => a.id - b.id); // in the order of the ids in the picture
 const byId = (id) => names[id - 1];
 
 // ---------- canvas, tags, tip ----------
@@ -178,7 +176,7 @@ const ag = art.getContext('2d'), cg = cv.getContext('2d'), frame = ag.createImag
 const T = new Int16Array(W * H), id = new Uint8Array(W * H), kind = new Uint8Array(W * H);
 for (let i = 0; i < W * H; i++) { const a = meta.data[i * 4 + 3]; T[i] = meta.data[i * 4] - 20; id[i] = meta.data[i * 4 + 1] > names.length ? 0 : meta.data[i * 4 + 1]; /* the rest is decoration */ kind[i] = meta.data[i * 4 + 2]; if (!a) T[i] = -99; if (!meta.data[i * 4] && !id[i] && !kind[i]) T[i] = -99; }
 const top = names.map(({ id: k }) => { let sx = 0, n = 0, y = H; for (let i = 0; i < W * H; i++) if (id[i] === k && !(k === D.ID.prints && i % W > 90)) { sx += i % W; n++; y = Math.min(y, Math.floor(i / W)); } const cx = Math.round(sx / n); for (y = 0; y < H - 1; y++) for (const d of [0, -3, 3, -7, 7]) if (id[y * W + cx + d] === k) return [cx + d, y]; return [cx, 0]; });
-const tags = names.slice(0, 6).map(({ id: k }) => { const t = document.createElement('span'); t.className = 'tag'; t.ariaHidden = 'true'; t.textContent = k; room.append(t); return t; });
+const tags = names.filter((q) => q.n).map(({ id: k, n }) => { const t = document.createElement('span'); t.className = 'tag'; t.ariaHidden = 'true'; t.textContent = n; t.dataset.id = k; room.append(t); return t; });
 const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; tip.ariaHidden = 'true'; room.append(tip);
 let css = 1, k = 2;
 function fit() {
@@ -187,7 +185,7 @@ function fit() {
   if (n >= 1 && n / s > 0.86) { s = n; k = n; } else k = Math.max(1, Math.ceil(s)); // whole pixels when they nearly fill the space
   css = s / dpr; cv.width = W * k; cv.height = H * k; cv.style.imageRendering = k === s ? 'pixelated' : 'auto';
   room.style.width = W * css + 'px'; room.style.height = H * css + 'px';
-  tags.forEach((t, i) => { t.style.left = top[i][0] * css + 'px'; t.style.top = (top[i][1] - 3) * css + 'px'; });
+  tags.forEach((t) => { const [x, y] = top[t.dataset.id - 1]; t.style.left = x * css + 'px'; t.style.top = (y - 3) * css + 'px'; });
   dirty = true;
 }
 
@@ -217,71 +215,69 @@ const heading = (dx, dy) => ((Math.round(Math.atan2(-dx, dy) / (Math.PI / 4)) % 
 const keys = new Set(); let opened = 0, hover = 0, near = 0, dirty = true, moving = !reduce.matches, now = 0;
 const say = (t) => { $('#say').textContent = t; };
 
-function go(target) { // walk to an object and open it on arrival
-  if (target === opened) return;
-  const s = SPOTS[target]; stand(); me.goal = target; me.quiet = false;
-  if (reduce.matches) { [me.x, me.y] = s; arrive(); return; }
-  me.path = route(me.x, me.y, s[0], s[1]);
-}
+function walkTo(t) { const s = SPOTS[t]; stand(); me.goal = t; if (reduce.matches) { [me.x, me.y] = s; arrive(); } else me.path = route(me.x, me.y, s[0], s[1]); }
+function go(t) { if (t === opened) return; show(t, { focus: false }); walkTo(t); } // the text opens at once, and the figure catches up
 function stand() { if (me.seat) { const s = SPOTS[me.seatOf]; me.x = s[0]; me.y = s[1]; me.seat = null; } }
 function arrive() {
   const t = me.goal, s = SPOTS[t]; me.goal = 0; me.path = []; me.walking = false; me.dir = heading(s[2], s[3]);
   if (s[4]) { me.seat = s[4]; me.seatOf = t; me.dir = heading(s[4][2], s[4][3]); }
-  if (opened !== t && !me.quiet) show(t, { focus: false }); me.quiet = false;
 }
 
 // ---------- the reading panel ----------
 let opener = null, turn = 0;
-const address = (u) => { try { history.replaceState(null, '', u); } catch {} }; // some preview frames refuse this
+// While something is open there is one extra history entry, so Back closes it. Some preview frames refuse all of this.
+const address = (u, push = false) => { try { if (push) history.pushState({ open: true }, '', u); else history.replaceState(history.state, '', u); } catch {} };
+try { history.scrollRestoration = 'manual'; } catch {}
+const narrow = () => innerWidth <= 900, glide = (el, block) => el.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block });
 const EASE = 'cubic-bezier(.22,.8,.3,1)', still = () => reduce.matches || !moving;
 // the page turns: what was there fades, then the new text settles in from the top, a line or two at a time
-const lines = (el) => [...el.children].flatMap((c) => (/^(SECTION|UL|OL|DL|DIV)$/.test(c.tagName) && !c.classList.contains('fig') ? lines(c) : [c]));
+const lines = (el) => [...el.children].flatMap((c) => (/^(SECTION|NAV|UL|OL|DL|DIV)$/.test(c.tagName) && !c.classList.contains('fig') ? lines(c) : [c]));
 function change(swap, first = false) {
   const n = ++turn, body = $('#body');
   const enter = () => {
     if (n !== turn) return; body.getAnimations().forEach((a) => a.cancel()); swap(); if (still()) return;
-    const from = opened ? [$('#back'), ...lines(byId(opened).el)] : lines($('.home')), end = innerHeight + 40;
+    const from = opened ? [$('#back'), ...lines(byId(opened).el)] : lines($('.home')), end = innerHeight + 40 + (narrow() ? Math.max(0, body.getBoundingClientRect().top) : 0);
     from.filter((el) => el.offsetParent && el.getBoundingClientRect().top < end).forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: Math.min(i * 45, 540), easing: EASE, fill: 'backwards' }));
   };
   if (first || still()) enter(); else body.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, easing: 'ease-in', fill: 'forwards' }).finished.then(enter, () => {});
 }
-function show(t, { focus = true, from = null, push = true } = {}) {
-  opened = t; opener = from; const n = byId(t);
+function show(t, { focus = true, from = null, push = true, first = false } = {}) {
+  const was = opened; opened = t; opener = from; const n = byId(t);
   change(() => {
     names.forEach((q) => q.el.classList.toggle('open', q.id === t)); $('#panel').classList.add('reading'); $('#body').scrollTop = 0;
     if (focus) n.el.querySelector('h2').focus({ preventScroll: true });
-  }, !focus); // a link straight to an object opens it without the fade
-  if (push) address('#' + n.slug);
-  if (innerWidth <= 900) $('#body').scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
-  say(`${n.name}: ${n.opens}`); dirty = true;
+    if (narrow()) glide($('#body'), 'start'); // only now is the page long enough to scroll this far
+  }, first); // a link straight to a section opens it without the fade
+  if (push) address('#' + n.slug, !was);
+  say(n.opens ? `${n.name}: ${n.opens}` : n.name); dirty = true;
   if (t === D.ID.cat) cat.look = now + 1600;
 }
-function close() {
-  if (!opened) return; const t = opened; opened = 0; if (me.goal === t) me.goal = 0; stand(); // a figure still on its way must not open it again
-  address(location.pathname + location.search);
+function close() { if (!opened) return; hide(); if (history.state?.open) history.back(); else address(location.pathname + location.search); }
+function hide() {
+  const t = opened; opened = 0; if (me.goal === t) me.goal = 0; stand(); // a figure still on its way must not open it again
   const back = opener; if (!back) cv.focus({ preventScroll: true });
-  change(() => { names.forEach((q) => q.el.classList.remove('open')); $('#panel').classList.remove('reading'); $('#body').scrollTop = 0; if (back) back.focus({ preventScroll: true }); });
-  if (innerWidth <= 900 && !opener) $('.stage').scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
+  change(() => { names.forEach((q) => q.el.classList.remove('open')); $('#panel').classList.remove('reading'); $('#body').scrollTop = 0; if (back) back.focus({ preventScroll: true }); if (narrow()) glide(back ?? $('.stage'), back ? 'center' : 'start'); });
   say(`Closed ${byId(t).name}`); dirty = true;
 }
 $('#back').addEventListener('click', close);
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]'); if (!a) return;
   const n = names.find((q) => '#' + q.slug === a.getAttribute('href')); if (!n) return;
-  e.preventDefault(); const from = a.closest('.ix') ? a : null; show(n.id, { from }); go2(n.id);
+  e.preventDefault(); const from = a.closest('nav') ? a : null; show(n.id, { from }); walkTo(n.id);
 });
-function go2(t) { const s = SPOTS[t]; stand(); me.goal = t; me.quiet = true; if (reduce.matches) { [me.x, me.y] = s; arrive(); } else me.path = route(me.x, me.y, s[0], s[1]); } // the text is already open; the figure catches up
-for (const a of document.querySelectorAll('.ix a')) { const on = () => { hover = +a.dataset.id; dirty = true; }, off = () => { hover = 0; dirty = true; }; a.addEventListener('pointerenter', on); a.addEventListener('pointerleave', off); a.addEventListener('focus', on); a.addEventListener('blur', off); }
-addEventListener('hashchange', () => { const n = names.find((q) => '#' + q.slug === location.hash); if (n && n.id !== opened) { show(n.id, { push: false }); go2(n.id); } });
+for (const a of document.querySelectorAll('nav a')) { const on = () => { hover = +a.dataset.id; dirty = true; }, off = () => { hover = 0; dirty = true; }; a.addEventListener('pointerenter', on); a.addEventListener('pointerleave', off); a.addEventListener('focus', on); a.addEventListener('blur', off); }
+addEventListener('popstate', () => { const n = names.find((q) => '#' + q.slug === location.hash); if (!n) { if (opened) hide(); } else if (n.id !== opened) { show(n.id, { push: false }); walkTo(n.id); } });
 
 // ---------- pointer and keys ----------
 const pick = (e) => { const r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * W), y = Math.floor((e.clientY - r.top) / r.height * H); return [x, y]; };
 const idAt = (x, y, R) => { // the object under the pointer, or the closest one within R pixels
   let best = 0, bd = R * R + 1; for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const a = x + i, b = y + j; if (a < 0 || b < 0 || a >= W || b >= H) continue; const v = id[b * W + a], d = i * i + j * j; if (v && d < bd) { bd = d; best = v; } } return best; };
-cv.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; const at = pick(e), h = idAt(...at, 1); cv.style.cursor = h || kind[at[1] * W + at[0]] === 1 ? 'pointer' : 'default'; if (h !== hover) { hover = h; dirty = true; } });
+const tagAt = (x, y, R) => { // the number within R screen pixels of the pointer, which wins over whatever is drawn behind it
+  let best = 0, bd = R; for (const t of tags) { const [a, b] = top[t.dataset.id - 1], d = Math.hypot((x - a) * css, (y - b + 3) * css + (narrow() ? 8.5 : 10)); if (d < bd) { bd = d; best = +t.dataset.id; } } return best; };
+cv.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; const at = pick(e), h = tagAt(...at, 14) || idAt(...at, 1); cv.style.cursor = h || kind[at[1] * W + at[0]] === 1 ? 'pointer' : 'default'; if (h !== hover) { hover = h; dirty = true; } });
 cv.addEventListener('pointerleave', () => { hover = 0; dirty = true; });
 cv.addEventListener('click', (e) => {
-  const [x, y] = pick(e), t = idAt(x, y, e.pointerType === 'touch' ? 5 : 1);
+  const [x, y] = pick(e), touch = e.pointerType === 'touch', t = tagAt(x, y, touch ? 22 : 14) || idAt(x, y, touch ? 5 : 1);
   if (t) { if (me.goal === t) { [me.x, me.y] = SPOTS[t]; arrive(); } else go(t); return; }
   const i = y * W + x; if (kind[i] !== 1) return;
   const sx = x + 0.5 - ox, sy = y + 0.5 - oy, h = T[i]; stand(); me.goal = 0;
@@ -410,8 +406,8 @@ function paint(t) {
   ag.putImageData(frame, 0, 0); cg.imageSmoothingEnabled = false; cg.clearRect(0, 0, cv.width, cv.height); cg.drawImage(art, 0, 0, W * k, H * k);
   if (sel && sel !== tipFor && !still()) tip.animate([{ opacity: 0, translate: '0 5px' }, { opacity: 1, translate: '0 0' }], { duration: 200, easing: EASE });
   tipFor = sel; tip.hidden = !sel;
-  if (sel) { const n = byId(sel), key = sel === near && !hover && matchMedia('(pointer:fine)').matches; if (tip.dataset.k !== sel + '|' + key) { tip.dataset.k = sel + '|' + key; tip.innerHTML = ''; tip.append(n.name); const sm = document.createElement('small'); sm.textContent = key ? `Space: ${n.opens}` : n.opens; tip.append(sm); } const w = tip.offsetWidth / 2 + 4, x = top[sel - 1][0] * css; tip.style.left = Math.max(w, Math.min(W * css - w, x)) + 'px'; tip.style.top = Math.max(46, (top[sel - 1][1] - 4) * css) + 'px'; }
-  tags.forEach((el, i) => { el.hidden = sel === i + 1; });
+  if (sel) { const n = byId(sel), key = sel === near && !hover && matchMedia('(pointer:fine)').matches; if (tip.dataset.k !== sel + '|' + key) { tip.dataset.k = sel + '|' + key; tip.innerHTML = ''; tip.append(n.name); const more = key ? `Space: ${n.opens || 'open'}` : n.opens; if (more) { const sm = document.createElement('small'); sm.textContent = more; tip.append(sm); } } const w = tip.offsetWidth / 2 + 4, x = top[sel - 1][0] * css; tip.style.left = Math.max(w, Math.min(W * css - w, x)) + 'px'; tip.style.top = Math.max(46, (top[sel - 1][1] - 4) * css) + 'px'; }
+  tags.forEach((el) => { el.hidden = sel === +el.dataset.id; });
   document.querySelectorAll('.ix a').forEach((a) => a.classList.toggle('lit', +a.dataset.id === sel));
 }
 
@@ -440,7 +436,7 @@ function tick(t) {
 setTime(time); setMoving(moving); fit(); addEventListener('resize', fit); new ResizeObserver(fit).observe(view);
 drawFlow(); fg.putImageData(fimg, 0, 0);
 const first = names.find((q) => '#' + q.slug === location.hash);
-if (first) { [me.x, me.y] = SPOTS[first.id]; me.goal = first.id; show(first.id, { focus: false, push: false }); arrive(); }
+if (first) { [me.x, me.y] = SPOTS[first.id]; me.goal = first.id; show(first.id, { focus: false, push: false, first: true }); arrive(); }
 window.__room = { me, bout, get near() { return near; }, get opened() { return opened; }, sim, free, SPOTS, route, top, get moving() { return moving; } };
 requestAnimationFrame(tick);
 })();
