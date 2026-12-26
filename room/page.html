@@ -59,7 +59,7 @@ article h3{font:600 1.08rem/1.3 var(--sans);letter-spacing:-.005em;text-wrap:bal
 article p+p,article ul+p,article p+ul,.fig+p{margin-top:.55rem}article h3+.meta{margin-top:.1rem}article h4+.lead{margin-top:.2rem}
 article ul{list-style:none;padding:0}article li{position:relative;padding-left:1rem}article li::before{content:"";position:absolute;left:0;top:.66em;width:5px;height:5px;background:var(--accent)}article li+li{margin-top:.35rem}
 .job+.job{margin-top:2.2rem;padding-top:1.9rem;border-top:1px solid var(--rule)}.job>h3{font-size:1.3rem}.job>.row{margin-top:1.35rem}
-.row{display:grid;grid-template-columns:4.7rem minmax(0,1fr);gap:0 1rem}.row+.row{margin-top:1.6rem}.when{font-size:.875rem;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:.08rem}
+.row{display:grid;grid-template-columns:4.7rem minmax(0,1fr);gap:0 1rem}.row+.row{margin-top:1.6rem}.wide{grid-column:1/-1;margin-top:.9rem}.when{font-size:.875rem;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:.08rem}
 .meta,.tech,.note{color:var(--muted);font-size:.9rem}.meta{margin-top:.1rem}
 .tech{font-size:.875rem;line-height:1.5}
 p+.proj{margin-top:1.2rem}.result{color:var(--accent)}.proj+.proj{margin-top:1.5rem;padding-top:1.4rem;border-top:1px solid var(--rule)}
@@ -194,8 +194,11 @@ const load = async (src) => { const i = new Image(); i.src = src; await i.decode
 const [day, night, meta, sheet, wake] = await Promise.all([IMG.day, IMG.night, IMG.meta, IMG.sheet, IMG.wake].map(load));
 root.classList.add('js');
 const names = [...document.querySelectorAll('article')].map((a) => ({ el: a, slug: a.id, id: +a.dataset.id, name: a.dataset.name, opens: a.dataset.opens, n: a.dataset.n })).sort((a, b) => a.id - b.id); // in the order of the ids in the picture
-const byId = (id) => names[id - 1];
-for (const q of names) { // without a script these are plain headings over open text
+const folds = [...names]; // the sections; the monitor has no section of its own, it opens a place within one
+for (const el of document.querySelectorAll('article [data-id]')) names.push({ el, slug: el.id, id: +el.dataset.id, name: el.dataset.name, opens: '', n: '', within: folds.find((q) => q.el.contains(el)) });
+names.sort((a, b) => a.id - b.id);
+const byId = (id) => names[id - 1], target = (hash) => { const el = hash.length > 1 && document.getElementById(hash.slice(1)), n = el && folds.find((q) => q.el.contains(el)); return n && { n, at: el === n.el ? null : el, spot: +el.dataset.id || n.id }; }; // where a link leads
+for (const q of folds) { // without a script these are plain headings over open text
   const h = q.el.querySelector('h2'), b = q.fold = document.createElement('button'), m = document.createElement('span'); b.type = 'button'; b.className = 'fold'; m.className = 'mark';
   b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', q.slug + '-text'); b.append(...h.childNodes, m); h.append(b);
 }
@@ -249,7 +252,7 @@ const keys = new Set(); let opened = 0, hover = 0, near = 0, dirty = true, movin
 const say = (t) => { $('#say').textContent = t; };
 
 function walkTo(t) { const s = SPOTS[t]; stand(); me.goal = t; if (reduce.matches) { [me.x, me.y] = s; arrive(); } else me.path = route(me.x, me.y, s[0], s[1]); }
-function go(t) { if (t === opened) { bring(byId(t).el); return; } show(t); walkTo(t); } // the text opens at once, and the figure catches up
+function go(t) { const q = byId(t), n = q.within ?? q; show(n.id, { at: q.within && q.el }); if (!me.seat || me.seatOf !== t) walkTo(t); } // the text opens at once, and the figure catches up
 function stand() { if (me.seat) { const s = SPOTS[me.seatOf]; me.x = s[0]; me.y = s[1]; me.seat = null; } }
 function arrive() {
   const t = me.goal, s = SPOTS[t]; me.goal = 0; me.path = []; me.walking = false; me.dir = heading(s[2], s[3]);
@@ -262,24 +265,25 @@ let listed = false; // opened from the list or a link in the text, not from the 
 const address = (u, push = false) => { try { if (push) history.pushState({ open: true }, '', u); else history.replaceState(history.state, '', u); } catch {} };
 try { history.scrollRestoration = 'manual'; } catch {}
 const narrow = () => innerWidth <= 900, scroller = () => (narrow() ? document.scrollingElement : $('#body')), edge = () => (narrow() ? 0 : $('#body').getBoundingClientRect().top);
-const bring = (el, smooth = true) => scroller().scrollBy({ top: el.getBoundingClientRect().top - edge(), behavior: smooth && !still() ? 'smooth' : 'instant' });
+const under = (el) => (el.matches('article *') ? 62 : 0); // a place within a section stops below that section's heading
+const bring = (el, smooth = true) => scroller().scrollBy({ top: el.getBoundingClientRect().top - edge() - under(el), behavior: smooth && !still() ? 'smooth' : 'instant' });
 const EASE = 'cubic-bezier(.22,.8,.3,1)', still = () => reduce.matches || !moving;
 const lines = (el) => [...el.children].flatMap((c) => (/^(SECTION|UL|OL|DL|DIV)$/.test(c.tagName) && !c.classList.contains('fig') ? lines(c) : [c]));
 // Section t folds open under its own heading and whatever was open folds shut. The page goes to where it will end up at once,
 // and everything on screen then glides there from where it was: one movement, which the browser can run without waiting for the page.
 let gliding = [];
 const yOf = (el) => el.getBoundingClientRect().top, GLIDE = { duration: 340, easing: 'cubic-bezier(.2,.9,.25,1)' };
-function fold(t, { first = false, home = false } = {}) {
-  const was = names.find((q) => q.el.classList.contains('open')), n = t ? byId(t) : was, s = scroller(), far = innerHeight;
+function fold(t, { first = false, home = false, at: place = null } = {}) {
+  const was = folds.find((q) => q.el.classList.contains('open')), n = t ? byId(t) : was, s = scroller(), far = innerHeight;
   const parts = [...(narrow() ? document.querySelectorAll('.id>:not(.cta),.stage') : []), $('.intro'), ...document.querySelectorAll('article')], mid = parts.indexOf(n.el);
   const at = yOf(n.fold), text = was?.el.lastElementChild, textAt = text && yOf(text), before = parts.map((el) => (el === n.el ? at : yOf(el)));
   gliding.forEach((a) => a.cancel()); gliding = [];
-  for (const q of names) { q.el.classList.remove('leaving'); q.el.classList.toggle('open', q.id === t); q.fold.setAttribute('aria-expanded', q.id === t); }
-  s.scrollTop += home ? yOf($('.stage')) : t ? yOf(n.el) - edge() : n.n ? yOf(n.fold) - at : 0;
+  for (const q of folds) { q.el.classList.remove('leaving'); q.el.classList.toggle('open', q.id === t); q.fold.setAttribute('aria-expanded', q.id === t); }
+  s.scrollTop += home ? yOf($('.stage')) : t ? yOf(place ?? n.el) - edge() - (place ? under(place) : 0) : n.n ? yOf(n.fold) - at : 0;
   if (still() || first) return;
   const go = (el, a, b, o) => { if (Math.abs(a) >= 1 || Math.abs(b) >= 1) gliding.push(el.animate([{ transform: `translateY(${a}px)` }, { transform: `translateY(${b}px)` }], { ...GLIDE, ...o })); };
   const moves = parts.map((el, i) => {
-    const d = before[i] - yOf(el);
+    const d = before[i] - yOf(i === mid ? n.fold : el);
     if (i < mid) return Math.abs(d) < 2 * far ? [d, 0] : [0, 0]; // above: moves along with the heading
     if (i === mid) return [Math.abs(d) < 2 * far ? d : Math.sign(d) * far, 0];
     return d < 0 ? [d, Math.min(0, d + far)] : [Math.min(d, far), 0]; // below: makes room, or closes up
@@ -289,36 +293,36 @@ function fold(t, { first = false, home = false } = {}) {
     go(text, a, i < mid ? a - moves[mid][0] : a); const f = text.animate([{ opacity: 1 }, { opacity: 0 }], { duration: t ? 200 : 110, easing: 'ease-out', fill: 'forwards' }); gliding.push(f);
     f.finished.then(() => { was.el.classList.remove('leaving'); f.cancel(); }, () => {});
   }
-  const enter = t ? lines(n.el.lastElementChild).filter((el) => el.offsetParent && yOf(el) < far) : [];
+  const enter = t ? lines(n.el.lastElementChild).filter((el) => el.offsetParent && yOf(el) < far && el.getBoundingClientRect().bottom > 0) : [];
   parts.forEach((el, i) => go(el, ...moves[i]));
   enter.forEach((el, i) => gliding.push(el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }], { duration: 260, delay: Math.min(i * 16, 130), easing: 'ease-out', fill: 'backwards' })));
 }
-function show(t, { focus = false, push = true, first = false } = {}) {
-  const was = opened, n = byId(t); if (was === t) { bring(n.el); return; }
-  opened = t; listed = focus; fold(t, { first });
+function show(t, { at = null, focus = false, push = true, first = false } = {}) {
+  const was = opened, n = byId(t); const slug = '#' + (at ? at.id : n.slug); if (was === t) { bring(at ?? n.el); if (push) address(slug); return; }
+  opened = t; listed = focus; fold(t, { first, at });
   if (focus) n.fold.focus({ preventScroll: true }); else say(n.opens ? `${n.name}: ${n.opens}` : n.name);
-  if (push) address('#' + n.slug, !was);
+  if (push) address(slug, !was);
   if (t === D.ID.records) loadDeck();
   dirty = true; if (t === D.ID.cat) cat.look = now + 1600;
 }
 function close() { if (!opened) return; hide(); if (history.state?.open) history.back(); else address(location.pathname + location.search); }
 function hide() {
-  const n = byId(opened); opened = 0; if (me.goal === n.id) me.goal = 0; stand(); // a figure still on its way must not open it again
+  const n = byId(opened); opened = 0; me.goal = 0; stand();
   if (listed) n.fold.focus({ preventScroll: true });
   const stay = listed && (n.n || n.fold.matches(':focus-visible')); if (!stay) cv.focus({ preventScroll: true });
   fold(0, { home: !stay && narrow() });
   say(`Closed ${n.name}`); dirty = true;
 }
-for (const q of names) {
+for (const q of folds) {
   q.fold.addEventListener('click', () => { if (opened === q.id) { listed = true; close(); } else { show(q.id, { focus: true }); walkTo(q.id); } });
   const on = () => { hover = q.id; dirty = true; }, off = () => { hover = 0; dirty = true; };
   q.fold.addEventListener('pointerenter', on); q.fold.addEventListener('pointerleave', off); q.fold.addEventListener('focus', () => { if (q.fold.matches(':focus-visible')) on(); }); q.fold.addEventListener('blur', off);
 }
 document.addEventListener('click', (e) => {
-  const a = e.target.closest('a[href^="#"]'), n = a && names.find((q) => '#' + q.slug === a.getAttribute('href')); if (!n) return;
-  e.preventDefault(); show(n.id, { focus: true }); walkTo(n.id);
+  const a = e.target.closest('a[href^="#"]'), to = a && target(a.getAttribute('href')); if (!to) return;
+  e.preventDefault(); show(to.n.id, { at: to.at, focus: true }); walkTo(to.spot);
 });
-addEventListener('popstate', () => { const n = names.find((q) => '#' + q.slug === location.hash); if (!n) { if (opened) hide(); } else if (n.id !== opened) { show(n.id, { focus: true, push: false }); walkTo(n.id); } });
+addEventListener('popstate', () => { const to = target(location.hash); if (!to) { if (opened) hide(); } else if (to.n.id !== opened || to.at) { show(to.n.id, { at: to.at, focus: true, push: false }); walkTo(to.spot); } });
 
 // ---------- pointer and keys ----------
 const pick = (e) => { const r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * W), y = Math.floor((e.clientY - r.top) / r.height * H); return [x, y]; };
@@ -351,7 +355,7 @@ let solver = null; try { solver = new Worker(URL.createObjectURL(new Blob([`(${f
 solver?.postMessage({ wake: wake.data, opt: D.OPT, flow: D.flow });
 let running = moving, started = false, frames = 0;
 const drawFlow = () => fg.putImageData(fimg, 0, 0);
-if (solver) solver.onmessage = ({ data: d }) => { fpx.set(d.px); if (!started) drawFlow(); started = true; dirty ||= !moving; if (opened === D.ID.monitor) { drawFlow(); if (frames++ % 4 === 0) { $('#cd').textContent = d.cd; $('#ft').textContent = `at t = ${d.t}`; } } };
+if (solver) solver.onmessage = ({ data: d }) => { fpx.set(d.px); if (!started) drawFlow(); started = true; dirty ||= !moving; if (opened === byId(D.ID.monitor).within.id) { drawFlow(); if (frames++ % 4 === 0) { $('#cd').textContent = d.cd; $('#ft').textContent = `at t = ${d.t}`; } } };
 const setRun = (r) => { running = r; solver?.postMessage({ run: r && !document.hidden }); $('#flowrun').textContent = r ? 'Pause the flow' : 'Run the flow'; };
 document.addEventListener('visibilitychange', () => solver?.postMessage({ run: running && !document.hidden }));
 $('#flowrun').addEventListener('click', () => setRun(!running));
@@ -473,7 +477,7 @@ function paint(t) {
   tipFor = sel; tip.hidden = !sel;
   if (sel) { const n = byId(sel), key = sel === near && !hover && matchMedia('(pointer:fine)').matches; if (tip.dataset.k !== sel + '|' + key) { tip.dataset.k = sel + '|' + key; tip.innerHTML = ''; tip.append(n.name); const more = key ? `Space: ${n.opens || 'open'}` : n.opens; if (more) { const sm = document.createElement('small'); sm.textContent = more; tip.append(sm); } } const w = tip.offsetWidth / 2 + 4, x = top[sel - 1][0] * css; tip.style.left = Math.max(w, Math.min(W * css - w, x)) + 'px'; tip.style.top = Math.max(46, (top[sel - 1][1] - 4) * css) + 'px'; }
   tags.forEach((el) => { el.hidden = sel === +el.dataset.id; });
-  names.forEach((q) => q.fold.classList.toggle('lit', q.id === sel));
+  const lit = sel && (byId(sel).within ?? byId(sel)); folds.forEach((q) => q.fold.classList.toggle('lit', q === lit));
 }
 
 // ---------- the loop ----------
@@ -499,12 +503,12 @@ function tick(t) {
   if (dirty || (me.walking && t - drawn > 15) || ((moving || running || bout.on) && t - drawn > 40) || cat.look > t - 100) { drawn = t; dirty = false; paint(t); }
 }
 setMoving(moving); fit(); addEventListener('resize', fit); new ResizeObserver(fit).observe(view);
-const first = names.find((q) => '#' + q.slug === location.hash);
-if (first) { [me.x, me.y] = SPOTS[first.id]; me.goal = first.id; show(first.id, { push: false, first: true }); arrive(); }
+const first = target(location.hash);
+if (first) { [me.x, me.y] = SPOTS[first.spot]; me.goal = first.spot; show(first.n.id, { at: first.at, push: false, first: true }); arrive(); }
 window.__room = { me, bout, get near() { return near; }, get opened() { return opened; }, free, SPOTS, route, top, get moving() { return moving; } };
 requestAnimationFrame(tick);
 // lay each closed section out once while nothing else is going on, so that the first click on it is quick
-const spare = window.requestIdleCallback ?? ((f) => setTimeout(f, 200)), waiting = names.map((q) => q.el.lastElementChild);
+const spare = window.requestIdleCallback ?? ((f) => setTimeout(f, 200)), waiting = folds.map((q) => q.el.lastElementChild);
 spare(function ready() { const el = waiting.shift(); if (!el) return; if (!opened) { el.style.display = 'block'; void el.offsetHeight; el.style.display = ''; } spare(ready); });
 })();
 </script>

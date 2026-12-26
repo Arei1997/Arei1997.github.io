@@ -7,15 +7,15 @@ const tech = (t) => (t ? `<p class="tech">${t.map(esc).join(' · ')}</p>` : '');
 const list = (h) => (h ? `<ul>${h.map((x) => `<li>${esc(x)}</li>`).join('')}</ul>` : '');
 const mail = `mailto:${profile.email}`, cv = site + profile.cv;
 const interest = (l) => profile.interests.find((i) => i.label === l).value;
-const relink = (h) => h.replaceAll('class="link" ', '').replaceAll('#figure-1', '#simulation');
+const relink = (h) => h.replaceAll('class="link" ', '').replaceAll('#figure-1', '#thesis');
 
 const project = (p, h = 'h3') => `<section class="proj"><${h}>${esc(p.title)}</${h}>${p.result ? `<p class="result">${esc(p.result)}</p>` : ''}<p>${esc(p.description).replace('the paper in §3', a('#research', 'the paper under Research'))}</p>${tech(p.tech)}<p class="links">${[p.repo && a(p.repo, 'Code'), p.status && `<span>${esc(p.status)}</span>`].filter(Boolean).join(' ')}</p></section>`;
 const paper = research[0];
 // One entry on the timeline: the dates down the side, the work beside them.
-const row = (when, body) => `<section class="row"><p class="when">${when.replace(' – ', '<br>– ').replace('Alongside delivery work', 'Alongside')}</p><div>${body}</div></section>`;
+const row = (when, body, attrs = '', after = '') => `<section class="row"${attrs}><p class="when">${when.replace(' – ', '<br>– ').replace('Alongside delivery work', 'Alongside')}</p><div>${body}</div>${after}</section>`;
 const told = (w) => `<p class="lead">${esc(w.brief.lead)}</p>${list(w.brief.points)}${tech(w.tech)}${w.repo ? `<p class="links">${a(w.repo, 'Code')}</p>` : ''}`;
 const job = (j) => `<section class="job"><h3>${esc(j.company)}</h3><p class="meta">${esc(j.role)}${j.location ? `, ${j.location}` : ''}${j.engagements ? `<br>${j.period}` : ''}</p>${j.engagements ? j.engagements.map((e) => row(e.period, `<h4>${esc(e.name)}</h4>${told(e)}`)).join('') : row(j.period, told(j))}</section>`;
-const school = (e) => row(e.period, `<h3>${esc(e.degree)}</h3><p class="meta">${esc(e.school)}</p>${e.project ? `<p>${esc(e.project)}</p>` : ''}${e.modules ? `<p class="tech">${esc(e.modules)}</p>` : ''}`);
+const school = (e) => row(e.period, `<h3>${esc(e.degree)}</h3><p class="meta">${esc(e.school)}</p>${e.project ? `<p>${esc(e.project)}</p>` : ''}${e.modules ? `<p class="tech">${esc(e.modules)}</p>` : ''}`, /^BEng/.test(e.degree) ? ' id="thesis"' : '');
 
 // What is on the record player. Spotify keeps this playlist and changes its songs from time to time.
 export const PLAYLIST = { id: '37i9dQZF1DWV7EzJMK2FUI', name: 'Jazz in the Background' };
@@ -28,18 +28,15 @@ const sections = [
     <p>${esc(paper.summary)}</p>
     <p class="actions">${a(site + paper.pdf, 'Read the PDF')} ${a(paper.links[0].href, paper.links[0].label)}</p>
     <details><summary>Abstract</summary><p>${paper.abstractHtml}</p></details>
-    <p class="note">All 40 pages can also be read ${a(text + '#research', 'on the text version of this site')}.</p>`) + row('Live', `<h3>Flow simulation</h3><p>The set-up from my undergraduate thesis: flow past a cylinder with a hinged tail. ${a('#simulation', 'Run it here')}.</p>`)],
+    <p class="note">All 40 pages can also be read ${a(text + '#research', 'on the text version of this site')}.</p>`) + row('Live', `<h3>Flow simulation</h3><p>The set-up from ${a('#thesis', 'my undergraduate thesis')}: flow past a cylinder with a hinged tail, at a Reynolds number of 150. Move the tail and watch the drag change.</p>`, ' id="simulation" data-id="1" data-name="Live flow simulation"', // the monitor on the desk opens Research here
+    `<div class="wide"><div class="fig" id="fig"><canvas id="flow" width="224" height="84" role="img" aria-label="Computed flow past a cylinder with a hinged tail, red and blue showing which way the fluid spins"></canvas>
+    <div class="figbar js-only"><button type="button" id="flowrun">Pause the flow</button><label for="tail">Tail angle <output id="tailout">free</output></label><input id="tail" type="range" min="-45" max="45" step="1" value="0"><button type="button" id="tailfree" aria-pressed="true">Let it swing</button></div>
+    <p class="read js-only">Drag coefficient <b id="cd">not running</b> <span id="ft"></span></p><noscript><p class="note">The picture of the room shows one computed frame. The live version needs JavaScript.</p></noscript></div>
+    <p class="note">This is a real lattice Boltzmann solver running in the page. Here you move the tail yourself; in ${a(text + '#figure-1', 'Figure 1 on the text version')} an agent learns to do it, on a finer grid.</p></div>`)],
   ['projects', 4, 'Projects', '', projects.map((p) => project(p)).join('')],
   ['skills', 6, 'Skills', '', `${skills.map((g) => row(esc(g.name), `<p>${g.items.map(esc).join(', ')}</p>`)).join('')}${row('Certified', `<p>${esc(profile.facts.find((f) => f.label === 'Certifications').value).split(' · ').join('<br>')}</p>`)}`],
 ];
 const extras = [
-  ['simulation', 1, 'Live flow simulation', '', `
-    <div class="fig" id="fig"><canvas id="flow" width="224" height="84" role="img" aria-label="Computed flow past a cylinder with a hinged tail, red and blue showing which way the fluid spins"></canvas>
-    <div class="figbar js-only"><button type="button" id="flowrun">Pause the flow</button><label for="tail">Tail angle <output id="tailout">free</output></label><input id="tail" type="range" min="-45" max="45" step="1" value="0"><button type="button" id="tailfree" aria-pressed="true">Let it swing</button></div>
-    <p class="read js-only">Drag coefficient <b id="cd">not running</b> <span id="ft"></span></p><noscript><p class="note">The picture of the room shows one computed frame. The live version needs JavaScript.</p></noscript></div>
-    <p>The set-up from my undergraduate thesis: flow past a cylinder with a hinged tail, at a Reynolds number of 150. Move the tail and watch the drag change.</p>
-    <p class="note">This is a real lattice Boltzmann solver running in the page. Here you move the tail yourself; in ${a(text + '#figure-1', 'Figure 1 on the text version')} an agent learns to do it, on a finer grid.</p>
-    ${project(P('Deep RL for Active Flow Control'))}`],
   ['piano', 7, 'Piano', 'Piano Teacher', `<p>${esc(interest('Music'))}</p>${project(P('Piano Teacher'))}`],
   ['console', 8, 'PS1 and NES', 'Play a round', `
     <div class="fig game js-only" id="game"><div class="screen"><canvas id="ring" width="160" height="92" tabindex="0" role="img" aria-label="A small fighting game: you, in a red jacket, against a fighter in blue"></canvas><p class="call" id="call" role="status"></p><button type="button" id="fightgo">Play</button></div>
