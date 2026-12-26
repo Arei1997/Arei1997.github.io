@@ -105,7 +105,7 @@ kbd{font:500 .78rem/1 var(--mono);border:1px solid var(--line);border-radius:3px
 .js article{scroll-margin-top:-4rem}.js article:not(.open,.leaving) .in{display:none}.leaving{position:relative}.leaving .in{position:absolute;top:100%;left:0;right:0;pointer-events:none}
 .js article.open h2{position:sticky;top:0;z-index:1;background:var(--page)}.js article.open h2::after{content:"";position:absolute;left:.5rem;right:.5rem;bottom:0;height:1px;background:var(--rule)}
 .js article[data-n=""]:not(.open):not(:has(:focus-visible)){border:0}.js article[data-n=""]:not(.open):not(:has(:focus-visible)) h2{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)} /* piano, console and the rest are opened from the picture, or with the keyboard */
-.js .room img{display:none}
+.js .room img,.wait .room img{display:none}
 html:not(.js) .js-only,html:not(.js) #flow{display:none}
 @media (min-width:901px){
  .js .panel{height:100vh;position:sticky;top:0}.js .body{overflow:auto;position:relative;overflow-anchor:none;scroll-padding-top:4rem;overscroll-behavior:contain;scrollbar-width:thin}
@@ -122,6 +122,7 @@ html:not(.js) .js-only,html:not(.js) #flow{display:none}
  .tag{min-width:17px;height:17px;font-size:11px;line-height:17px;padding:0 3px}
 }
 </style>
+<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches && location.hash.length < 2) { document.documentElement.classList.add('wait'); setTimeout(() => document.documentElement.classList.remove('wait'), 4000); }</script>
 </head>
 <body>
 <div class="wrap">
@@ -153,7 +154,7 @@ const CHARACTER = {
   jacket: '#a33b32', lining: '#6e2b30', tee: '#9a9ea6', trousers: '#3f5068', shoes: '#2e2d38', sole: '#ebe6da', outline: '#1d1a20',
 };
 const D = {{data}};
-const IMG = { day: '{{day}}', night: '{{night}}', meta: '{{meta}}', sheet: '{{sheet}}', wake: '{{wake}}' };
+const IMG = { base: '{{base}}', lamps: '{{lamps}}', rest: '{{rest}}', meta: '{{meta}}', cat: '{{cat}}', sheet: '{{sheet}}', wake: '{{wake}}' };
 const LEVELS = D.LEVELS;
 {{ramp}}
 {{fight}}
@@ -183,7 +184,7 @@ onmessage = ({ data: d }) => {
 
 // ---------- where things stand on the floor (x runs right-down, y runs left-down) ----------
 const PAD = 5;
-const BLOCKS = [[2, 38, 37, 130], [47, 69, 67, 89], [2, 139, 34, 195], [41, 157, 56, 177], [0, 14, 15, 34], [8, 0, 48, 17], [52, 0, 107, 21], [109, 0, 173, 28], [126, 32, 148, 47], [175, 0, 224, 29], [161, 88, 201, 126], [132, 100, 157, 125], [201, 79, 211, 89], [205, 52, 217, 64], [187, 155, 222, 191], [83, 171, 128, 194], [97, 128, 112, 143], [193, 130, 208, 142]];
+const BLOCKS = [[2, 38, 37, 130], [47, 69, 67, 89], [2, 139, 34, 195], [41, 157, 56, 177], [0, 14, 15, 34], [8, 0, 48, 17], [52, 0, 107, 21], [109, 0, 173, 28], [126, 32, 148, 47], [175, 0, 224, 29], [161, 88, 201, 126], [132, 100, 157, 125], [201, 79, 211, 89], [205, 52, 217, 64], [187, 155, 222, 191], [83, 171, 128, 194], [193, 130, 208, 142]];
 // [x, y, facing dx, dy, seat?] : where the figure stands to look at each object, and the seat it takes there
 const SPOTS = [null, [57, 98, -1, 0, [57, 79, -1, 0]], [181, 135, 0, -1, [181, 112, 0, 1]], [43, 113, -1, 0], [70, 30, 0, -1], [97, 30, 0, -1], [38, 27, 0, -1], [63, 167, -1, 0, [49, 167, -1, 0]], [157, 41, 0, -1], [180, 172, 1, 0], [25, 26, -1, 0], [193, 41, 0, -1], [98, 164, 0, 1], [114, 38, 0, -1], [62, 188, -1, 0], [104, 119, 0, 1]];
 const { W, H, ox, oy } = D, $ = (s) => document.querySelector(s), root = document.documentElement;
@@ -191,7 +192,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)'), dark = matchMedia
 const load = async (src) => { const i = new Image(); i.src = src; await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0); return g.getImageData(0, 0, c.width, c.height); };
 
 (async () => {
-const [day, night, meta, sheet, wake] = await Promise.all([IMG.day, IMG.night, IMG.meta, IMG.sheet, IMG.wake].map(load));
+const [base, lamps, rest, meta, cats, sheet, wake] = await Promise.all([IMG.base, IMG.lamps, IMG.rest, IMG.meta, IMG.cat, IMG.sheet, IMG.wake].map(load));
 root.classList.add('js');
 const names = [...document.querySelectorAll('article')].map((a) => ({ el: a, slug: a.id, id: +a.dataset.id, name: a.dataset.name, opens: a.dataset.opens, n: a.dataset.n })).sort((a, b) => a.id - b.id); // in the order of the ids in the picture
 const folds = [...names]; // the sections; the monitor has no section of its own, it opens a place within one
@@ -209,8 +210,9 @@ art.width = W; art.height = H; cv.tabIndex = 0; cv.id = 'cv';
 cv.setAttribute('role', 'application'); cv.setAttribute('aria-label', 'The room. Arrow keys walk, Space looks at the nearest object, Escape closes it. Every section is also a link in the list.');
 room.append(cv);
 const ag = art.getContext('2d'), cg = cv.getContext('2d'), frame = ag.createImageData(W, H), px = new Uint32Array(frame.data.buffer);
-const T = new Int16Array(W * H), id = new Uint8Array(W * H), kind = new Uint8Array(W * H);
-for (let i = 0; i < W * H; i++) { const a = meta.data[i * 4 + 3]; T[i] = meta.data[i * 4] - 20; id[i] = meta.data[i * 4 + 1] > names.length ? 0 : meta.data[i * 4 + 1]; /* the rest is decoration */ kind[i] = meta.data[i * 4 + 2]; if (!a) T[i] = -99; if (!meta.data[i * 4] && !id[i] && !kind[i]) T[i] = -99; }
+const T = new Int16Array(W * H), id = new Uint8Array(W * H), rawId = new Uint8Array(W * H), kind = new Uint8Array(W * H), GMETA = meta.data;
+const setMeta = (i, f) => { const h = GMETA[f * 4], n = GMETA[f * 4 + 1], k = GMETA[f * 4 + 2]; T[i] = h || n || k ? h - 20 : -99; rawId[i] = n; id[i] = n > names.length ? 0 : n; /* the rest is decoration */ kind[i] = k; };
+for (let i = 0; i < W * H; i++) setMeta(i, i);
 const top = names.map(({ id: k }) => { let sx = 0, n = 0, y = H; for (let i = 0; i < W * H; i++) if (id[i] === k && !(k === D.ID.prints && i % W > 90)) { sx += i % W; n++; y = Math.min(y, Math.floor(i / W)); } const cx = Math.round(sx / n); for (y = 0; y < H - 1; y++) for (const d of [0, -3, 3, -7, 7]) if (id[y * W + cx + d] === k) return [cx + d, y]; return [cx, 0]; });
 const tags = names.filter((q) => q.n).map(({ id: k, n }) => { const t = document.createElement('span'); t.className = 'tag'; t.ariaHidden = 'true'; t.textContent = n; t.dataset.id = k; room.append(t); return t; });
 const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; tip.ariaHidden = 'true'; room.append(tip);
@@ -246,16 +248,16 @@ function route(x0, y0, x1, y1) { // breadth by cost (A*), then pull the path tig
   while (i < p.length) { let j = p.length - 1; while (j > i && !clear(at, p[j])) j--; out.push(p[j]); at = p[j]; i = j + 1; }
   return out;
 }
-const me = { x: 152, y: 148, dir: 0, path: [], goal: 0, phase: 0, walking: false, seat: null, sit: 0 };
+const me = { x: 140, y: 142, dir: 7, path: [], goal: 0, phase: 0, walking: false, seat: null, sit: 0, stood: 0, slow: false, lit: null };
 const heading = (dx, dy) => ((Math.round(Math.atan2(-dx, dy) / (Math.PI / 4)) % 8) + 8) % 8;
-const keys = new Set(); let opened = 0, hover = 0, near = 0, dirty = true, moving = !reduce.matches, now = 0;
+const keys = new Set(); let opened = 0, hover = 0, near = 0, led = false, dirty = true, moving = !reduce.matches, now = 0; // led: the visitor moved the figure, so what it stands by is of interest
 const say = (t) => { $('#say').textContent = t; };
 
-function walkTo(t) { const s = SPOTS[t]; stand(); me.goal = t; if (reduce.matches) { [me.x, me.y] = s; arrive(); } else me.path = route(me.x, me.y, s[0], s[1]); }
+function walkTo(t, alone = false) { const s = SPOTS[t]; stand(); me.goal = t; me.slow = alone; led = !alone; if (reduce.matches) { [me.x, me.y] = s; arrive(); } else me.path = route(me.x, me.y, s[0], s[1]); }
 function go(t) { const q = byId(t), n = q.within ?? q; show(n.id, { at: q.within && q.el }); if (!me.seat || me.seatOf !== t) walkTo(t); } // the text opens at once, and the figure catches up
-function stand() { if (me.seat) { const s = SPOTS[me.seatOf]; me.x = s[0]; me.y = s[1]; me.seat = null; } }
+function stand() { me.stood = 0; if (me.seat) { const s = SPOTS[me.seatOf]; me.x = s[0]; me.y = s[1]; me.seat = null; } }
 function arrive() {
-  const t = me.goal, s = SPOTS[t]; me.goal = 0; me.path = []; me.walking = false; me.dir = heading(s[2], s[3]);
+  const t = me.goal, s = SPOTS[t]; me.goal = 0; me.path = []; me.walking = false; me.dir = heading(s[2], s[3]); me.stood = t; plan.until = now + 8000 + Math.random() * 6000;
   if (s[4]) { me.seat = s[4]; me.seatOf = t; me.dir = heading(s[4][2], s[4][3]); }
 }
 
@@ -303,7 +305,7 @@ function show(t, { at = null, focus = false, push = true, first = false } = {}) 
   if (focus) n.fold.focus({ preventScroll: true }); else say(n.opens ? `${n.name}: ${n.opens}` : n.name);
   if (push) address(slug, !was);
   if (t === D.ID.records) loadDeck();
-  dirty = true; if (t === D.ID.cat) cat.look = now + 1600;
+  dirty = true;
 }
 function close() { if (!opened) return; hide(); if (history.state?.open) history.back(); else address(location.pathname + location.search); }
 function hide() {
@@ -330,13 +332,16 @@ const idAt = (x, y, R) => { // the object under the pointer, or the closest one 
   let best = 0, bd = R * R + 1; for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const a = x + i, b = y + j; if (a < 0 || b < 0 || a >= W || b >= H) continue; const v = id[b * W + a], d = i * i + j * j; if (v && d < bd) { bd = d; best = v; } } return best; };
 const tagAt = (x, y, R) => { // the number within R screen pixels of the pointer, which wins over whatever is drawn behind it
   let best = 0, bd = R; for (const t of tags) { const [a, b] = top[t.dataset.id - 1], d = Math.hypot((x - a) * css, (y - b + 3) * css + (narrow() ? 8.5 : 10)); if (d < bd) { bd = d; best = +t.dataset.id; } } return best; };
-cv.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; const at = pick(e), h = tagAt(...at, 14) || idAt(...at, 1); cv.style.cursor = h || kind[at[1] * W + at[0]] === 1 ? 'pointer' : 'default'; if (h !== hover) { hover = h; dirty = true; } });
+cv.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; const at = pick(e), h = tagAt(...at, 14) || idAt(...at, 1); cv.style.cursor = h || kind[at[1] * W + at[0]] === 1 || toyAt(...at, 1) ? 'pointer' : 'default'; if (h !== hover) { hover = h; dirty = true; } });
 cv.addEventListener('pointerleave', () => { hover = 0; dirty = true; });
 cv.addEventListener('click', (e) => {
-  const [x, y] = pick(e), touch = e.pointerType === 'touch', t = tagAt(x, y, touch ? 22 : 14) || idAt(x, y, touch ? 5 : 1);
+  const [x, y] = pick(e), finger = e.pointerType === 'touch', num = tagAt(x, y, finger ? 22 : 14), key = num || finger ? -1 : keyAt(x, y);
+  if (key >= 0) { pianoKey(key); if (plan.at !== 7) walkTo(7); return; } // a key on the piano: just the note
+  const toy = !num && (toyAt(x, y, 0) || (!idAt(x, y, 0) && toyAt(x, y, finger ? 4 : 1))); if (toy) { touch[toy](); return; }
+  const t = num || idAt(x, y, finger ? 5 : 1);
   if (t) { if (me.goal === t) { [me.x, me.y] = SPOTS[t]; arrive(); } else go(t); return; }
   const i = y * W + x; if (kind[i] !== 1) return;
-  const sx = x + 0.5 - ox, sy = y + 0.5 - oy, h = T[i]; stand(); me.goal = 0;
+  const sx = x + 0.5 - ox, sy = y + 0.5 - oy, h = T[i]; stand(); me.goal = 0; me.slow = false; led = true;
   if (reduce.matches) { const c = cell(sy + sx / 2 + h, sy - sx / 2 + h); me.x = (c % GX) * C + C / 2; me.y = Math.floor(c / GX) * C + C / 2; dirty = true; } else me.path = route(me.x, me.y, sy + sx / 2 + h, sy - sx / 2 + h);
 });
 const DIRS = { ArrowUp: [-1, -1], ArrowDown: [1, 1], ArrowLeft: [-1, 1], ArrowRight: [1, -1], KeyW: [-1, -1], KeyS: [1, 1], KeyA: [-1, 1], KeyD: [1, -1] };
@@ -344,7 +349,7 @@ const inRoom = () => document.activeElement === cv || document.activeElement ===
 addEventListener('keydown', (e) => {
   if (e.key === 'Escape') { close(); return; }
   if (e.ctrlKey || e.metaKey || e.altKey || !inRoom()) return;
-  if (DIRS[e.code]) { e.preventDefault(); keys.add(e.code); me.path = []; me.goal = 0; dirty = true; }
+  if (DIRS[e.code]) { e.preventDefault(); keys.add(e.code); me.path = []; me.goal = 0; led = true; dirty = true; }
   else if ((e.code === 'Space' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); if (me.goal) { [me.x, me.y] = SPOTS[me.goal]; arrive(); } else if (near && near !== opened) go(near); }
 });
 addEventListener('keyup', (e) => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
@@ -410,74 +415,84 @@ function loadDeck() {
 $('#hush').addEventListener('click', () => { deck.player?.pause(); setPlaying(false); if (!opened) cv.focus({ preventScroll: true }); });
 
 // ---------- drawing ----------
-let time = dark.matches ? 'night' : 'day'; // follows the device's light or dark setting
-dark.addEventListener('change', () => { time = dark.matches ? 'night' : 'day'; dirty = true; });
 const setMoving = (m) => { moving = m; setRun(m); $('#motion').textContent = m ? 'Pause motion' : 'Start motion'; dirty = true; };
 $('#motion').addEventListener('click', () => setMoving(!moving)); reduce.addEventListener('change', () => setMoving(!reduce.matches));
-const src = { day: new Uint32Array(day.data.buffer), night: new Uint32Array(night.data.buffer) };
-const cat = { pose: 0, next: 2000, look: 0 };
-function catPose(t) { // mostly still: a breath, sometimes a blink, a tail flick, a glance
-  if (!moving) return cat.look > t ? 7 : 0;
-  if (cat.look > t) return 7;
-  if (t > cat.next) { const r = Math.random(); cat.act = r < 0.35 ? 'blink' : r < 0.7 ? 'tail' : r < 0.82 ? 'left' : r < 0.94 ? 'right' : 'ear'; cat.t0 = t; cat.next = t + 1800 + Math.random() * 3600; }
-  const q = t - (cat.t0 ?? -1e9);
-  if (cat.act === 'blink' && q < 170) return 4;
-  if (cat.act === 'tail' && q < 1300) return [2, 3, 2, 0, 2, 3, 3, 2][Math.floor(q / 165)] ?? 0;
-  if (cat.act === 'left' && q < 1700) return 5; if (cat.act === 'right' && q < 1700) return 6;
-  if (cat.act === 'ear' && q < 420) return Math.floor(q / 105) % 2 ? 0 : 8;
-  return Math.floor(t / 1100) % 2;
-}
-const col = {};
-const matCol = (m, l) => (col[m * 16 + l + (time === 'night' ? 4096 : 0)] ??= (() => { const key = D.person.MATS[m], c = CHARACTER[key] ?? CHARACTER.skin; let v = ramp(c, l); if (time === 'night') v = v.map((q, i) => Math.round(q * [0.6, 0.6, 0.72][i])); return 0xff000000 | (v[2] << 16) | (v[1] << 8) | v[0] | 0; })());
 const u32 = (h) => { const [r, g, b] = hex(h); return (0xff000000 | (b << 16) | (g << 8) | r) >>> 0; };
+const mats = D.person.MATS.map((m) => CHARACTER[m] ?? CHARACTER.skin), dyes = new Map();
+{{light}}
+// colours for whatever walks about: dimmed and warmed by the light it stands in, in a few steps so that they can be kept
+const dyed = (set, [b, w]) => { // a table of every colour in the set at every level, filled in as it is used
+  const B = Math.round(b * 14), K = Math.round(w * 6), k = (B * 7 + K) * 2 + (set === mats ? 1 : 0); let d = dyes.get(k); if (d) return d;
+  const top = Math.max(...mix.cool), t = mix.cool.map((v, i) => (v / top + (mix.warm[i] - v / top) * (K / 6)) * B / 14); d = { set, t, ink: new Uint32Array(set.length * 9) }; dyes.set(k, d); return d; };
+const dye = (d, c, l) => d.ink[c * 9 + l] || (d.ink[c * 9 + l] = pack(...ramp(d.set[c], l).map((v, i) => Math.round(v * d.t[i]))));
+const follow = (o) => { const l = lightAt(o.x, o.y); if (l) o.lit = o.lit && moving ? o.lit.map((v, i) => v + (l[i] - v) * 0.2) : l; o.lit ??= [mix.body, 0]; return o.lit; };
 const tvc = new Map(), tvCol = (h) => tvc.get(h) ?? (tvc.set(h, u32(h)), tvc.get(h));
-const MON = D.SCREENS.monitor, TV = D.SCREENS.tv, monPx = [], tvPx = [], keyPx = [];
+const MON = D.SCREENS.monitor, TV = D.SCREENS.tv, monPx = [], tvPx = [], keyPx = [], codePx = [], markPx = [];
 for (let i = 0; i < W * H; i++) {
   const sx = i % W + 0.5 - ox, sy = Math.floor(i / W) + 0.5 - oy;
   if (kind[i] === 2) { const y = MON.at - sx, z = MON.at - sy - sx / 2; monPx.push([i, Math.floor((14 + ((MON.a1 - y) / (MON.a1 - MON.a0)) * 196)), Math.floor(((MON.z1 - z) / (MON.z1 - MON.z0)) * 84)]); }
   if (kind[i] === 3) { const x = sx + TV.at, z = TV.at - sy + sx / 2; tvPx.push([i, Math.floor(x - TV.a0), Math.floor(TV.z1 - z)]); }
-  if (kind[i] >= 10) keyPx.push([i, kind[i] - 10]);
+  if (kind[i] >= 10 && kind[i] < 26) keyPx.push([i, kind[i] - 10]);
+  if (id[i] === D.ID.laptop) { const z = (15 + 0.2236 * 31 - sy - sx / 2) / 1.2236, y = sy - sx / 2 + z - 113, h = (z - 31) / 0.9759; if (Math.abs(y) < 10 && h > 1.2 && h < 14 && (EDGE[i] & 4)) codePx.push([i, 10 - y, 14 - h]); }
+  if (id[i] === D.ID.whiteboard) { const x = sx + 2 - 52.5, v = 96.5 - (2 - sy + sx / 2), a = Math.floor(x - 3), b = Math.floor(v - 29); if (a >= 0 && a < 6 && b >= 0 && b < 6) markPx.push(i); }
 }
 // the pixels of the record, each with its place on the disc
-const VINYL = []; for (let i = 0; i < W * H; i++) if (id[i] === D.ID.records) { const sx = i % W + 0.5 - ox, sy = Math.floor(i / W) + 0.5 - oy, x = sy + sx / 2 + 28 - 204, y = sy - sx / 2 + 28 - 171, d = Math.hypot(x, y), v = src.day[i]; if (d < 8.6 && d > 0.8 && (v & 255) < 215 && !((v & 255) > 120 && (v >> 8 & 255) > 120)) VINYL.push([i, Math.atan2(y, x), d]); }
+const discs = ['#26252b', '#b0442c', '#f3efe2'], VINYL = []; for (let i = 0; i < W * H; i++) if (id[i] === D.ID.records) { const sx = i % W + 0.5 - ox, sy = Math.floor(i / W) + 0.5 - oy, x = sy + sx / 2 + 28 - 204, y = sy - sx / 2 + 28 - 171, d = Math.hypot(x, y); if (d < 8.6 && d > 0.8 && discs.includes(D.PAL[COLOUR[i]])) VINYL.push([i, Math.atan2(y, x), d]); }
 const TUNE = [0, 2, 4, 7, 9, 7, 4, 2, 1, 4, 6, 8, 11, 8, 6, 4]; // a plain run of keys, not a real piece
 const DECK = { mark: u32('#f0e5c8'), label: u32('#b0442c'), glint: u32('#8a8892'), groove: u32('#3a3940'), black: u32('#232228') };
-let tipFor = 0, tv = 3, ringLit = u32('#fffaf0'), ringDark = u32('#222226');
+const CODE = ['#e2b45c', '#8fc7a4', '#e58a6c', '#c9d4d8'].map(u32), PAPER = u32('#1f2a2c'), OFFGLASS = u32('#17181d'), KEYLIT = u32('#f0a13c'), KEYTOO = u32('#6fb58e');
+let tipFor = 0, tv = 3, board = false, catBox = null, ringLit = u32('#fffaf0'), ringDark = u32('#222226');
 const dT = T.slice(), covered = []; // the room's depths with the cat and the figure in them, and which of them to put back
 const cover = (q, v) => { dT[q] = v; covered.push(q); };
 const rings = {}, ringOf = (n) => (rings[n] ??= (() => { // the two-pixel outline of an object, worked out once
   const lit = [], dim = []; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const q = y * W + x; if (id[q] === n) continue; if (id[q - 1] === n || id[q + 1] === n || id[q - W] === n || id[q + W] === n) lit.push(q); else if (x > 1 && x < W - 2 && y > 1 && y < H - 2 && (id[q - 2] === n || id[q + 2] === n || id[q - 2 * W] === n || id[q + 2 * W] === n || id[q - W - 1] === n || id[q - W + 1] === n || id[q + W - 1] === n || id[q + W + 1] === n)) dim.push(q); }
   return [lit, dim]; })());
+{{life}}
+const shadow = (x, y, a, b) => { const X = Math.round(x - y + ox), Y = Math.round((x + y) / 2 + oy); for (let j = -5; j <= 5; j++) for (let i = -9; i <= 11; i++) { const q = (Y + j) * W + X + i; if (kind[q] === 1 && ((i - 1.5) / a) ** 2 + (j / b) ** 2 < 1) { const v = px[q]; px[q] = (0xff000000 | (((v >> 16 & 255) * 0.68) << 16) | (((v >> 8 & 255) * 0.62) << 8) | ((v & 255) * 0.62)) >>> 0; } } };
+function drawCat(t) {
+  const n = catFrame(t), c = D.cat, X0 = Math.round(cat.x - cat.y + ox) - c.CX, Y0 = Math.round((cat.x + cat.y) / 2 - cat.z + oy) - c.CY, d = dyed(D.PAL, cat.z ? (cat.lit ??= [mix.body, 0]) : follow(cat)); if (!cat.z) shadow(cat.x, cat.y, 8, 3.6);
+  catBox = [1e9, 1e9, 0, 0];
+  for (let y = 0; y < c.CH; y++) for (let x = 0; x < c.CW; x++) {
+    const a = ((Math.floor(n / c.COLS) * c.CH + y) * cats.width + (n % c.COLS) * c.CW + x) * 4, m = cats.data[a]; if (!m) continue;
+    const X = X0 + x, Y = Y0 + y, q = Y * W + X, h = cats.data[a + 2] - 20 + cat.z; if (X < 0 || Y < 0 || X >= W || Y >= H || h + 1.5 < dT[q]) continue;
+    px[q] = dye(d, m, cats.data[a + 1]); cover(q, Math.round(h)); if (X < catBox[0]) catBox[0] = X; if (X > catBox[2]) catBox[2] = X; if (Y < catBox[1]) catBox[1] = Y; if (Y > catBox[3]) catBox[3] = Y;
+  }
+}
 let tvAt = -1; const tvNow = new Uint32Array(tvPx.length);
 function paint(t) {
-  px.set(src[time].subarray(0, W * H)); for (const q of covered) dT[q] = T[q]; covered.length = 0;
-  const p = catPose(t), c = D.cat, s = src[time];
-  if (p) for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const a = (H + y) * W + p * c.w + x, b = (c.y + y) * W + c.x + x; px[b] = s[a]; cover(b, meta.data[a * 4] - 20); }
-  if (started) for (const [i, u, v] of monPx) px[i] = fpx[Math.min(83, v) * FX + u];
-  if (bout.on) for (const [i, u, v] of tvPx) px[i] = ringPx[Math.min(91, (v * 92 / 26 | 0) + 1) * 160 + Math.min(159, (u * 160 / 34 | 0) + 2)];
+  px.set(lit); for (const q of covered) dT[q] = T[q]; covered.length = 0;
+  drawView(t); for (let n = 0; n < PANE.length; n++) px[PANE[n][0]] = viewNow[n];
+  if (!screens[0]) for (const [i] of monPx) px[i] = OFFGLASS; else if (started) for (const [i, u, v] of monPx) px[i] = fpx[Math.min(83, v) * FX + u];
+  if (!screens[1]) for (const [i] of tvPx) px[i] = OFFGLASS;
+  else if (bout.on) for (const [i, u, v] of tvPx) px[i] = ringPx[Math.min(91, (v * 92 / 26 | 0) + 1) * 160 + Math.min(159, (u * 160 / 34 | 0) + 2)];
   else { if (tvAt !== tv) { tvAt = tv; tvPx.forEach(([, u, v], n) => { tvNow[n] = tvCol(fightPixel(u, v, tv)); }); } for (let n = 0; n < tvPx.length; n++) px[tvPx[n][0]] = tvNow[n]; }
-  if (me.seat && me.seatOf === D.ID.piano) { const n = moving ? TUNE[Math.floor(t / 320) % TUNE.length] : 7; for (const [i, q] of keyPx) if (q === n || q === (n + 4) % 15) px[i] = u32(q === n ? '#f0a13c' : '#6fb58e'); }
+  if (plan.at === 3 && moving) { const s = Math.floor((t - plan.since) / 420), typed = (t - plan.since) / 420 % 1; for (const [i, u, v] of codePx) { const r = Math.floor(v / 2) + s, last = Math.floor(v / 2) === 5, ind = 1 + [0, 2, 2, 4, 4, 2, 0][r % 7], len = 4 + noise(r) * 9 | 0; px[i] = Math.floor(v) % 2 === 0 && v < 12 && u > ind && u < ind + (last ? len * typed : len) ? CODE[(r * 3 + (u / 4 | 0)) % 4] : PAPER; } }
+  if (board) for (const i of markPx) px[i] = lit[i - 16 * W]; // the cross becomes a tick, the same one as two rows up
+  if (plan.at === 7) { const n = moving ? TUNE[Math.floor(t / 320) % TUNE.length] : 7; for (const [i, q] of keyPx) if (q === n || q === (n + 4) % 15) px[i] = q === n ? KEYLIT : KEYTOO; }
+  for (const [i, q] of keyPx) if (pressed[q] > t) px[i] = KEYLIT;
   if (playing) for (const [i, a, d] of VINYL) { // 33 turns a minute, near enough, with two glints on the grooves and a mark on the label
     const q = Math.abs(((a - spin) % Math.PI + Math.PI) % Math.PI - Math.PI / 2), far = Math.cos(a - spin) > 0.6; px[i] = d < 3 ? (far && d > 1.2 ? DECK.mark : DECK.label) : q < 0.3 ? DECK.glint : Math.floor(d) % 2 ? DECK.groove : DECK.black; }
+  headlights(t); drawCat(t);
   // the figure, tested against the room's own depth at every pixel
-  const P = D.person, [X, Y] = me.seat ?? [me.x, me.y], fx = Math.round(X - Y + ox), fy = Math.round((X + Y) / 2 + oy);
-  for (let j = -5; j <= 5; j++) for (let i = -9; i <= 11; i++) { const q = (fy + j) * W + fx + i; if (kind[q] === 1 && ((i - 1.5) / 9) ** 2 + (j / 4.4) ** 2 < 1) { const v = px[q]; px[q] = (0xff000000 | (((v >> 16 & 255) * 0.68) << 16) | (((v >> 8 & 255) * 0.62) << 8) | ((v & 255) * 0.62)) >>> 0; } }
-  const f = me.seat ? (moving && Math.floor(t / 900) % 2 ? 11 : 10) : me.walking && !reduce.matches ? 2 + (Math.floor(me.phase) % 8) : moving && Math.floor(t / 1000) % 2 ? 1 : 0;
+  const P = D.person, [X, Y] = me.seat ?? [me.x, me.y], fx = Math.round(X - Y + ox), fy = Math.round((X + Y) / 2 + oy), d = dyed(mats, follow(me));
+  shadow(X, Y, 9, 4.4);
+  const f = poseOf(t);
   for (let y = 0; y < P.FH; y++) for (let x = 0; x < P.FW; x++) {
     const a = ((me.dir * P.FH + y) * sheet.width + f * P.FW + x) * 4, m = sheet.data[a]; if (!m) continue;
     const X2 = fx - P.FOX + x, Y2 = fy - P.FOY + y; if (X2 < 0 || Y2 < 0 || X2 >= W || Y2 >= H) continue;
     const q = Y2 * W + X2; if (sheet.data[a + 2] - 40 + 1.5 < dT[q]) continue;
-    px[q] = matCol(m, sheet.data[a + 1]); cover(q, 999);
+    px[q] = dye(d, m, sheet.data[a + 1]); cover(q, 999);
   }
+  floating(t);
   // outline of the object being pointed at, or within reach
-  const sel = hover || (opened ? 0 : near);
+  const sel = hover || (opened || !led ? 0 : near);
   if (sel) { const [lit, dim] = ringOf(sel); for (const q of lit) if (dT[q] !== 999) px[q] = ringLit; for (const q of dim) if (dT[q] !== 999) px[q] = ringDark; }
   ag.putImageData(frame, 0, 0); cg.imageSmoothingEnabled = false; cg.clearRect(0, 0, cv.width, cv.height); cg.drawImage(art, 0, 0, W * k, H * k);
   if (sel && sel !== tipFor && !still()) tip.animate([{ opacity: 0, translate: '0 5px' }, { opacity: 1, translate: '0 0' }], { duration: 200, easing: EASE });
   tipFor = sel; tip.hidden = !sel;
   if (sel) { const n = byId(sel), key = sel === near && !hover && matchMedia('(pointer:fine)').matches; if (tip.dataset.k !== sel + '|' + key) { tip.dataset.k = sel + '|' + key; tip.innerHTML = ''; tip.append(n.name); const more = key ? `Space: ${n.opens || 'open'}` : n.opens; if (more) { const sm = document.createElement('small'); sm.textContent = more; tip.append(sm); } } const w = tip.offsetWidth / 2 + 4, x = top[sel - 1][0] * css; tip.style.left = Math.max(w, Math.min(W * css - w, x)) + 'px'; tip.style.top = Math.max(46, (top[sel - 1][1] - 4) * css) + 'px'; }
   tags.forEach((el) => { el.hidden = sel === +el.dataset.id; });
-  const lit = sel && (byId(sel).within ?? byId(sel)); folds.forEach((q) => q.fold.classList.toggle('lit', q === lit));
+  const row = sel && (byId(sel).within ?? byId(sel)); folds.forEach((q) => q.fold.classList.toggle('lit', q === row));
 }
 
 // ---------- the loop ----------
@@ -490,22 +505,26 @@ function tick(t) {
     let dx = 0, dy = 0; for (const q of keys) { dx += DIRS[q][0]; dy += DIRS[q][1]; }
     if (dx || dy) { stand(); const l = Math.hypot(dx, dy); step = 84 * dt; dx = dx / l * step; dy = dy / l * step; me.dir = heading(dx, dy); if (free(me.x + dx, me.y + dy)) { me.x += dx; me.y += dy; } else if (free(me.x + dx, me.y)) me.x += dx; else if (free(me.x, me.y + dy)) me.y += dy; else step = 0; me.walking = step > 0; }
   } else if (me.path.length) {
-    step = 104 * dt; let left = step;
+    step = (me.slow ? 58 : 104) * dt; let left = step;
     while (left > 0 && me.path.length) { const [x, y] = me.path[0], d = Math.hypot(x - me.x, y - me.y); if (d <= left) { me.x = x; me.y = y; left -= d; me.path.shift(); } else { me.dir = heading(x - me.x, y - me.y); me.x += (x - me.x) / d * left; me.y += (y - me.y) / d * left; left = 0; } }
     me.walking = true; if (!me.path.length && me.goal) arrive();
   } else if (me.goal) arrive();
   me.phase += step / 4.2;
+  lifeStep(dt);
   let b = 0, bd = 22; for (let i = 1; i <= names.length; i++) { const d = Math.hypot(SPOTS[i][0] - me.x, SPOTS[i][1] - me.y); if (d < bd) { bd = d; b = i; } }
   if (b !== near) { near = b; dirty = true; if (b && keys.size) say(`Near ${byId(b).name}. Press Space to look.`); }
   runBout(dt);
   if (playing && moving) spin = t * 0.0035;
   if (moving) tv = Math.floor(t / 260) % FIGHT_FRAMES;
-  if (dirty || (me.walking && t - drawn > 15) || ((moving || running || bout.on) && t - drawn > 40) || cat.look > t - 100) { drawn = t; dirty = false; paint(t); }
+  if (dirty || (me.walking && !me.slow && t - drawn > 15) || (me.walking && t - drawn > 30) || ((moving || running || bout.on) && t - drawn > 40) || sparks.length || t - flash < 2400) { drawn = t; dirty = false; paint(t); }
 }
 setMoving(moving); fit(); addEventListener('resize', fit); new ResizeObserver(fit).observe(view);
-const first = target(location.hash);
+const first = target(location.hash), hour = new Date().getHours(); now = performance.now(); plan.last = now;
+want.sky = /[?&]sky=(day|dusk|night|rain)/.exec(location.search)?.[1] ?? (hour >= 8 && hour < 16 ? 'day' : hour === 7 || (hour >= 16 && hour < 18) ? 'dusk' : 'night'); // the time where the visitor is
+if (moving && !first) enter(); else relight(0);
+root.classList.remove('wait');
 if (first) { [me.x, me.y] = SPOTS[first.spot]; me.goal = first.spot; show(first.n.id, { at: first.at, push: false, first: true }); arrive(); }
-window.__room = { me, bout, get near() { return near; }, get opened() { return opened; }, free, SPOTS, route, top, get moving() { return moving; } };
+window.__room = { me, bout, cat, plan, want, mix, touch, get board() { return board; }, get lit() { return lit; }, get px() { return px; }, get near() { return near; }, get opened() { return opened; }, free, SPOTS, route, top, get moving() { return moving; } };
 requestAnimationFrame(tick);
 // lay each closed section out once while nothing else is going on, so that the first click on it is quick
 const spare = window.requestIdleCallback ?? ((f) => setTimeout(f, 200)), waiting = folds.map((q) => q.el.lastElementChild);

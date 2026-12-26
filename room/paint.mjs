@@ -34,6 +34,18 @@ export function night({ w, n, open, clear }) {
 }
 const COOL = [0.74, 0.8, 0.98], WARM = [1.08, 0.97, 0.76];
 night.tint = (c, w) => { const q = Math.round(w * 9) / 9; return c.map((v, i) => Math.min(255, Math.round(v * (COOL[i] + (WARM[i] - COOL[i]) * q)))); };
+// ---------- each light on its own: sky, sun, floor lamp, desk lamp, monitor, television. The page mixes them. ----------
+export function parts({ w, n, open, clear }) {
+  const all = day({ w, n, open, clear }).v, amb = (0.63 + 0.02 * n[2] + 0.1 * Math.max(0, n[0]) + 0.02 * n[1]) * (0.45 + 0.55 * open), ch = [amb, all - amb];
+  for (const L of LAMPS) {
+    const d = L.p.map((q, i) => q - w[i]), D = Math.hypot(...d), u = d.map((q) => q / D);
+    ch.push(D > L.r || (D > L.skip && clear(w, u, D - L.skip)) ? 0 : L.k * (Math.max(0, dot(n, u)) * 0.85 + 0.15) * (1 - D / L.r) ** 1.4);
+  }
+  return { v: all, ch };
+}
+parts.channels = 6;
+/** A plain light for things that move about: the page adds the room's own light where they stand. */
+export const loose = ({ n, open }) => ({ v: (0.72 + 0.12 * Math.max(0, n[0])) * (0.5 + 0.5 * open) + 0.3 * Math.max(0, n[2]) });
 export { SUN };
 if (process.argv[1].endsWith('paint.mjs')) {
   for (const [name, light] of [['day', day], ['night', night]]) {

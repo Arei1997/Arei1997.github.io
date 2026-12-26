@@ -242,7 +242,7 @@ export function render(scene, { W, H, ox, oy, light, dither = 0.34, outline = tr
   const dirs = [];
   for (let i = 0; i < 40; i++) { const z = 1 - (i + 0.5) / 20, a = i * 2.39996, r = Math.sqrt(1 - z * z); dirs.push([r * Math.cos(a), r * Math.sin(a), z]); }
 
-  const val = new Float32Array(N), warm = new Float32Array(N), base = new Array(N), flat = new Uint8Array(N), kind = new Uint8Array(N), grp = new Uint8Array(N), id = new Uint8Array(N);
+  const val = new Float32Array(N), warm = new Float32Array(N), base = new Array(N), flat = new Uint8Array(N), off = new Float32Array(N), ch = light.channels ? new Float32Array(N * light.channels) : null, kind = new Uint8Array(N), grp = new Uint8Array(N), id = new Uint8Array(N);
   for (let c = 0; c < N; c++) {
     if (hitP[c] < 0) continue;
     const pr = scene.prims[hitP[c]], sx = (c % W) + 0.5 - ox, sy = Math.floor(c / W) + 0.5 - oy, t = T[c];
@@ -252,7 +252,7 @@ export function render(scene, { W, H, ox, oy, light, dither = 0.34, outline = tr
     if (typeof m === 'string') m = { c: m };
     base[c] = m.c; grp[c] = pr.g; id[c] = pr.id;
     kind[c] = typeof pr.kind === 'function' ? pr.kind(l, ln, w, n) : pr.kind;
-    if (m.e !== undefined) { val[c] = m.e; flat[c] = 1; continue; }
+    if (m.e !== undefined) { val[c] = off[c] = m.e; flat[c] = 1; continue; }
     let occ = 0, tot = 0;
     if (ao && !pr.noao) for (const d of dirs) {
       const k = d[0] * n[0] + d[1] * n[1] + d[2] * n[2];
@@ -263,7 +263,8 @@ export function render(scene, { W, H, ox, oy, light, dither = 0.34, outline = tr
     }
     const open = tot ? 1 - occ / tot : 1;
     const r = light({ w, n, open, clear, at });
-    val[c] = r.v + (m.v ?? 0); warm[c] = r.warm ?? 0;
+    val[c] = r.v + (m.v ?? 0); warm[c] = r.warm ?? 0; off[c] = m.v ?? 0;
+    if (ch) ch.set(r.ch, c * light.channels); // each light on its own, for the page to mix
   }
 
   // Lines. A silhouette pixel is darkened on the nearer side; top edges that turn a corner catch light.
@@ -298,7 +299,7 @@ export function render(scene, { W, H, ox, oy, light, dither = 0.34, outline = tr
     rgb[c * 4] = v[0]; rgb[c * 4 + 1] = v[1]; rgb[c * 4 + 2] = v[2]; rgb[c * 4 + 3] = 255;
     meta[c * 3] = Math.max(0, Math.min(255, Math.round(T[c] + 20))); meta[c * 3 + 1] = id[c]; meta[c * 3 + 2] = kind[c];
   }
-  return { W, H, rgb, meta, T, base, lvl, hitP };
+  return { W, H, rgb, meta, T, base, lvl, hitP, flat, off, edge, line, ch };
 }
 
 // ---------- PNG ----------

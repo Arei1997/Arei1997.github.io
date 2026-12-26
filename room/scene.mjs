@@ -50,7 +50,8 @@ export function flowColour(u, v) {
   return q === 99 ? '#3a3d42' : q < -2 ? '#2f62a8' : q < -0.6 ? '#7fa8cf' : q < 0.6 ? '#f4f1e6' : q < 2 ? '#e09a7f' : '#b2392a';
 }
 
-export function buildRoom({ night = false, cat = {} } = {}) {
+/** `book` slides a book out of the shelves and `drawer` pulls a drawer open. */
+export function buildRoom({ night = false, cat = {}, book: pulled = false, drawer = false } = {}) {
   const s = new Scene();
   const shell = { shell: true };
 
@@ -80,13 +81,13 @@ export function buildRoom({ night = false, cat = {} } = {}) {
       const h = (l[2] - z0) / (z1 - z0), hill = 0.28 + 0.1 * Math.sin(l[1] / 9) + 0.05 * Math.sin(l[1] / 3.1);
       if (night) return h < hill ? { c: '#1b2b3b', e: 0.8 } : { c: hash(F(l[1]), F(l[2])) > 0.985 ? '#e8e6cf' : h < 0.55 ? '#33507a' : '#263d63', e: 1 };
       return h < hill ? { c: h < hill - 0.12 ? '#6d9a76' : '#8fb594', e: 1 } : { c: h > 0.72 ? '#bfdde6' : '#dcebe6', e: 1 };
-    }, { solid: false });
-    const fr = (a, b, c, d) => s.box(-6, a, b, 1.5, c, d, P.white);
+    }, { solid: false, kind: 6 }); // the page draws the view: see life.js
+    const part = { kind: 26 }, fr = (a, b, c, d) => s.box(-6, a, b, 1.5, c, d, P.white, part); // 26: the rest of the window, which can be pressed too
     fr(y0, z0, y0 + 3, z1); fr(y1 - 3, z0, y1, z1); fr(y0, z1 - 3, y1, z1); fr(y0, z0, y1, z0 + 3);
-    s.box(-5, my - 1, z0, 0, my + 1, z1, P.white); s.box(-5, y0, mz, 0, y1, mz + 2, P.white);
-    s.box(0, y0 - 3, z0 - 2, 6, y1 + 3, z0, P.white);
+    s.box(-5, my - 1, z0, 0, my + 1, z1, P.white, part); s.box(-5, y0, mz, 0, y1, mz + 2, P.white, part);
+    s.box(0, y0 - 3, z0 - 2, 6, y1 + 3, z0, P.white, part);
     // Rolled blind and its cord.
-    s.box(0, y0 - 2, z1 - 6, 4, y1 + 2, z1 + 3, (l) => ({ c: P.buff, v: F(l[2]) % 3 ? 0 : -0.08 }));
+    s.box(0, y0 - 2, z1 - 6, 4, y1 + 2, z1 + 3, (l) => ({ c: P.buff, v: F(l[2]) % 3 ? 0 : -0.08 }), part);
     s.rod([3, y1 - 5, z1 - 5], [3, y1 - 5, z1 - 17], 0.5, P.white);
   });
 
@@ -152,7 +153,7 @@ export function buildRoom({ night = false, cat = {} } = {}) {
   s.obj('desklamp', 0, () => {
     s.cyl(9, 124, 30, 4, 4, 1.5, P.panelD);
     s.rod([9, 124, 31], [6, 127, 50], 0.8, P.panelD, { ends: 1 }); s.rod([6, 127, 50], [15, 120, 67], 0.8, P.panelD, { ends: 1 });
-    s.cyl(17, 118, 60, 5.5, 2.2, 7, (l, n) => (n[2] < -0.5 ? { c: '#ffe9ac', e: 1.1 } : { c: P.panelD, v: night ? 0.35 : 0.1 }));
+    s.cyl(17, 118, 60, 5.5, 2.2, 7, (l, n) => (n[2] < -0.5 ? { c: '#ffe9ac', e: 1.1 } : { c: P.panelD, v: night ? 0.35 : 0.1 }), { kind: (l, n) => (n[2] < -0.5 ? 7 : 5) });
   });
   s.obj('chair', 0, () => {
     const cx = 57, cy = 79;
@@ -302,6 +303,7 @@ export function buildRoom({ night = false, cat = {} } = {}) {
     const q = rng(29);
     const run = (z, a, b, hi) => { let x = a; while (x < b - 1.5) { const t = Math.min(b - x, 2 + F(q() * 2.6)), h = Math.min(hi, hi - 5 + F(q() * 5)), k = mut[F(q() * 10)]; book(x, 2, z, t, 10 + F(q() * 3), h, k, q() > 0.55); x += t; } };
     run(4, 10, 39, 17); run(25, 10, 30, 16); run(45, 19, 46, 16); run(64, 10, 34, 15); run(83, 24, 46, 15);
+    if (pulled) s.box(26, 9, 64, 29.5, 24, 78, (l) => ({ c: l[2] > 74 || l[2] < 67 ? P.cream : P.brick, v: 0.1 }));
     s.box(39, 3, 4, 46, 13, 7, mut[2]); s.box(39, 4, 7, 45, 13, 9.5, mut[3]); s.box(40, 4, 9.5, 46, 12, 12, mut[0]);
     s.box(33, 3, 25, 46, 12, 27.5, mut[8]); s.box(33, 3, 27.5, 45, 11, 30.5, mut[7]); s.ell(39, 7, 33.5, 3, 3, 3.2, P.buff);
     s.cyl(14, 8, 45, 2.4, 3.6, 6, P.terra); s.ell(14, 8, 54, 4, 4, 4.5, P.leaf2);
@@ -324,6 +326,9 @@ export function buildRoom({ night = false, cat = {} } = {}) {
       return { c: '#bd8250', v: grain(l[2], l[0]) + (v > 8.5 ? 0.12 : 0) };
     });
     s.box(x0 - 1, 0, 33, x1 + 1, d + 1, 35, wood('#a86f42', 0));
+    if (drawer) s.at([34, 0, 0], null, () => { // the top one on the right, with papers in it
+      s.box(x0 + 1.5, d, 24, x0 + 16.5, d + 10, 31, (l, n) => (n[2] > 0.5 ? { c: l[0] > x0 + 2.6 && l[0] < x0 + 15.4 && l[1] < d + 8.8 ? (F(l[1]) % 3 ? P.white : '#c9c0a8') : '#6f4326' } : n[1] > 0.5 ? { c: l[0] > x0 + 6 && l[0] < x0 + 12 && l[2] > 27.4 && l[2] < 29.4 ? P.white : '#bd8250' } : '#a86f42'));
+    });
   }));
   s.obj('drawertop', 0, () => s.at([-5, 0, 0], null, () => {
     s.box(62, 4, 35, 80, 16, 38, mut[1]); s.box(63, 5, 38, 79, 15, 40.5, mut[8]); s.at([71, 10, 40.5], rz(0.15), () => s.box(-7, -4.5, 0, 7, 4.5, 2.4, mut[0]));
@@ -475,7 +480,7 @@ export function buildRoom({ night = false, cat = {} } = {}) {
   s.obj('mug2', 0, () => s.cyl(135, 106, 23, 2.4, 2.4, 4.6, (l, n) => (n[2] > 0.5 && Math.hypot(l[0], l[1]) < 1.7 ? '#4a2c1c' : P.white)));
   s.obj('floorlamp', 0, () => {
     s.cyl(206, 84, 0, 6, 5.4, 2, P.black); s.cyl(206, 84, 2, 0.9, 0.9, 62, '#b98d45');
-    s.cyl(206, 84, 58, 10, 6, 15, (l, n) => (n[2] > 0.5 ? { c: '#fff0bd', e: night ? 1.2 : 1 } : { c: '#f1d79a', ...(night ? { e: 1.05 + (l[2] < 5 ? 0.1 : 0) } : { v: 0.12 }) }));
+    s.cyl(206, 84, 58, 10, 6, 15, (l, n) => (n[2] > 0.5 ? { c: '#fff0bd', e: night ? 1.2 : 1 } : { c: '#f1d79a', ...(night ? { e: 1.05 + (l[2] < 5 ? 0.1 : 0) } : { v: 0.12 }) }), { kind: (l, n) => (n[2] > 0.5 ? 8 : 4) });
   });
   s.obj('bigplant', 0, () => {
     s.cyl(211, 58, 0, 5, 7, 12, (l, n) => (n[2] > 0.5 && Math.hypot(l[0], l[1]) < 5.8 ? '#4a3425' : { c: P.terra, v: F(l[2]) === 9 ? -0.14 : 0 }));
@@ -524,6 +529,7 @@ function supra(s, X, Y, Z) {
     const face = basis([1, 0, 0], [0, 0, 1], [0, 1, 0]);
     const body = [[1.4, 1.8], [40, 1.2], [42, 2.4], [42.2, 3.8], [40.6, 5], [36, 6.6], [30, 7.6], [24, 8.2], [14, 8.4], [7, 8.8], [3, 9.2], [0, 10], [0.2, 8.6], [1.2, 5]];
     const wheels = [8.6, 33.4], R = 3.3, mid = (W - 1.6) / 2;
+    const lampAt = (l, n) => l[0] > 36.4 && l[0] < 40.8 && n[1] > 0.3 && n[2] < 0.5 && Math.abs(l[2] - mid) > 5 && Math.abs(l[2] - mid) < 7.4 && l[0] - 36.4 > (7.4 - Math.abs(l[2] - mid)) * 0.9;
     s.prism([0, 0.8, 0], face, body, W - 1.6, (l, n) => {
       const [x, z] = l;
       if (n[2] > 0.5) {
@@ -537,7 +543,7 @@ function supra(s, X, Y, Z) {
       if (n[0] > 0.4 && x > 40.5 && z < 4.2) return a < 3 || (a > 4.4 && a < 7) ? dark : c; // three intakes
       if (x > 36.4 && x < 40.8 && n[1] > 0.3 && a > 5 && a < 7.4 && x - 36.4 > (7.4 - a) * 0.9) return { c: '#fffbe6', v: 0.3 }; // swept lamps
       return { c, v: a > 3.2 && a < 4.2 && x > 26 && x < 38 ? -0.12 : 0 }; // bonnet creases
-    });
+    }, { kind: (l, n) => (lampAt(l, n) ? 9 : 0) });
     for (const y of [2.6, W - 2.6]) { // hips over the rear wheels, and the front wings
       s.ell(8.4, y, 6.2, 7, 2.9, 3.5, (l) => (Math.hypot(l[0] - 0.2, l[2] + 2.9) < R + 0.9 ? dark : c));
       s.ell(33.4, y, 5.4, 5.6, 2.4, 2.7, (l) => (Math.hypot(l[0], l[2] + 2.1) < R + 0.9 ? dark : c));
@@ -556,30 +562,57 @@ function supra(s, X, Y, Z) {
   });
 }
 
+const FUR = '#a98a63', STRIPE = '#5b4633', PALE = '#eadcc0';
+const coat = (k, f = 1) => (l) => ({ c: Math.sin((l[2] * 1.25 + Math.abs(l[0]) * 0.55) * f + k) > 0.35 ? STRIPE : FUR });
+const bands = (k) => (l) => ({ c: Math.sin(l[1] * 1.5 + k + Math.abs(l[0]) * 0.3) > 0.35 && l[2] > -1.6 ? STRIPE : l[2] < -2.2 ? PALE : FUR });
+function catHead(s, p, m, { blink = false, ear = 0 } = {}) {
+  s.at(p, m, () => {
+    s.ell(0, 0, 0, 4.5, 4, 4.5, (l) => {
+      const [x, y, z] = l;
+      if (y > 1.4) {
+        if (!blink && Math.abs(Math.abs(x) - 1.9) < 0.95 && z > -0.3 && z < 1.3) return { c: Math.abs(Math.abs(x) - 1.7) < 0.42 ? '#1f1b18' : '#c9d25a', v: 0.15 };
+        if (blink && Math.abs(Math.abs(x) - 1.9) < 1 && z > 0 && z < 0.8) return '#3a2c20';
+        if (Math.abs(x) < 0.7 && z < -0.6 && z > -1.6) return '#c77e74';
+        if (z < -0.8 && Math.abs(x) < 2.4) return PALE;
+        if (z > 1.8 && (Math.abs(x) < 0.5 || Math.abs(Math.abs(x) - 1.9) < 0.5)) return STRIPE; // brow marks
+      }
+      return { c: Math.abs(z + Math.abs(x) * 0.2) % 2.4 < 0.8 && Math.abs(x) > 2.6 ? STRIPE : z > 2.6 && F(x + 20) % 2 ? STRIPE : FUR };
+    });
+    for (const k of [-1, 1]) s.at([2.9 * k, -0.6, 2.4], ry(k * (0.22 + (k > 0 ? ear * 0.5 : 0))), () => s.prism([0, 1, 0], basis([1, 0, 0], [0, 0, 1], [0, -1, 0]), [[-1.9, 0], [1.9, 0], [0.4 * k, 4.6]], 1.4, (l, n) => (n[2] < -0.5 && Math.abs(l[0]) < 0.9 && l[1] < 2.6 ? '#d39a88' : FUR)));
+  });
+}
+const tailOf = (s, pts) => pts.slice(1).forEach((p, i) => s.rod(pts[i], p, 1.5, i % 2 ? STRIPE : FUR));
+
 /** A sitting tabby. pose: { tail, turn, tilt, blink, ear, breath } */
 export function tabby(s, X, Y, Z, { tail = 0, turn = 0, tilt = 0, blink = false, ear = 0, breath = 0 }) {
-  const fur = '#a98a63', stripe = '#5b4633', pale = '#eadcc0';
-  const coat = (k, f = 1) => (l) => ({ c: Math.sin((l[2] * 1.25 + Math.abs(l[0]) * 0.55) * f + k) > 0.35 ? stripe : fur });
   s.at([X, Y, Z], rz(-0.35), () => { // faces +y, a little towards the viewer
     s.ell(0, -2.4, 5, 5.2, 5.6, 5.4, coat(0.4)); // haunches
-    s.ell(0, -0.4, 9 + breath * 0.3, 3.9, 4, 7, (l, n) => (n[1] > 0.6 && Math.abs(l[0]) < 1.8 ? pale : coat(1.2)(l))); // chest
-    for (const x of [-2, 2]) { s.rod([x, 2, 9], [x, 3.6, 1.2], 1.35, coat(0, 1.4)); s.ell(x, 4.5, 1.1, 1.5, 2, 1.2, pale); s.ell(x * 2, 2.2, 1.6, 1.9, 3.2, 1.7, coat(2)); }
+    s.ell(0, -0.4, 9 + breath * 0.3, 3.9, 4, 7, (l, n) => (n[1] > 0.6 && Math.abs(l[0]) < 1.8 ? PALE : coat(1.2)(l))); // chest
+    for (const x of [-2, 2]) { s.rod([x, 2, 9], [x, 3.6, 1.2], 1.35, coat(0, 1.4)); s.ell(x, 4.5, 1.1, 1.5, 2, 1.2, PALE); s.ell(x * 2, 2.2, 1.6, 1.9, 3.2, 1.7, coat(2)); }
     // tail: round the side, tip lifting
-    const pts = [[-4, -5, 1.6], [-7.6, -3.6, 1.6], [-9, 0, 1.7 + tail * 0.4], [-8.4, 3.4, 1.9 + tail * 2], [-6.6 - tail * 0.8, 5.6 + tail * 0.4, 2.2 + tail * 4.4]];
-    pts.slice(1).forEach((p, i) => s.rod(pts[i], p, 1.5, i % 2 ? stripe : fur));
-    s.at([0, 1.2, 17.2 + breath * 0.4], compose(rz(turn), rx(tilt)), () => {
-      s.ell(0, 0, 0, 4.5, 4, 4.5, (l) => {
-        const [x, y, z] = l;
-        if (y > 1.4) {
-          if (!blink && Math.abs(Math.abs(x) - 1.9) < 0.95 && z > -0.3 && z < 1.3) return { c: Math.abs(Math.abs(x) - 1.7) < 0.42 ? '#1f1b18' : '#c9d25a', v: 0.15 };
-          if (blink && Math.abs(Math.abs(x) - 1.9) < 1 && z > 0 && z < 0.8) return '#3a2c20';
-          if (Math.abs(x) < 0.7 && z < -0.6 && z > -1.6) return '#c77e74';
-          if (z < -0.8 && Math.abs(x) < 2.4) return pale;
-          if (z > 1.8 && (Math.abs(x) < 0.5 || Math.abs(Math.abs(x) - 1.9) < 0.5)) return stripe; // brow marks
-        }
-        return { c: Math.abs(z + Math.abs(x) * 0.2) % 2.4 < 0.8 && Math.abs(x) > 2.6 ? stripe : z > 2.6 && F(x + 20) % 2 ? stripe : fur };
-      });
-      for (const k of [-1, 1]) s.at([2.9 * k, -0.6, 2.4], compose(ry(k * (0.22 + (k > 0 ? ear * 0.5 : 0))), rz(0)), () => s.prism([0, 1, 0], basis([1, 0, 0], [0, 0, 1], [0, -1, 0]), [[-1.9, 0], [1.9, 0], [0.4 * k, 4.6]], 1.4, (l, n) => (n[2] < -0.5 && Math.abs(l[0]) < 0.9 && l[1] < 2.6 ? '#d39a88' : k > 0 ? fur : fur)));
+    tailOf(s, [[-4, -5, 1.6], [-7.6, -3.6, 1.6], [-9, 0, 1.7 + tail * 0.4], [-8.4, 3.4, 1.9 + tail * 2], [-6.6 - tail * 0.8, 5.6 + tail * 0.4, 2.2 + tail * 4.4]]);
+    catHead(s, [0, 1.2, 17.2 + breath * 0.4], compose(rz(turn), rx(tilt)), { blink, ear });
+  });
+}
+/** The same tabby on its feet, facing +y turned by `dir` eighths. phase runs 0 to 1 through a step; `stretch` bows it. */
+export function tabbyWalk(s, X, Y, Z, { dir = 0, phase = 0, stretch = 0 }) {
+  s.at([X, Y, Z], rz(dir * Math.PI / 4), () => {
+    const q = phase * 2 * Math.PI, low = stretch * 4.6, bob = stretch ? 0 : 0.35 * Math.cos(q * 2);
+    s.ell(0, -4.2, 9.4 + bob, 3.6, 3.9, 3.9, bands(0)); s.ell(0, 0, 9.2 + bob - low * 0.45, 3.4, 6, 3.5, bands(1)); s.ell(0, 4.4 + stretch, 9.4 + bob - low, 3.3, 3.6, 3.8, bands(2));
+    [[-1.9, 5, 0], [1.9, 5, Math.PI], [-2, -5, Math.PI], [2, -5, 0]].forEach(([x, y, o], i) => {
+      const a = stretch ? (i < 2 ? 5.5 : 0) : 2.6 * Math.sin(q + o), up = stretch ? 0 : Math.max(0, 1.5 * Math.cos(q + o));
+      s.rod([x, y, 7.5 - (i < 2 ? low : 0)], [x, y + a, 1.3 + up], 1.25, coat(0, 1.4)); s.ell(x, y + a + 0.8, 1 + up, 1.35, 1.8, 1.1, PALE);
     });
+    const w = Math.sin(q) * 1.3; tailOf(s, [[0, -7.4, 10.6], [w * 0.4, -10.4, 12.6], [w, -11.6, 16.4], [w * 1.6, -10.8, 20]]);
+    catHead(s, [0, 9 + stretch * 2, 14.6 + bob - low * 1.1], rx(stretch * 0.3), { blink: !!stretch });
+  });
+}
+/** Curled up asleep. */
+export function tabbySleep(s, X, Y, Z, { breath = 0 }) {
+  s.at([X, Y, Z], rz(-0.5), () => {
+    s.ell(0, -0.6, 3.6 + breath * 0.25, 7.2, 5.8, 3.9 + breath * 0.3, (l) => ({ c: Math.sin(l[0] * 1.35 + Math.abs(l[1]) * 0.35) > 0.35 ? STRIPE : FUR }));
+    tailOf(s, [[-6.4, -1, 1.8], [-6.6, 3, 1.7], [-3.4, 5.6, 1.7], [0.6, 6, 1.8]]);
+    s.ell(1.6, 5.2, 1.2, 1.9, 1.5, 1.2, PALE);
+    catHead(s, [2.6, 5.2, 6.4 + breath * 0.15], compose(rz(0.15), rx(-0.15)), { blink: true });
   });
 }
