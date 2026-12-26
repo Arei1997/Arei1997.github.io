@@ -6,7 +6,7 @@ import { buildRoom, tabby, tabbyWalk, tabbySleep, VIEW, WINDOW, SCREENS, ID, RW,
 import { day, night, parts, loose, SUN } from './paint.mjs';
 import { sheet, FW, FH, FOX, FOY, MATS } from './person.mjs';
 import { OPT, frame } from './flow.mjs';
-import { drawOutside, OUT, SKY, ROAD } from './outside.mjs';
+import { drawOutside, OUT, SKY, ROAD, FOLK } from './outside.mjs';
 import { articles, intro, header, head, PLAYLIST } from './copy.mjs';
 
 const uri = (b, t = 'image/png') => `data:${t};base64,${b.toString('base64')}`;
@@ -62,8 +62,9 @@ const o = fs.existsSync(outKey) ? v8.deserialize(fs.readFileSync(outKey)) : draw
 const own = new Set(); for (const c of o.pal[2]) { while (own.has(c.join())) c[2] = (c[2] + 1) % 256; own.add(c.join()); } // no two numbers may share a night colour, or the page couldn't tell them apart
 const seenAs = new Uint8Array(OUT.W * OUT.H * 4), yard = new Uint8Array(OUT.W * OUT.H * 3); o.cls.forEach((c, i) => { seenAs.set([...o.pal[2][c], 255], i * 4); yard[i * 3] = o.win[i]; yard[i * 3 + 1] = o.front[i]; });
 o.cars.px.forEach((a, n) => a.forEach((c, i) => { yard[(Math.floor(i / o.cars.CW) * OUT.W + n * o.cars.CW + i % o.cars.CW) * 3 + 2] = c; }));
+o.folk.forEach((a, n) => a.forEach((c, i) => { const x = n % FOLK.wide * FOLK.CW + i % FOLK.CW, y = FOLK.y0 + Math.floor(n / FOLK.wide) * FOLK.CH + Math.floor(i / FOLK.CW); yard[(y * OUT.W + x) * 3 + 2] = c; }));
 const street = pngPal(OUT.W, OUT.H, seenAs); if (street.colours !== street.total) throw new Error('the street lost colours'); img.street = uri(street.png); img.yard = uri(pngRGB(OUT.W, OUT.H, yard));
-const outData = { ...OUT, lanes: ROAD.lanes, CW: o.cars.CW, CH: o.cars.CH, pal: o.pal.map((s) => s.map((c) => c.map((v) => v.toString(16).padStart(2, '0')).join('')).join('')), id: o.id, air: o.air, road: o.road, state: o.state, stacks: o.stacks.slice(0, 9) };
+const outData = { ...OUT, folk: FOLK, lanes: ROAD.lanes, CW: o.cars.CW, CH: o.cars.CH, pal: o.pal.map((s) => s.map((c) => c.map((v) => v.toString(16).padStart(2, '0')).join('')).join('')), id: o.id, air: o.air, road: o.road, state: o.state, stacks: o.stacks.slice(0, 9) };
 const sh = sheet();
 const strip = (f) => stripTypeScriptTypes(fs.readFileSync(new URL(f, import.meta.url), 'utf8')).replace(/^export /gm, '').replace(/^\s*\/\/# source.*$/gm, '');
 const data = { out: outData, W, H, ox: VIEW.ox, oy: VIEW.oy, RW, RD, SCREENS, WINDOW, SUN, ID, OPT, PAL, patches: Object.fromEntries(['book', 'drawer'].map((n, i) => [n, (({ x, y, w, h, at }) => ({ x, y, w, h, at }))(patches[i])])), cat: { CW, CH, CX, CY, COLS }, person: { FW, FH, FOX, FOY, MATS }, LEVELS, flow: frame().state, playlist: PLAYLIST.id };

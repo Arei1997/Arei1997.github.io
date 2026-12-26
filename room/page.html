@@ -151,7 +151,7 @@ const place = () => {
   const small = w < 1200, gap = (small ? .625 : .875) * rem, near = small ? -12 : 10, ideal = Math.min(31 * rem, Math.max(22 * rem, w * .311)), across = (p, end) => (w - p - gap - near - end) / 444, up = (h - 1) / 357;
   const s = Math.min(across(ideal, small ? 0 : 20), up) * d, n = Math.floor(Math.min(across(22 * rem, 0), up) * d), S = n >= 1 && n >= s * .97 ? n : eighths(s), css = S / d;
   const panel = Math.floor(Math.min(31 * rem, Math.max(22 * rem, w - 444 * css - gap - near - (small ? 0 : 20)))), left = gap + panel + near;
-  set('--panel', panel); set('--rw', {{W}} * css); set('--rx', px(left + Math.max(0, w - left - 444 * css) / 2 - 10 * css)); set('--ry', px((h - 359 * css) / 2 - 9 * css)); return S;
+  set('--panel', panel); set('--rw', {{W}} * css); set('--rx', px(left + Math.max(0, w - left - 444 * css) / 2 - 10 * css)); set('--ry', px((h - 359 * css) * 0.26 - 9 * css)); return S;
 };
 place();
 { const hour = new Date().getHours(); document.documentElement.dataset.sky = /[?&]sky=(day|dusk|night|rain)/.exec(location.search)?.[1] ?? (hour >= 8 && hour < 16 ? 'day' : hour === 7 || (hour >= 16 && hour < 18) ? 'dusk' : 'night'); } // the time where the visitor is
@@ -561,7 +561,7 @@ want.sky = root.dataset.sky; outTo(want.sky, 0); setMoving(moving); fit(); addEv
 if (moving && !first) enter(); else relight(0);
 root.classList.remove('wait');
 if (first) { [me.x, me.y] = SPOTS[first.spot]; me.goal = first.spot; show(first.n.id, { at: first.at, push: false, first: true }); arrive(); }
-window.__room = { street: { auto, lane, panes, step: streetStep }, me, bout, cat, plan, want, mix, touch, get board() { return board; }, get lit() { return lit; }, get px() { return px; }, get near() { return near; }, get opened() { return opened; }, free, SPOTS, route, top, get moving() { return moving; } };
+window.__room = { street: { auto, lane, panes, crowd, step: streetStep }, me, bout, cat, plan, want, mix, touch, get board() { return board; }, get lit() { return lit; }, get px() { return px; }, get near() { return near; }, get opened() { return opened; }, free, SPOTS, route, top, get moving() { return moving; } };
 requestAnimationFrame(tick);
 // lay each closed section out once while nothing else is going on, so that the first click on it is quick
 const spare = window.requestIdleCallback ?? ((f) => setTimeout(f, 200)), waiting = folds.map((q) => q.el.lastElementChild);

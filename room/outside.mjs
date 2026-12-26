@@ -4,15 +4,16 @@ import { Scene, render, basis, rz, hex, hash, norm } from './engine.mjs';
 
 export const OUT = { W: 896, H: 640, ox: 500, oy: 300 };
 export const SKY = ['day', 'dusk', 'night', 'rain'];
-const G = -84, F = Math.floor, HOR = -66; // the ground, and the height on screen of the far edge of the town
+const G = -70, F = Math.floor, HOR = -66; // the ground, and the height on screen of the far edge of the town
 const SUN = norm([-0.64, 0.36, 0.66]);
-export const ROAD = { x0: 240, x1: 340, lanes: { down: 291, up: 259 } }; // cars keep to the left
+export const ROAD = { x0: 248, x1: 340, lanes: { down: 293, up: 264 } }; // cars keep to the left
 
 const MAT = {
-  brick: '#a5604c', brick2: '#96594a', brick3: '#ad7259', buff: '#b89a76', render: '#c9c3b6', own: '#9c5442', stone: '#bdb5a5', trim: '#dedbd2', sill: '#cfc9bc',
-  slate: '#65707c', slate2: '#707680', tile: '#86594e', lead: '#59616b', pot: '#b0704f', road: '#6a6d73', mark: '#b9b8b0', pave: '#a5a39c', kerb: '#c2bfb6', path: '#b3a893',
-  grass: '#75925f', grass2: '#698757', hedge: '#4f7150', leaf: '#5c8355', leaf2: '#517850', trunk: '#6b5546', soil: '#7d6450', fence: '#94795c', shed: '#8a7560', iron: '#3f444d',
-  door0: '#7f3436', door1: '#35506f', door2: '#3d6152', door3: '#4a4650', door4: '#c0a04f', car: '#8f979f', carb: '#50708a', glassc: '#44505c', tyre: '#2c2e34', far1: '#8f9ba3', far2: '#7f8c94',
+  brick: '#c0664a', brick2: '#b25a49', brick3: '#cc8058', buff: '#dcb36c', render: '#efe4cc', own: '#bd5f47', stone: '#d8cbae', trim: '#f6f1e2', sill: '#ebe1ca',
+  slate: '#5f7590', slate2: '#6d7698', tile: '#b8604a', lead: '#5d6c80', pot: '#d27a4a', road: '#6f7484', mark: '#e6e0c8', pave: '#c2b9a6', kerb: '#dcd3bf', path: '#d9bf90',
+  grass: '#86b84a', grass2: '#74a942', hedge: '#4a8a45', leaf: '#5fa644', leaf2: '#4b9550', trunk: '#7c583f', soil: '#7d6450', fence: '#c08f55', shed: '#4f93a0', iron: '#3f444d',
+  pink: '#ea9a96', blue: '#7fb8dc', mint: '#93cfae', lemon: '#f0cd74', lilac: '#b9a6dc', bloom: '#f2a3c0', bloom2: '#f7c3d2', post: '#d8261f', f0: '#f0453a', f1: '#ffc931', f2: '#b45fd0', f3: '#ff8db3', f4: '#fbf6ea', cloth0: '#e8453c', cloth1: '#2f7fd0', cloth2: '#ffc83a', cloth3: '#f8f4ea', cloth4: '#33a78a',
+  door0: '#c5322f', door1: '#2766a8', door2: '#2f8a5c', door3: '#6b4a9c', door4: '#eab22e', car: '#2f9aa6', carb: '#d8483a', glassc: '#44505c', tyre: '#2c2e34', far1: '#8f9ba3', far2: '#7f8c94',
 };
 const pick = (list, q) => list[F(q * list.length) % list.length];
 
@@ -25,20 +26,21 @@ function pane(u, v, w, h, win) {
   return { c: 'glass|' + win };
 }
 let wins = 0;
-const bricks = (c, a, z) => ({ c, v: F(z) % 5 === 0 ? -0.035 : hash(F(a / 6), F(z / 5), 3) > 0.86 ? -0.07 : 0 });
+const PLAIN = new Set(['pink', 'blue', 'lemon', 'mint', 'render', 'lilac']);
+const bricks = (c, a, z) => (PLAIN.has(c) ? { c, v: hash(F(a / 9), F(z / 7), 6) > 0.9 ? -0.04 : 0 } : { c, v: F(z) % 5 === 0 ? -0.035 : hash(F(a / 6), F(z / 5), 3) > 0.86 ? -0.07 : 0 });
 
 /** A terraced house: its front faces local +x at x = 0 and it is w wide along y. */
 function house(s, name, w, q, { tall = 0, end = false } = {}) {
-  const D = 70, S = 58, E = S * 2 + tall, R = 40, wall = pick(['brick', 'brick', 'brick2', 'brick3', 'brick2', 'buff', 'render'], q(1)), roof = pick(['slate', 'slate', 'slate2', 'slate', 'tile'], q(2)), door = 'door' + F(q(3) * 5), id = (wins += 8), flip = q(4) > 0.5;
+  const D = 70, S = 51, E = S * 2 + tall, R = 40, wall = pick(['brick', 'pink', 'brick2', 'blue', 'lemon', 'brick3', 'mint', 'render', 'brick', 'lilac'], q(1)), roof = pick(['slate', 'tile', 'slate2', 'slate', 'tile'], q(2)), door = 'door' + F(q(3) * 5), id = (wins += 8), flip = q(4) > 0.5;
   s.obj(name, 0, () => {
     s.box(-D, 0, 0, 0, w, E, (l, n) => {
       if (n[0] < 0.5) return bricks(wall, n[1] > 0.5 ? l[0] : l[1], l[2]);
       const y = flip ? w - l[1] : l[1], z = l[2] - tall, base = z < S ? 0 : 1;
       let p = null;
-      if (base) p = pane(y - w * 0.27, z - S - 12, 13, 27, id) ?? pane(y - w * 0.73, z - S - 12, 13, 27, id + 1);
+      if (base) p = pane(y - w * 0.27, z - S - 11, 13, 27, id) ?? pane(y - w * 0.73, z - S - 11, 13, 27, id + 1);
       else {
-        const u = y - w * 0.24; p = pane(y - w * 0.68, z - 13, 21, 29, id + 2);
-        if (Math.abs(u) < 9 && z < 49) p = Math.abs(u) > 7 || z > 47 ? { c: 'trim' } : z > 40 ? { c: 'glass|' + (id + 3) } : { c: door, v: Math.abs(Math.abs(u) - 3.4) < 0.6 ? -0.12 : 0 };
+        const u = y - w * 0.24; p = pane(y - w * 0.68, z - 12, 21, 28, id + 2);
+        if (Math.abs(u) < 9 && z < 46) p = Math.abs(u) > 7 || z > 44 ? { c: 'trim' } : z > 38 ? { c: 'glass|' + (id + 3) } : { c: door, v: Math.abs(Math.abs(u) - 3.4) < 0.6 ? -0.12 : 0 };
       }
       if (p) return p; if (l[2] > E - 4) return { c: 'trim', v: -0.12 }; if (Math.abs(z - S) < 1.5) return { c: 'stone', v: -0.05 };
       return bricks(wall, l[1], l[2]);
@@ -54,17 +56,28 @@ function house(s, name, w, q, { tall = 0, end = false } = {}) {
     }
   });
   s.obj(name + 'c', 0, () => {
-    const x = -D / 2 + (q(5) - 0.5) * 16; s.box(x - 9, w - 5, E + 14, x + 9, w + 5, E + R + 21, (l, n) => bricks(wall === 'render' ? 'brick2' : wall, l[0] + l[1], l[2])); s.box(x - 10.5, w - 6.5, E + R + 21, x + 10.5, w + 6.5, E + R + 24, 'stone');
+    const x = -D / 2 + (q(5) - 0.5) * 16; s.box(x - 9, w - 5, E + 14, x + 9, w + 5, E + R + 21, (l, n) => bricks(PLAIN.has(wall) ? 'brick2' : wall, l[0] + l[1], l[2])); s.box(x - 10.5, w - 6.5, E + R + 21, x + 10.5, w + 6.5, E + R + 24, 'stone');
     for (const k of [-6, 0, 6]) if (hash(id, k) > 0.2) s.cyl(x + k, w, E + R + 24, 2.3, 1.9, 8, 'pot', { pot: true });
   });
 }
 function tree(s, x, y, h, r, k) {
   s.obj('tree' + (k % 7), 0, () => {
     s.rod([x, y, G], [x, y, G + h * 0.6], 2.2, 'trunk', { r1: 1.6 });
-    for (let i = 0; i < 7; i++) { const a = i * 2.4 + k, d = i ? r * 0.55 : 0, rr = r * (i ? 0.52 + hash(i, k) * 0.2 : 0.8); s.ell(x + d * Math.cos(a), y + d * Math.sin(a), G + h - r * 0.8 + (i ? (hash(k, i) - 0.45) * r * 0.9 : r * 0.1), rr, rr, rr * 0.86, (l, n, w) => ({ c: k % 2 ? 'leaf' : 'leaf2', v: (hash(F(w[0] / 3), F(w[1] / 3), F(w[2] / 3)) - 0.6) * 0.2 })); }
+    for (let i = 0; i < 7; i++) { const a = i * 2.4 + k, d = i ? r * 0.55 : 0, rr = r * (i ? 0.52 + hash(i, k) * 0.2 : 0.8); s.ell(x + d * Math.cos(a), y + d * Math.sin(a), G + h - r * 0.8 + (i ? (hash(k, i) - 0.45) * r * 0.9 : r * 0.1), rr, rr, rr * 0.86, (l, n, w) => ({ c: k % 5 === 3 ? (hash(F(w[0] / 2), F(w[1] / 2), F(w[2] / 2)) > 0.6 ? 'bloom2' : 'bloom') : k % 2 ? 'leaf' : 'leaf2', v: (hash(F(w[0] / 3), F(w[1] / 3), F(w[2] / 3)) - 0.6) * 0.2 })); }
   });
 }
 const LAMPS = [];
+const petals = (l, n, w) => { const q = hash(F(w[0] / 2), F(w[1] / 2), F(w[2] / 2)); return q > 0.55 ? { c: 'f' + F(hash(F(w[0] / 6), F(w[1] / 6), 7) * 5) } : { c: 'hedge', v: q * 0.2 - 0.1 }; };
+/** What makes the garden and the pavement look lived in: flowers, washing on a line, a post box. */
+function garden(s) {
+  s.obj('flowers', 0, () => { for (let x = 52; x < 196; x += 9) s.ell(x, 319, G + 4, 6, 6, 7, petals); for (let y = 232; y < 300; y += 9) s.ell(3, y, G + 4, 5, 6, 7, petals); for (let y = 222; y < 322; y += 10) s.ell(220, y, G + 22, 5, 7, 6, petals); });
+  s.obj('boxes', 0, () => { for (const m of [24, 66, 172]) { s.box(224, m - 13, G + 9, 229, m + 13, G + 13, 'fence'); for (let k = -10; k <= 10; k += 5) s.ell(227, m + k, G + 15, 3, 3.4, 3.6, petals); } for (const m of [99, 137]) { s.cyl(228, m, G, 3.4, 4, 7, 'pot'); s.ell(228, m, G + 11, 4.4, 4.4, 5.5, petals); } });
+  s.obj('line', 0, () => {
+    for (const x of [18, 150]) s.rod([x, 228, G], [x, 228, G + 40], 1, 'trim'); s.rod([18, 228, G + 39], [150, 228, G + 39], 0.4, 'trim');
+    [[24, 13, 17, 0], [42, 18, 24, 3], [64, 12, 15, 1], [80, 9, 21, 2], [93, 13, 16, 4], [111, 20, 23, 3], [135, 11, 16, 0]].forEach(([x, w, h, c], n) => s.box(x, 227.4, G + 39 - h, x + w, 228.6, G + 39, (l) => ({ c: 'cloth' + c, v: n % 3 === 1 && F(l[2]) % 6 < 2 ? -0.1 : 0 })));
+  });
+  s.obj('post', 0, () => { s.cyl(241, 62, G, 4.6, 4.6, 3, 'iron'); s.cyl(241, 62, G + 3, 4.2, 4.2, 21, (l) => (l[2] > 15 && l[2] < 17 && l[0] > 2 ? { c: 'iron' } : { c: 'post' })); s.ell(241, 62, G + 24, 5.2, 5.2, 3, 'post'); });
+}
 function lamp(s, x, y, dx = 0) {
   LAMPS.push([x + dx * 11, y, G + 66]);
   s.obj('lamp', 0, () => { s.cyl(x, y, G, 3, 2.4, 9, 'iron'); s.rod([x, y, G], [x, y, G + 72], 1.1, 'iron'); if (dx) s.rod([x, y, G + 71], [x + dx * 11, y, G + 74], 0.9, 'iron'); s.box(x + dx * 11 - 5, y - 3, G + 68, x + dx * 11 + 5, y + 3, G + 70.4, 'bulb'); s.box(x + dx * 11 - 6, y - 3.6, G + 70.4, x + dx * 11 + 6, y + 3.6, G + 73, 'iron'); });
@@ -93,7 +106,7 @@ function car(s, name, paint, lit = false) { // parked cars have their lights off
 const inRoad = (x) => x > ROAD.x0 && x < ROAD.x1;
 function ground(x, y) {
   const lane = x > -62 && x < -18; // the lane beside the garden
-  if (inRoad(x)) return { c: 'road', v: Math.abs(x - 275) < 1.2 && ((y % 30) + 30) % 30 < 15 ? 9 : hash(F(x / 2), F(y / 2), 1) > 0.93 ? -0.05 : 0 };
+  if (inRoad(x)) return { c: 'road', v: Math.abs(x - 279) < 1.2 && ((y % 30) + 30) % 30 < 15 ? 9 : hash(F(x / 2), F(y / 2), 1) > 0.93 ? -0.05 : 0 };
   if (x > ROAD.x0 - 4 && x < ROAD.x1 + 4) return { c: 'kerb' };
   if (x > 224 && x < ROAD.x1 + 32) return slab(x, y);
   if (y > -78 && y < -8 && x > -80) return y > -28 || y < -60 ? slab(x, y) : { c: 'road' };
@@ -101,8 +114,8 @@ function ground(x, y) {
   if (lane) return { c: 'road', v: hash(F(x / 2), F(y / 2), 1) > 0.93 ? -0.05 : 0 };
   if (x > -80 && x < -8) return Math.abs(x + 62) < 2 || Math.abs(x + 18) < 2 ? { c: 'kerb' } : slab(x, y);
   if (x >= -8 && x < 224 && y < 330) { // the garden: a lawn, a path down to the shed, and beds along the fence
-    if (y > 204 && y < 222) return slab(x, y); if (Math.abs(x - 168) < 8) return { c: 'path', v: F(y) % 13 === 0 ? -0.12 : 0 };
-    if (y > 314 || x < 4) return { c: 'soil', v: (hash(F(x / 3), F(y / 3)) - 0.5) * 0.1 }; return { c: F((x + 400) / 14) % 2 ? 'grass' : 'grass2' };
+    if (y > 204 && y < 222) return slab(x, y); if (Math.abs(x - 176) < 8) return { c: 'path', v: F(y) % 13 === 0 ? -0.12 : 0 };
+    if (y > 310 || x < 6) return { c: 'soil', v: (hash(F(x / 3), F(y / 3)) - 0.5) * 0.1 }; return { c: F((x + 400) / 14) % 2 ? 'grass' : 'grass2' };
   }
   if (y > 336 && y < 352) return { c: 'path' };
   return { c: hash(F(x / 9), F(y / 9), 4) > 0.8 ? 'grass2' : 'grass', v: (hash(F(x / 4), F(y / 4)) - 0.5) * 0.05 };
@@ -118,12 +131,12 @@ function town() {
     s.box(-8, -8, G, 224, 204, -16, (l, n) => {
       const front = n[0] > 0.5, a = front ? l[1] : l[0], z = l[2] - G; if (n[2] > 0.5) return 'stone';
       const spots = front ? [[24, 2], [66, 2], [172, 2]] : [[30, 2], [92, 2], [154, 2], [200, 2]]; let k = 0;
-      for (const [m] of spots) { const p = pane(a - m, z - 17, 24, 36, (front ? 2 : 6) + 7000 + k++); if (p) return p; }
-      if (front) { const u = a - 118; if (Math.abs(u) < 14 && z < 60) return Math.abs(u) > 11 ? { c: 'stone', v: 0.05 } : z > 57 ? { c: 'stone' } : z > 48 ? (Math.abs(u) > 9.5 ? { c: 'trim' } : { c: 'glass|7100' }) : Math.abs(u) > 9.5 ? { c: 'trim' } : { c: 'door0', v: (Math.abs(Math.abs(u) - 4.5) < 2.6 && ((z > 8 && z < 20) || (z > 25 && z < 42)) ? -0.08 : 0) + (Math.abs(u) < 2 && z > 21 && z < 23 ? 0.6 : 0) }; }
+      for (const [m] of spots) { const p = pane(a - m, z - 13, 24, 32, (front ? 2 : 6) + 7000 + k++); if (p) return p; }
+      if (front) { const u = a - 118; if (Math.abs(u) < 14 && z < 51) return Math.abs(u) > 11 ? { c: 'stone', v: 0.05 } : z > 49 ? { c: 'stone' } : z > 42 ? (Math.abs(u) > 9.5 ? { c: 'trim' } : { c: 'glass|7100' }) : Math.abs(u) > 9.5 ? { c: 'trim' } : { c: 'door0', v: (Math.abs(Math.abs(u) - 4.5) < 2.6 && ((z > 8 && z < 20) || (z > 25 && z < 38)) ? -0.08 : 0) + (Math.abs(u) < 2 && z > 21 && z < 23 ? 0.6 : 0) }; }
       if (z < 7) return { c: 'stone', v: -0.08 }; return bricks('own', a, z);
     });
     s.box(-10, -10, -16, 227, 207, -11, 'stone');
-    s.box(224, 104, G, 233, 132, G + 4, 'stone'); s.box(224, 106, G + 4, 229, 130, G + 8, 'stone');
+    s.box(224, 104, G, 228, 132, G + 4, 'stone'); 
     s.rod([224.5, 201, G], [224.5, 201, -16], 1.3, 'iron');
   });
 
@@ -146,12 +159,12 @@ function town() {
   s.obj('shed', 0, () => { s.box(34, 292, G, 80, 326, G + 34, (l, n) => ({ c: 'shed', v: F(n[0] > 0.5 ? l[1] : l[0]) % 5 === 0 ? -0.1 : 0 })); s.prism([32, 0, 0], basis([0, 1, 0], [0, 0, 1], [1, 0, 0]), [[288, G + 33], [330, G + 33], [309, G + 50]], 50, 'lead'); });
   s.obj('hedge', 0, () => { for (let y = 218; y < 326; y += 11) s.ell(214, y, G + 12, 8, 8, 13, (l, n, w) => ({ c: 'hedge', v: (hash(F(w[0] / 3), F(w[1] / 3), F(w[2] / 3)) - 0.6) * 0.2 })); });
   s.obj('bush', 0, () => { for (const [x, y, r] of [[2, 226, 8], [4, 244, 6], [20, 322, 8], [104, 322, 7], [120, 321, 9]]) s.ell(x, y, G + r * 0.7, r, r, r, (l, n, w) => ({ c: 'hedge', v: (hash(F(w[0] / 3), F(w[1] / 3), F(w[2] / 3)) - 0.6) * 0.22 })); });
-  tree(s, 70, 262, 92, 25, 3); tree(s, 128, 292, 66, 17, 4);
+  tree(s, 24, 306, 96, 25, 3); tree(s, 200, 320, 62, 16, 4); garden(s);
   for (const [x, y, h, r] of [[-38 - 36, 0, 0, 0], [396, 40, 88, 26], [418, 132, 98, 28], [394, 214, 84, 24], [450, 80, 92, 27], [440, 190, 90, 26], [416, -52, 86, 24], [470, -20, 90, 26], [420, 290, 94, 27], [500, 90, 90, 28], [-168, 150, 74, 20], [-172, 292, 80, 22], [-176, 420, 74, 20], [-330, 260, 78, 22], [-328, 400, 74, 20], [10, 400, 90, 26], [90, 420, 86, 25], [-40, 470, 84, 24], [180, 410, 92, 26], [240, -176, 74, 20], [430, -170, 76, 21], [-172, 30, 70, 18], [150, -170, 70, 18]]) if (h) tree(s, x, y, h, r, F(x * 3 + y * 7 + 9000));
   for (let i = 0; i < 190; i++) { const u = hash(i, 1) * 860 - 480, v = -52 + hash(i, 2) ** 1.4 * 190, x = v + u / 2 + G, y = v - u / 2 + G; if (x < -190 || y < -190) tree(s, x, y, 44 + hash(i, 4) * 26, 13 + hash(i, 5) * 9, i + 40); }
   s.obj('parkrail', 0, () => { for (let y = -60; y < 420; y += 7) s.rod([374, y, G], [374, y, G + 15], 0.5, 'iron'); s.box(373.4, -60, G + 13, 374.6, 420, G + 14.4, 'iron'); });
-  lamp(s, 233, 36, 1); lamp(s, 233, 196, 1); lamp(s, 233, -128, 1); lamp(s, 347, 140, -1); lamp(s, 347, 290, -1); lamp(s, -14, 252, -1); lamp(s, -14, 392, -1); lamp(s, -68, 330, 1); lamp(s, 100, -18, 0); lamp(s, 470, -70, 0);
-  s.at([323, 92, G], null, () => car(s, 'parked', 'render')); s.at([323, 196, G], null, () => car(s, 'parked2', 'car')); s.at([-54, 262, G], null, () => car(s, 'parked3', 'carb'));
+  lamp(s, 242, 28, 1); lamp(s, 242, 196, 1); lamp(s, 242, -128, 1); lamp(s, 347, 140, -1); lamp(s, 347, 290, -1); lamp(s, -14, 252, -1); lamp(s, -14, 392, -1); lamp(s, -64, 330, 1); lamp(s, 100, -18, 0); lamp(s, 470, -70, 0);
+  s.at([323, 92, G], null, () => car(s, 'parked', 'lemon')); s.at([323, 196, G], null, () => car(s, 'parked2', 'car')); s.at([-54, 262, G], null, () => car(s, 'parked3', 'blue'));
   return s;
 }
 
@@ -182,12 +195,12 @@ function lights(high) {
 // ---------- colour: how each sky sees a material ----------
 const lerp = (a, b, q) => a.map((v, i) => v + (b[i] - v) * q);
 const GRADE = {
-  day: { haze: hex('#c6d2d4'), near: 0.4, far: 0.76, grey: 0.3, mul: [1, 1, 1.01], sun: [1.03, 1, 0.94] },
-  dusk: { haze: hex('#8f6077'), near: 0.32, far: 0.74, grey: 0.25, mul: [0.52, 0.42, 0.53], sun: [0.84, 0.57, 0.47] },
-  night: { haze: hex('#20304d'), near: 0.24, far: 0.8, grey: 0.45, mul: [0.19, 0.24, 0.38], sun: [0, 0, 0] },
-  rain: { haze: hex('#27323f'), near: 0.24, far: 0.82, grey: 0.5, mul: [0.18, 0.225, 0.29], sun: [0, 0, 0] },
+  day: { haze: hex('#bfe0ee'), near: 0.12, far: 0.56, grey: 0.02, mul: [0.9, 0.95, 1.08], sun: [1.06, 1, 0.9] },
+  dusk: { haze: hex('#b0628a'), near: 0.16, far: 0.62, grey: 0.02, mul: [0.6, 0.45, 0.66], sun: [1.02, 0.66, 0.5] },
+  night: { haze: hex('#1f3566'), near: 0.14, far: 0.72, grey: 0.12, mul: [0.23, 0.29, 0.5], sun: [0, 0, 0] },
+  rain: { haze: hex('#28405a'), near: 0.16, far: 0.76, grey: 0.16, mul: [0.23, 0.3, 0.42], sun: [0, 0, 0] },
 };
-const LAMPLIGHT = [0.62, 0.42, 0.2];
+const LAMPLIGHT = [0.8, 0.52, 0.22];
 function seen4(m, day, sunlit, night, warm, far) {
   const b = hex(MAT[m]), y = b[0] * 0.3 + b[1] * 0.55 + b[2] * 0.15;
   return SKY.flatMap((sky) => {
@@ -200,12 +213,12 @@ function seen4(m, day, sunlit, night, warm, far) {
 const cols = (...c) => c.flatMap(hex);
 /** Things with a colour of their own in each sky: day, dusk, night, rain. */
 const OWN = {
-  glass: cols('#98aab3', '#6d4f6b', '#18233a', '#1b2430'), lit1: cols('#a3b3b9', '#e2a868', '#c08c4a', '#b98a4e'), lit2: cols('#9cadb5', '#c78a66', '#8f653c', '#886440'), lit3: cols('#a9b8bd', '#b3959a', '#54708f', '#5a7389'),
+  glass: cols('#8cc0dc', '#7a5282', '#1a2850', '#1d2c42'), lit1: cols('#a4d0e2', '#ffbd62', '#f0a848', '#e6a44c'), lit2: cols('#98c8de', '#ea9560', '#c07838', '#b4743c'), lit3: cols('#b0d6e4', '#cf9fb0', '#5f8cc4', '#6490b4'),
   bulb: cols('#e4e2d8', '#ffe2a2', '#ffe3a0', '#ffe3a8'), headlamp: cols('#eef0ea', '#fff0c4', '#fff2c8', '#fff2cc'), taillamp: cols('#b04a44', '#e2503f', '#e0433a', '#e0433a'), pool: cols('#000000', '#b38a80', '#77705f', '#7c7768'),
-  star: null, moon: null, cloud: cols('#f1f4ef', '#d98d86', '#2c3f60', '#2c3745'), cloud2: cols('#dde8e8', '#a9688a', '#253656', '#27313f'), smoke: cols('#dfe8e8', '#b07f92', '#2f4266', '#343f4e'),
+  star: null, moon: null, cloud: cols('#ffffff', '#ffa48c', '#2c3f60', '#2c3745'), cloud2: cols('#e0f0f8', '#c8689a', '#253656', '#27313f'), smoke: cols('#dfe8e8', '#b07f92', '#2f4266', '#343f4e'),
 };
 const BANDS = [-215, -188, -166, -147, -130, -115, -101, -88, -76]; // where one shade of sky gives way to the next, on screen
-const STOPS = { day: ['#86b9d2', '#9dc9da', '#b8d8e0', '#cfe2e2', '#dde8e2'], dusk: ['#3f4274', '#66507f', '#9a5c86', '#cc7274', '#e99b69', '#f2bf80'], night: ['#101a30', '#152340', '#1b2d4e', '#24395d', '#2d456c'], rain: ['#161d28', '#1b2431', '#212c3a', '#283443', '#2f3c4c'] };
+const STOPS = { day: ['#4fa8e6', '#6fbcee', '#94d0f2', '#b9e2f4', '#dcf1f0'], dusk: ['#423f8c', '#70509a', '#b0589a', '#e66d7c', '#fb9a62', '#ffc774'], night: ['#0f1a3c', '#152550', '#1d3266', '#28427c', '#345490'], rain: ['#161d28', '#1b2431', '#212c3a', '#283443', '#2f3c4c'] };
 const band = (n) => SKY.flatMap((k) => { const s = STOPS[k].map(hex), q = n / BANDS.length * (s.length - 1), i = Math.min(s.length - 2, F(q)); return lerp(s[i], s[i + 1], q - i).map(Math.round); });
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map((v) => (v + 0.5) / 16 - 0.5);
 const step = (v, dz, by) => Math.round(v / by + dz) * by;
@@ -223,13 +236,13 @@ export function drawOutside() {
     const sky = y < HOR && (r.hitP[i] < 0 || r.base[i] && s.groups[s.prims[r.hitP[i]].g] === 'ground' || false);
     if (sky || r.hitP[i] < 0) {
       const f1 = HOR - roofs(x + 3, 8, 1), hill = HOR - 16 - 9 * Math.sin(x / 74 + 1.1) - 4 * Math.sin(x / 31), f2 = Math.min(hill, HOR - roofs(x + 900, 16, 2));
-      if (y > f1) put(i, `far1/${hash(F(x / 3), F(y / 4), 8) > 0.965 && y > f1 + 3 ? 'w' : ''}`, () => (keys[i].endsWith('w') ? cols('#a9b5b9', '#e2a077', '#8d7350', '#7c6a50') : cols('#a3b1b6', '#7d5674', '#1a2740', '#1f2935')));
-      else if (y > f2) put(i, 'far2', () => cols('#b3c0c3', '#9a6478', '#22314e', '#263140'));
+      if (y > f1) put(i, `far1/${hash(F(x / 3), F(y / 4), 8) > 0.965 && y > f1 + 3 ? 'w' : ''}`, () => (keys[i].endsWith('w') ? cols('#b4cfd8', '#ffb070', '#c08c48', '#9c7c4c') : cols('#9cbccb', '#8f5688', '#1b2b56', '#22344a')));
+      else if (y > f2) put(i, 'far2', () => cols('#a8cfc0', '#b86a8a', '#25386a', '#2a3d54'));
       else { let n = 0; while (n < BANDS.length && y + dz * 13 > BANDS[n]) n++; const q = hash(x, y, 2); put(i, n < 7 && q > 0.9955 ? `star${n}` : `sky${n}`, () => { const c = band(n); return keys[i][1] === 't' ? [...c.slice(0, 6), ...lerp(c.slice(6, 9), [226, 232, 238], q > 0.998 ? 0.85 : 0.5).map(Math.round), ...c.slice(9)] : c; }); }
       continue;
     }
     const m = r.base[i], far = Math.max(0, Math.min(1, step((-(wx + wy) - 60) / 640, dz * 0.4, 0.125)));
-    if (wx > 308 && t > G + 2) front[i] = 1;
+    if (t > G + 2) front[i] = Math.max(1, Math.min(127, F((wx + wy + 100) / 8))) + (wx > 308 ? 128 : 0);
     if (m.startsWith('glass|')) { winPx.set(m, [...(winPx.get(m) ?? []), i]); put(i, 'glass', () => OWN.glass); continue; }
     if (OWN[m]) { put(i, m, () => OWN[m]); continue; }
     const [k, c] = shadeOf(r, i, W, far, dz); put(i, k, c);
@@ -237,7 +250,7 @@ export function drawOutside() {
   // the moon: only the night can see it
   for (let j = -8; j <= 8; j++) for (let i = -8; i <= 8; i++) for (const cx of [236]) { const x = cx + i, y = -119 + j, q = (y + oy) * W + x + ox, d = Math.hypot(i, j); if (d < 7.4 && Math.hypot(i - 3.4, j + 2) > 6.2 && /^s(ky|tar)/.test(keys[q])) { const n = +/\d/.exec(keys[q])[0], c = band(n); count.set(keys[q], count.get(keys[q]) - 1); put(q, 'moon' + n, () => [...c.slice(0, 6), 222, 230, 226, ...c.slice(9)]); } }
   // the cars that pass, drawn on their own: one coming towards us, one going away
-  const CW = 96, CH = 82, cars = [0, 1, 2, 3].map((n) => { const q = new Scene(); q.at([0, 0, 0], n % 2 ? rz(Math.PI) : null, () => car(q, 'car', n < 2 ? 'render' : 'carb', true)); return render(q, { W: CW, H: CH, ox: 48, oy: 50, light: lights(null), ao: false }); });
+  const CW = 96, CH = 82, cars = [0, 1, 2, 3].map((n) => { const q = new Scene(); q.at([0, 0, 0], n % 2 ? rz(Math.PI) : null, () => car(q, 'car', n < 2 ? 'cloth1' : 'carb', true)); return render(q, { W: CW, H: CH, ox: 48, oy: 50, light: lights(null), ao: false }); });
   const carKeys = cars.map((r) => Array.from({ length: CW * CH }, (_, i) => { if (r.hitP[i] < 0) return ''; const m = r.base[i]; let k = m, c = () => OWN[m]; if (!OWN[m]) [k, c] = shadeOf(r, i, CW, 0, D(i) * 0); if (!table.has(k)) table.set(k, c); count.set(k, (count.get(k) ?? 0) + 6); return k; }));
 
   // Few enough numbers for one byte: near colours are joined, except those the page changes by itself.
@@ -252,11 +265,75 @@ export function drawOutside() {
   lit.forEach(([k, p], n) => { const q = hash(+k.slice(6), 5), v = +k.slice(6) >= 7000 ? +(k === 'glass|7007' || k === 'glass|7004') * 2 : q < 0.5 ? 0 : q < 0.72 ? 1 : q < 0.9 ? 2 : 3; state.push(v); for (const i of p) { win[i] = n + 1; if (v) cls[i] = to.get('lit' + v); } });
   const pal = SKY.map((_, k) => keep.map((c) => c.slice(k * 3, k * 3 + 3)));
   const roadish = [...to].filter(([k]) => /^(road|mark)/.test(k)).map(([, v]) => v), air = [...to].filter(([k]) => /^(sky|star|moon)/.test(k)).map(([, v]) => v);
-  return { cls, win, front, pal, state, cars: { CW, CH, ox: 48, oy: 50, px: carKeys.map((a) => Uint8Array.from(a, (k) => (k ? to.get(k) + 1 : 0))) }, id: Object.fromEntries(fixed.map((k) => [k, to.get(k)])), road: [...new Set(roadish)], air: [...new Set(air)], tol, stacks: stacks(s, r) };
+  return { folk: folk(), cls, win, front, pal, state, cars: { CW, CH, ox: 48, oy: 50, px: carKeys.map((a) => Uint8Array.from(a, (k) => (k ? to.get(k) + 1 : 0))) }, id: Object.fromEntries(fixed.map((k) => [k, to.get(k)])), road: [...new Set(roadish)], air: [...new Set(air)], tol, stacks: stacks(s, r) };
 }
 /** Chimneys whose tops are in plain sight, for a little smoke. */
 function stacks(s, r) {
   const { W, H, ox, oy } = OUT, list = []; let n = 0;
   for (const p of s.prims) { if (!p.pot) continue; const x = Math.round((p.sx[0] + p.sx[1]) / 2 + ox), y = Math.round(p.sy[0] + oy); if (x < 8 || y < 30 || x > W - 8 || y > 300) continue; if (r.hitP[(y + 3) * W + x] === p.n && n++ % 2 === 0) list.push([x, y - 1]); }
   return list;
+}
+
+// ---------- the people ----------
+// Each is drawn in four strides and four headings with numbers for skin, hair, coat and so on; the page dyes them.
+const SLOT = ['skin', 'hair', 'top', 'legs', 'shoes', 'bag', 'white', 'line'];
+export const FOLK = {
+  CW: 52, CH: 56, ox: 26, oy: 48, y0: 84, wide: 17, kinds: { short: 0, long: 16, child: 32, dog: 48, bike: 64, umbrella: 72 }, grade: GRADE, lamp: LAMPLIGHT, g: -G, bikeLane: ROAD.lanes,
+  // skin, hair, top, legs, shoes, bag
+  cast: [ // way: +1 or -1 along y at x, or along x at y; `from` and `to` are where they come in and leave
+    { kind: 'short', look: ['#8d5a3c', '#241a18', '#ffb31f', '#2c4a86', '#f4f1e8', '#d8382e'], x: 232, way: 1, from: -176, to: 320, at: 40, skies: 'dnkr' },
+    { kind: 'long', look: ['#f0c09a', '#b5482a', '#e23f5e', '#2b2c4a', '#7a3a2a', '#3a9fb8'], x: 236, way: -1, from: 320, to: -176, at: 104, skies: 'dnkr' },
+    { kind: 'dog', look: ['#241a18', '#8a5a34', '#d9a05c', '#c98c48', '#f4e4c8', '#d8382e'], x: 239, way: -1, from: 300, to: -196, at: 84, skies: 'dnkr', lead: 1 },
+    { kind: 'short', look: ['#e8b48c', '#5a3a22', '#18a08c', '#3c3f4c', '#e8432e', '#f2c230'], x: 233, way: -1, from: 320, to: -176, at: -30, skies: 'dk', run: true },
+    { kind: 'long', look: ['#5e3a28', '#1c1618', '#8a4fd0', '#f0e6d0', '#1f2230', '#ffb31f'], x: 235, way: 1, from: -176, to: 320, at: -90, skies: 'dnkr' },
+    { kind: 'short', look: ['#c98d62', '#d8d4cc', '#2f7fd0', '#8a6a4a', '#33302e', '#5a4632'], x: -71, way: 1, from: -60, to: 520, at: 250, skies: 'dnkr' },
+    { kind: 'long', look: ['#a86c48', '#2a1c1a', '#ff7a3c', '#2f6a5c', '#f4f1e8', '#e23f5e'], x: -74, way: -1, from: 520, to: -60, at: 330, skies: 'dkr' },
+    { kind: 'short', look: ['#f0c09a', '#2a2422', '#d8382e', '#2c4a86', '#f4f1e8', '#ffb31f'], x: 360, way: 1, from: -60, to: 200, at: 20, skies: 'dkr' },
+    { kind: 'child', look: ['#8d5a3c', '#241a18', '#ffd23a', '#2f7fd0', '#e8432e', '#18a08c'], y: 246, way: 1, from: 44, to: 158, at: 96, skies: 'dk', back: true },
+    { kind: 'dog', look: ['#1c1618', '#f4f1e8', '#f8f4ea', '#e8dcc4', '#3a3230', '#2f7fd0'], y: 254, way: 1, from: 26, to: 140, at: 66, skies: 'dk', back: true },
+    { kind: 'long', look: ['#e8b48c', '#d8d4cc', '#33a78a', '#4a4f7a', '#33302e', '#ffd23a'], y: 236, way: -1, from: 196, to: 196, at: 196, skies: 'dk', still: true },
+    { kind: 'bike', look: ['#a86c48', '#ffd23a', '#e23f5e', '#2b2c4a', '#f4f1e8', '#22b0c8'], x: 264, way: -1, from: 340, to: -200, at: 9999, skies: 'dnk', bike: true },
+  ],
+};
+/** Somebody on foot, facing local +y. `p` is the stride: 0 and 2 legs together, 1 and 3 apart. */
+function walker(s, kind, p) {
+  const child = kind === 'child', k = child ? 0.66 : 1, long = kind === 'long', q = [0, 1, 0, -1][p], up = q ? 0 : 0.8, at = (x, y, z) => [x * k, y * k, (z + up) * k];
+  s.obj('who', 0, () => {
+    for (const e of [-1, 1]) {
+      const f = e * q * 5.2, lift = !q && (p === 0) === (e > 0) ? 2.2 : 0; s.rod(at(e * 2.5, 0, 16), at(e * 2.5, f * 0.55 + (lift ? 1.2 : 0), 9), 2.5 * k, 'legs'); s.rod(at(e * 2.5, f * 0.55 + (lift ? 1.2 : 0), 9), at(e * 2.5, f, 2.6 + lift), 2.1 * k, 'legs'); s.ell(e * 2.5 * k, (f + 1.4) * k, (1.5 + lift) * k, 2.2 * k, 3.4 * k, 1.7 * k, 'shoes');
+      const g = -f * 0.95; s.rod(at(e * 5.7, 0, 25.4), at(e * 6.6, g * 0.6, 20), 1.9 * k, 'top'); s.rod(at(e * 6.6, g * 0.6, 20), at(e * 6.4, g + 1, 16), 1.7 * k, 'top'); s.ell(...at(e * 6.4, g + 1.3, 14.6), 1.7 * k, 1.7 * k, 1.7 * k, 'skin');
+    }
+    s.ell(...at(0, 0, 21.4), 5.6 * k, 3.9 * k, 7.6 * k, 'top'); if (long) s.cyl(0, 0, (10 + up) * k, 6.4 * k, 5 * k, 10 * k, 'top');
+    if (!child) s.box(-3.4, -6.6, 18 + up, 3.4, -3, 26 + up, 'bag');
+    const h = child ? 6 : 5.6, z = (child ? 33 : 33) * k + up; s.ell(0, 0.3, z, h, h, h, (l, n) => (n[2] > 0.42 || n[1] < -0.1 || (Math.abs(n[0]) > 0.82 && n[2] > -0.2) ? { c: 'hair' } : { c: 'skin' }));
+    s.ell(0, -0.9, z + 1.6, h + 0.5, h, h * 0.86, 'hair'); if (long) s.ell(0, -3.6, z - 4, 5, 3, 7, 'hair');
+  });
+}
+function dog(s, p) {
+  s.obj('dog', 0, () => {
+    const q = [0, 1, 0, -1][p]; s.ell(0, 0, 8.4, 3, 6.6, 3.2, (l, n) => ({ c: n[1] < -0.5 ? 'hair' : 'top' })); for (const [x, y, e] of [[-1.8, 4.6, 1], [1.8, 4.6, -1], [-1.8, -4.6, -1], [1.8, -4.6, 1]]) s.rod([x, y, 7], [x, y + q * e * 2.6, 0.8], 1.2, 'legs');
+    s.cyl(0, 5.4, 9, 2.4, 2.2, 3.2, 'bag'); s.ell(0, 7.6, 13.4, 3.1, 3.4, 3, 'top'); s.ell(0, 10.6, 12.4, 1.6, 2.2, 1.5, 'shoes'); s.ell(0, 12.4, 13, 0.9, 0.8, 0.8, 'skin'); for (const e of [-1, 1]) s.ell(e * 2.8, 6.8, 13.6, 1.1, 1.6, 2.8, 'hair'); s.rod([0, -6, 9.6], [q * 1.4, -9.6, 14], 0.9, 'hair');
+  });
+}
+function bike(s, p) {
+  const a = p / 2 * Math.PI, side = basis([0, 1, 0], [0, 0, 1], [1, 0, 0]);
+  s.obj('bike', 0, () => {
+    for (const y of [-13, 13]) s.prism([-0.8, y, 8.5], side, Array.from({ length: 16 }, (_, i) => [8.5 * Math.cos(i / 8 * Math.PI), 8.5 * Math.sin(i / 8 * Math.PI)]), 1.6, (l) => { const d = Math.hypot(l[0], l[1]); return d > 6.6 ? { c: 'line' } : d < 1.6 ? { c: 'white' } : 'x'; });
+    for (const [b, c] of [[[0, -13, 8.5], [0, -5, 20]], [[0, -13, 8.5], [0, -1, 8]], [[0, -1, 8], [0, -5, 21]], [[0, -5, 19], [0, 9, 20]], [[0, -1, 8], [0, 9, 19]], [[0, 13, 8.5], [0, 9, 24]]]) s.rod(b, c, 1.1, 'bag'); s.rod([-5, 9.5, 24.5], [5, 9.5, 24.5], 0.9, 'line'); s.ell(0, -5.6, 22, 2, 4, 1.2, 'line');
+    for (const e of [-1, 1]) { const f = [e * 3, -1 + Math.cos(a) * 3.4 * e, 8 + Math.sin(a) * 3.4 * e]; s.rod([e * 2.4, -4.4, 24], [e * 3, 4, 17 + Math.sin(a) * 1.8 * e], 2.3, 'legs'); s.rod([e * 3, 4, 17 + Math.sin(a) * 1.8 * e], f, 1.9, 'legs'); s.ell(f[0], f[1] + 1, f[2], 1.8, 3, 1.5, 'shoes'); s.rod([e * 4.6, 1.6, 35], [e * 4.8, 8.8, 25.6], 1.7, 'top'); s.ell(e * 4.8, 9.4, 25.2, 1.6, 1.6, 1.6, 'skin'); }
+    s.rod([0, -4, 26], [0, 1, 34], 4.4, 'top'); s.ell(0, 3.4, 42, 5.2, 5.2, 5.4, 'skin'); s.ell(0, 2.4, 44.6, 5.8, 6.6, 4.2, 'hair');
+  });
+}
+function folk() {
+  const { CW, CH, ox, oy } = FOLK, light = lights(null), cells = [], turns = [null, rz(Math.PI), rz(-Math.PI / 2), rz(Math.PI / 2)];
+  const shot = (turn, draw) => {
+    const s = new Scene(); s.at([0, 0, 0], turn, () => draw(s)); const r = render(s, { W: CW, H: CH, ox, oy, light, ao: false }), out = new Uint8Array(CW * CH);
+    for (let i = 0; i < out.length; i++) if (r.hitP[i] >= 0 && SLOT.includes(r.base[i])) { const v = r.ch[i * 3] * [1, 1, 0.96, 0.9][r.line[i]] + r.off[i]; out[i] = 1 + SLOT.indexOf(r.base[i]) * 8 + Math.max(0, Math.min(5, Math.round((v - 0.62) / 0.12))); }
+    const edge = []; for (let i = CW; i < out.length - CW; i++) if (!out[i] && [i - 1, i + 1, i - CW, i + CW].some((j) => out[j] && out[j] < 57)) edge.push(i); for (const i of edge) out[i] = 1 + 7 * 8; return out;
+  };
+  for (const kind of ['short', 'long', 'child']) for (const t of turns) for (let p = 0; p < 4; p++) cells.push(shot(t, (s) => walker(s, kind, p)));
+  for (const t of turns) for (let p = 0; p < 4; p++) cells.push(shot(t, (s) => dog(s, p)));
+  for (const t of turns.slice(0, 2)) for (let p = 0; p < 4; p++) cells.push(shot(t, (s) => bike(s, p)));
+  cells.push(shot(null, (s) => s.obj('u', 0, () => { s.rod([4, 2, 18], [4, 2, 42], 0.7, 'line'); s.ell(4, 2, 36, 13, 13, 9, (l, n) => (l[2] < 0.5 ? 'x' : { c: 'bag', v: Math.floor((Math.atan2(l[1], l[0]) / Math.PI + 1) * 4) % 2 ? -0.1 : 0.06 })); })));
+  return cells;
 }
