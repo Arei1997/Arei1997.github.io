@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arei Mohammed: the room</title>
+<meta name="robots" content="noindex">
+<style>
+@font-face{font-family:Newsreader;src:url({{news}}) format('woff2');font-weight:400 500;font-display:swap}
+@font-face{font-family:Newsreader;font-style:italic;src:url({{newsi}}) format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Spline Sans Mono';src:url({{mono}}) format('woff2');font-weight:400 600;font-display:swap}
+:root{--page:#fafaf5;--ink:#1b2620;--muted:#586158;--rule:rgba(27,38,32,.16);--line:rgba(27,38,32,.55);--accent:#a5341c;--green:#17402f;--on:#f3efdf;--tag:#dcbc86;--tagink:#2a1c0a;
+ --mono:'Spline Sans Mono',ui-monospace,Consolas,monospace;--serif:Newsreader,Georgia,serif;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-time=day]){--page:#101713;--ink:#e6e9df;--muted:#a3aea4;--rule:rgba(230,233,223,.16);--line:rgba(230,233,223,.5);--accent:#f39b7c;--green:#2a6a50;--tag:#c9a870;color-scheme:dark}}
+:root[data-time=night]{--page:#101713;--ink:#e6e9df;--muted:#a3aea4;--rule:rgba(230,233,223,.16);--line:rgba(230,233,223,.5);--accent:#f39b7c;--green:#2a6a50;--tag:#c9a870;color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--page);scroll-padding-top:1rem}
+body{margin:0;color:var(--ink);background:var(--page);font:400 1.09rem/1.55 var(--serif);-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration-color:var(--accent);text-decoration-thickness:1px;text-underline-offset:.18em}
+a:hover{color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
+h1,h2,h3,h4,p,ul,ol,dl,dd{margin:0}
+button,input{font:inherit;color:inherit}
+.wrap{display:grid;grid-template-columns:27rem minmax(0,1fr);min-height:100vh}
+.panel{display:flex;flex-direction:column;border-right:1px solid var(--rule)}
+.id{padding:1.75rem 2rem 1.25rem;border-bottom:1px solid var(--rule);background:var(--page)}
+h1{font:500 1.5rem/1.15 var(--mono);letter-spacing:-.02em}
+.role{font:400 .8125rem/1.5 var(--mono);color:var(--muted);margin-top:.4rem}
+.cta{display:flex;gap:.6rem;margin-top:1rem}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 1.05rem;border:1.5px solid var(--green);background:var(--green);color:var(--on);font:500 .9rem/1 var(--mono);text-decoration:none;border-radius:3px}
+.btn.line{background:none;color:var(--ink);border-color:var(--line)}
+.btn:hover{background:var(--accent);border-color:var(--accent);color:var(--page)}
+.addr{font:400 .8125rem/1.6 var(--mono);margin-top:.8rem;display:flex;flex-wrap:wrap;gap:.1rem 1rem}
+.body{padding:1.5rem 2rem 4rem;flex:1}
+.home>div:first-child p+p{margin-top:.75rem}
+.home h2{font:500 .9rem/1.3 var(--mono);margin:1.9rem 0 .35rem}
+.ix{list-style:none;padding:0}
+.ix a{display:grid;grid-template-columns:1.9rem 1fr;align-items:baseline;padding:.42rem .5rem .46rem 0;text-decoration:none;border-top:1px solid var(--rule);color:var(--ink)}
+.ix .n{font:500 .75rem/1 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.ix .o{font:500 .92rem/1.35 var(--mono)}
+.ix .w{grid-column:2;font-size:1rem;line-height:1.35;color:var(--muted)}
+.ix a:hover,.ix a.lit{background:color-mix(in srgb,var(--tag) 26%,transparent)}
+.ix a{grid-template-columns:1.9rem 12.2rem 1fr}.ix .w{grid-column:3}
+article{padding-top:2rem;margin-top:2rem;border-top:1px solid var(--rule);scroll-margin-top:1rem}
+article h2{font:500 1.35rem/1.2 var(--mono);letter-spacing:-.02em;outline:none}
+.opens{color:var(--muted);margin:.15rem 0 1.1rem}
+article h3{font:500 1rem/1.35 var(--mono);margin-top:1.7rem}article>h3:first-of-type{margin-top:0}
+article h4{font:500 .9rem/1.35 var(--mono);margin-top:1.2rem}
+article p+p,article ul+p,article p+ul,.fig+p{margin-top:.65rem}
+article ul{padding-left:1.1rem}li+li{margin-top:.4rem}.ix li+li{margin-top:0}
+.meta,.tech,.note{color:var(--muted);font-size:.98rem}.meta{margin-top:.1rem}
+.tech{font:400 .78rem/1.55 var(--mono)}
+.result{color:var(--accent);font-style:italic}
+.links{display:flex;gap:1rem}.links span{color:var(--muted)}.links:empty{display:none}
+.actions{display:flex;gap:1.25rem;flex-wrap:wrap}
+.todo{border:1px dashed var(--line);padding:.6rem .8rem;font-size:1rem;border-radius:3px}.todo b{font:500 .8rem/1 var(--mono)}
+dt{font:500 .85rem/1.4 var(--mono);margin-top:.8rem}
+summary{cursor:pointer;font:500 .9rem/1.5 var(--mono);margin-top:.8rem}
+.fig{margin-bottom:1rem}
+#flow{display:block;width:100%;height:auto;border:1px solid var(--rule);background:#f4f1e6}
+.figbar{display:grid;grid-template-columns:auto 1fr;gap:.5rem 1rem;align-items:center;margin-top:.7rem;font:400 .85rem/1.3 var(--mono)}
+.figbar button,.tools button,.back{min-height:40px;padding:0 .85rem;border:1.5px solid var(--line);background:none;border-radius:3px;cursor:pointer;font:400 .85rem/1 var(--mono)}
+.figbar button:hover,.tools button:hover,.back:hover{border-color:var(--accent);color:var(--accent)}
+.figbar button[aria-pressed=true]{background:var(--green);border-color:var(--green);color:var(--on)}
+.figbar input{width:100%;accent-color:var(--accent);min-height:40px}
+output{display:inline-block;min-width:3.2em;color:var(--muted)}
+.read{font:400 .85rem/1.5 var(--mono);font-variant-numeric:tabular-nums}.read b{font-weight:600;color:var(--accent)}.read span{color:var(--muted)}
+.game .screen{position:relative;line-height:0}.game canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border:1px solid var(--rule);outline-offset:2px}
+.call{position:absolute;left:0;right:0;top:30%;margin:0!important;text-align:center;font:600 1.15rem/1.2 var(--mono);color:#fffaf0;text-shadow:2px 2px 0 #1d1a20,-1px 0 0 #1d1a20,0 -1px 0 #1d1a20;pointer-events:none}
+#fightgo{position:absolute;left:50%;top:50%;transform:translate(-50%,0);min-height:44px;padding:0 1.3rem;border:2px solid #1d1a20;border-radius:3px;background:#f4d35e;color:#1d1a20;font:600 1rem/1 var(--mono);cursor:pointer}#fightgo:hover{background:#ffe48a}
+.game{scroll-margin-top:12px}
+.hands{margin-top:.6rem;font:400 .8rem/1.8 var(--mono);color:var(--muted)}
+.pads{display:none;grid-template-columns:repeat(6,1fr);gap:.5rem;margin-top:.7rem}.pads button{min-height:54px;border:1.5px solid var(--line);border-radius:3px;background:none;color:var(--ink);font:500 .95rem/1 var(--mono);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;grid-column:span 2}.pads button:active{background:var(--green);color:var(--on)}
+.pads button:nth-child(n+4){grid-column:span 3}
+@media (pointer:coarse){.pads{display:grid}.hands{display:none}}
+.back{display:none;margin-bottom:1.4rem}
+.stage{position:sticky;top:0;height:100vh;display:grid;grid-template-rows:1fr auto;min-width:0}
+.view{position:relative;display:grid;place-items:center;min-height:0;overflow:hidden}
+.room{position:relative;line-height:0}
+.room img,.room canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
+.room canvas{height:100%;cursor:pointer;touch-action:manipulation}
+.room canvas:focus-visible{outline-offset:-2px}
+.room img.n{display:none}
+@media (prefers-color-scheme:dark){.room img.d{display:none}.room img.n{display:block}}
+.tag{position:absolute;transform:translate(-50%,-100%);min-width:20px;height:20px;padding:0 4px;background:var(--green);color:var(--on);font:600 12px/20px var(--mono);text-align:center;border-radius:2px;pointer-events:none;border:0}
+.tag::after{content:"";position:absolute;left:50%;top:100%;margin-left:-4px;border:4px solid transparent;border-top-color:var(--green);border-bottom:0}
+.tip{position:absolute;transform:translate(-50%,-100%);background:#1b2620;color:#f3efdf;font:500 13px/1.3 var(--mono);padding:.4rem .6rem;border-radius:3px;white-space:nowrap;pointer-events:none;z-index:2}
+.tip small{display:block;font:400 12px/1.3 var(--mono);color:#dcbc86}
+.tools{display:flex;gap:.6rem 1.25rem;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:.8rem 1.5rem 1.1rem;font:400 .8125rem/1.45 var(--mono);color:var(--muted)}
+.tools div{display:flex;gap:.6rem}
+.tools button{color:var(--ink)}
+kbd{font:500 .78rem/1 var(--mono);border:1px solid var(--line);border-radius:3px;padding:.1rem .3rem;color:var(--ink)}
+.keys.touch{display:none}
+@media (max-width:900px) and (pointer:coarse){.tools .keys.touch{display:block;width:100%}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+[hidden]{display:none!important}
+.js article{display:none;border:0;margin:0;padding:0}.js article.open{display:block}
+.js .reading .home{display:none}.js .reading .back{display:inline-block}
+.js .room img{display:none}
+html:not(.js) .js-only,html:not(.js) #flow{display:none}
+@media (min-width:901px){
+ .js .panel{height:100vh;position:sticky;top:0}.js .body{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+ .id{position:sticky;top:0;z-index:1}
+}
+@media (max-width:1180px) and (min-width:901px){.wrap{grid-template-columns:23rem minmax(0,1fr)}.id,.body{padding-left:1.4rem;padding-right:1.4rem}.ix a{grid-template-columns:1.9rem 1fr}.ix .w{grid-column:2}}
+@media (max-width:900px){
+ .wrap{display:flex;flex-direction:column}
+ .panel{display:contents}.id{order:0;padding:1.25rem 1.1rem 1rem;border:0;width:100%}.stage{order:1;position:relative;height:auto;width:100%}.body{order:2;padding:1.25rem 1.1rem 6.5rem;width:100%}
+ .view{padding:.5rem 0 0}.tools{padding:.6rem 1.1rem 1rem}.keys{display:none}
+ .cta{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;padding:.6rem 1.1rem calc(.6rem + env(safe-area-inset-bottom));background:var(--page);border-top:1px solid var(--rule)}
+ .cta .btn{flex:1;justify-content:center}
+ .tag{min-width:17px;height:17px;font-size:11px;line-height:17px;padding:0 3px}
+ .body{scroll-margin-top:38vh}
+}
+@media (max-width:480px){.ix a{grid-template-columns:1.9rem 1fr;padding:.55rem 0}.ix .w{grid-column:2}}
+@media (max-width:900px) and (pointer:fine){.keys{display:inline}}
+</style>
+</head>
+<body>
+<div class="wrap">
+ <main class="panel" id="panel">
+  <header class="id">{{header}}</header>
+  <div class="body" id="body">
+   <button type="button" class="back" id="back">Back to the room</button>
+   <div class="home"><div>{{intro}}</div>{{index}}</div>
+   {{articles}}
+  </div>
+ </main>
+ <section class="stage" aria-label="The room">
+  <div class="view" id="view"><div class="room" id="room" style="width:min(100%,{{W}}px * 2);aspect-ratio:{{W}}/{{H}}">
+   <img class="d" src="{{dayStill}}" width="{{W}}" height="{{H}}" alt="Pixel drawing of a study: a desk with a wide monitor showing a computed flow, a piano, two guitars on the wall, a bookshelf, a whiteboard, a television with old consoles, a model of a yellow Toyota Supra, an armchair beside a table with a paper on it, LEGO, a record player and a tabby cat on a red rug.">
+   <img class="n" src="{{nightStill}}" width="{{W}}" height="{{H}}" alt="The same study in the evening, lit by a floor lamp and the screens.">
+  </div></div>
+  <div class="tools js-only">
+   <p class="keys" id="keys"><kbd>Arrows</kbd> walk, <kbd>Space</kbd> look, <kbd>Esc</kbd> close. Or click anything that lights up.</p>
+   <p class="keys touch">Tap a number, the piano or the television.</p>
+   <div><button type="button" id="motion">Pause motion</button><button type="button" id="time">Evening</button></div>
+  </div>
+ </section>
+</div>
+<p class="sr" role="status" id="say"></p>
+<script>
+'use strict';
+// The figure's colours, chosen by Arei: skin 4, hair 1, top 3, beard, no glasses.
+const CHARACTER = {
+  skin: '#a06c48', hair: '#2b2935', hairLit: '#4b4c69', facialHair: '#332a2e', mouth: '#8a4f42', eyes: '#1d1a20', white: '#f4efe6',
+  jacket: '#a33b32', lining: '#6e2b30', tee: '#9a9ea6', trousers: '#3f5068', shoes: '#2e2d38', sole: '#ebe6da', outline: '#1d1a20',
+};
+const D = {{data}};
+const IMG = { day: '{{day}}', night: '{{night}}', meta: '{{meta}}', sheet: '{{sheet}}', wake: '{{wake}}' };
+const LEVELS = D.LEVELS;
+{{ramp}}
+{{fight}}
+{{game}}
+{{lbm}}
+
+// ---------- where things stand on the floor (x runs right-down, y runs left-down) ----------
+const PAD = 5;
+const BLOCKS = [[2, 38, 37, 130], [47, 69, 67, 89], [2, 139, 34, 195], [41, 157, 56, 177], [0, 14, 15, 34], [8, 0, 48, 17], [52, 0, 107, 21], [109, 0, 173, 28], [126, 32, 148, 47], [175, 0, 224, 29], [161, 88, 201, 126], [132, 100, 157, 125], [201, 79, 211, 89], [205, 52, 217, 64], [187, 155, 222, 191], [83, 171, 128, 194], [97, 128, 112, 143], [193, 130, 208, 142]];
+// [x, y, facing dx, dy, seat?] : where the figure stands to look at each object, and the seat it takes there
+const SPOTS = [null, [57, 98, -1, 0, [57, 79, -1, 0]], [181, 135, 0, -1, [181, 112, 0, 1]], [43, 113, -1, 0], [70, 30, 0, -1], [97, 30, 0, -1], [38, 27, 0, -1], [63, 167, -1, 0, [49, 167, -1, 0]], [157, 41, 0, -1], [193, 41, 0, -1], [25, 26, -1, 0], [180, 172, 1, 0], [98, 164, 0, 1], [114, 38, 0, -1], [62, 188, -1, 0], [104, 119, 0, 1]];
+const { W, H, ox, oy } = D, $ = (s) => document.querySelector(s), root = document.documentElement;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)'), dark = matchMedia('(prefers-color-scheme: dark)');
+const load = async (src) => { const i = new Image(); i.src = src; await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0); return g.getImageData(0, 0, c.width, c.height); };
+
+(async () => {
+const [day, night, meta, sheet, wake] = await Promise.all([IMG.day, IMG.night, IMG.meta, IMG.sheet, IMG.wake].map(load));
+root.classList.add('js');
+const names = [...document.querySelectorAll('article')].map((a) => ({ el: a, slug: a.id, id: +a.dataset.id, name: a.dataset.name, opens: a.dataset.opens }));
+const byId = (id) => names[id - 1];
+
+// ---------- canvas, tags, tip ----------
+const room = $('#room'), view = $('#view'), cv = document.createElement('canvas'), art = document.createElement('canvas');
+art.width = W; art.height = H; cv.tabIndex = 0; cv.id = 'cv';
+cv.setAttribute('role', 'application'); cv.setAttribute('aria-label', 'The room. Arrow keys walk, Space looks at the nearest object, Escape closes it. The six work objects are also links in the list.');
+room.append(cv);
+const ag = art.getContext('2d'), cg = cv.getContext('2d'), frame = ag.createImageData(W, H), px = new Uint32Array(frame.data.buffer);
+const T = new Int16Array(W * H), id = new Uint8Array(W * H), kind = new Uint8Array(W * H);
+for (let i = 0; i < W * H; i++) { const a = meta.data[i * 4 + 3]; T[i] = meta.data[i * 4] - 20; id[i] = meta.data[i * 4 + 1] > names.length ? 0 : meta.data[i * 4 + 1]; /* the rest is decoration */ kind[i] = meta.data[i * 4 + 2]; if (!a) T[i] = -99; if (!meta.data[i * 4] && !id[i] && !kind[i]) T[i] = -99; }
+const top = names.map(({ id: k }) => { let sx = 0, n = 0, y = H; for (let i = 0; i < W * H; i++) if (id[i] === k && !(k === D.ID.prints && i % W > 90)) { sx += i % W; n++; y = Math.min(y, Math.floor(i / W)); } const cx = Math.round(sx / n); for (y = 0; y < H - 1; y++) for (const d of [0, -3, 3, -7, 7]) if (id[y * W + cx + d] === k) return [cx + d, y]; return [cx, 0]; });
+const tags = names.slice(0, 6).map(({ id: k }) => { const t = document.createElement('span'); t.className = 'tag'; t.ariaHidden = 'true'; t.textContent = k; room.append(t); return t; });
+const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; tip.ariaHidden = 'true'; room.append(tip);
+let css = 1, k = 2;
+function fit() {
+  const phone = innerWidth <= 900, dpr = devicePixelRatio || 1, w = view.clientWidth, h = phone ? 1e9 : view.clientHeight - 16;
+  let s = Math.min(w / W, h / H) * dpr; const n = Math.floor(s);
+  if (n >= 1 && n / s > 0.86) { s = n; k = n; } else k = Math.max(1, Math.ceil(s)); // whole pixels when they nearly fill the space
+  css = s / dpr; cv.width = W * k; cv.height = H * k; cv.style.imageRendering = k === s ? 'pixelated' : 'auto';
+  room.style.width = W * css + 'px'; room.style.height = H * css + 'px';
+  tags.forEach((t, i) => { t.style.left = top[i][0] * css + 'px'; t.style.top = (top[i][1] - 3) * css + 'px'; });
+  dirty = true;
+}
+
+// ---------- walking ----------
+const free = (x, y) => x > PAD && y > PAD && x < D.RW - PAD && y < D.RD - PAD && !BLOCKS.some(([a, b, c, d]) => x > a - PAD && x < c + PAD && y > b - PAD && y < d + PAD);
+const C = 3, GX = Math.ceil(D.RW / C), GY = Math.ceil(D.RD / C), grid = new Uint8Array(GX * GY);
+for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) grid[j * GX + i] = free(i * C + C / 2, j * C + C / 2) ? 1 : 0;
+const cell = (x, y) => { // nearest open cell
+  let b = 0, bd = 1e9; for (let j = 0; j < GY; j++) for (let i = 0; i < GX; i++) if (grid[j * GX + i]) { const d = (i * C + C / 2 - x) ** 2 + (j * C + C / 2 - y) ** 2; if (d < bd) { bd = d; b = j * GX + i; } } return b; };
+const clear = (a, b) => { const n = Math.ceil(Math.hypot(b[0] - a[0], b[1] - a[1])); for (let i = 0; i <= n; i++) if (!free(a[0] + (b[0] - a[0]) * i / n, a[1] + (b[1] - a[1]) * i / n)) return false; return true; };
+function route(x0, y0, x1, y1) { // breadth by cost (A*), then pull the path tight
+  const s = cell(x0, y0), e = cell(x1, y1), g = new Float32Array(GX * GY).fill(1e9), from = new Int32Array(GX * GY).fill(-1), open = new Set([s]); g[s] = 0;
+  const h = (c) => Math.hypot((c % GX) - (e % GX), Math.floor(c / GX) - Math.floor(e / GX));
+  while (open.size) {
+    let c = -1, b = 1e9; for (const q of open) { const f = g[q] + h(q); if (f < b) { b = f; c = q; } }
+    if (c === e) break; open.delete(c); const i = c % GX, j = Math.floor(c / GX);
+    for (let dj = -1; dj < 2; dj++) for (let di = -1; di < 2; di++) { const a = i + di, d = j + dj; if ((!di && !dj) || a < 0 || d < 0 || a >= GX || d >= GY) continue; const n = d * GX + a; if (!grid[n] || !grid[j * GX + a] || !grid[d * GX + i]) continue; const v = g[c] + Math.hypot(di, dj); if (v < g[n]) { g[n] = v; from[n] = c; open.add(n); } }
+  }
+  const p = []; for (let c = e; c >= 0; c = from[c]) p.unshift([(c % GX) * C + C / 2, Math.floor(c / GX) * C + C / 2]);
+  if (free(x1, y1)) p.push([x1, y1]);
+  const out = []; let at = [x0, y0], i = 0;
+  while (i < p.length) { let j = p.length - 1; while (j > i && !clear(at, p[j])) j--; out.push(p[j]); at = p[j]; i = j + 1; }
+  return out;
+}
+const me = { x: 152, y: 148, dir: 0, path: [], goal: 0, phase: 0, walking: false, seat: null, sit: 0 };
+const heading = (dx, dy) => ((Math.round(Math.atan2(-dx, dy) / (Math.PI / 4)) % 8) + 8) % 8;
+const keys = new Set(); let opened = 0, hover = 0, near = 0, dirty = true, moving = !reduce.matches, now = 0;
+const say = (t) => { $('#say').textContent = t; };
+
+function go(target) { // walk to an object and open it on arrival
+  if (target === opened) return;
+  const s = SPOTS[target]; stand(); me.goal = target; me.quiet = false;
+  if (reduce.matches) { [me.x, me.y] = s; arrive(); return; }
+  me.path = route(me.x, me.y, s[0], s[1]);
+}
+function stand() { if (me.seat) { const s = SPOTS[me.seatOf]; me.x = s[0]; me.y = s[1]; me.seat = null; } }
+function arrive() {
+  const t = me.goal, s = SPOTS[t]; me.goal = 0; me.path = []; me.walking = false; me.dir = heading(s[2], s[3]);
+  if (s[4]) { me.seat = s[4]; me.seatOf = t; me.dir = heading(s[4][2], s[4][3]); }
+  if (opened !== t && !me.quiet) show(t, { focus: false }); me.quiet = false;
+}
+
+// ---------- the reading panel ----------
+let opener = null, turn = 0;
+const address = (u) => { try { history.replaceState(null, '', u); } catch {} }; // some preview frames refuse this
+const EASE = 'cubic-bezier(.22,.8,.3,1)', still = () => reduce.matches || !moving;
+// the page turns: what was there fades, then the new text settles in from the top, a line or two at a time
+const lines = (el) => [...el.children].flatMap((c) => (/^(SECTION|UL|OL|DL|DIV)$/.test(c.tagName) && !c.classList.contains('fig') ? lines(c) : [c]));
+function change(swap, first = false) {
+  const n = ++turn, body = $('#body');
+  const enter = () => {
+    if (n !== turn) return; body.getAnimations().forEach((a) => a.cancel()); swap(); if (still()) return;
+    const from = opened ? [$('#back'), ...lines(byId(opened).el)] : lines($('.home')), end = innerHeight + 40;
+    from.filter((el) => el.offsetParent && el.getBoundingClientRect().top < end).forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: Math.min(i * 45, 540), easing: EASE, fill: 'backwards' }));
+  };
+  if (first || still()) enter(); else body.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, easing: 'ease-in', fill: 'forwards' }).finished.then(enter, () => {});
+}
+function show(t, { focus = true, from = null, push = true } = {}) {
+  opened = t; opener = from; const n = byId(t);
+  change(() => {
+    names.forEach((q) => q.el.classList.toggle('open', q.id === t)); $('#panel').classList.add('reading'); $('#body').scrollTop = 0;
+    if (focus) n.el.querySelector('h2').focus({ preventScroll: true });
+  }, !focus); // a link straight to an object opens it without the fade
+  if (push) address('#' + n.slug);
+  if (innerWidth <= 900) $('#body').scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
+  say(`${n.name}: ${n.opens}`); dirty = true;
+  if (t === D.ID.cat) cat.look = now + 1600;
+}
+function close() {
+  if (!opened) return; const t = opened; opened = 0; if (me.goal === t) me.goal = 0; stand(); // a figure still on its way must not open it again
+  address(location.pathname + location.search);
+  const back = opener; if (!back) cv.focus({ preventScroll: true });
+  change(() => { names.forEach((q) => q.el.classList.remove('open')); $('#panel').classList.remove('reading'); $('#body').scrollTop = 0; if (back) back.focus({ preventScroll: true }); });
+  if (innerWidth <= 900 && !opener) $('.stage').scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' });
+  say(`Closed ${byId(t).name}`); dirty = true;
+}
+$('#back').addEventListener('click', close);
+document.addEventListener('click', (e) => {
+  const a = e.target.closest('a[href^="#"]'); if (!a) return;
+  const n = names.find((q) => '#' + q.slug === a.getAttribute('href')); if (!n) return;
+  e.preventDefault(); const from = a.closest('.ix') ? a : null; show(n.id, { from }); go2(n.id);
+});
+function go2(t) { const s = SPOTS[t]; stand(); me.goal = t; me.quiet = true; if (reduce.matches) { [me.x, me.y] = s; arrive(); } else me.path = route(me.x, me.y, s[0], s[1]); } // the text is already open; the figure catches up
+for (const a of document.querySelectorAll('.ix a')) { const on = () => { hover = +a.dataset.id; dirty = true; }, off = () => { hover = 0; dirty = true; }; a.addEventListener('pointerenter', on); a.addEventListener('pointerleave', off); a.addEventListener('focus', on); a.addEventListener('blur', off); }
+addEventListener('hashchange', () => { const n = names.find((q) => '#' + q.slug === location.hash); if (n && n.id !== opened) { show(n.id, { push: false }); go2(n.id); } });
+
+// ---------- pointer and keys ----------
+const pick = (e) => { const r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * W), y = Math.floor((e.clientY - r.top) / r.height * H); return [x, y]; };
+const idAt = (x, y, R) => { // the object under the pointer, or the closest one within R pixels
+  let best = 0, bd = R * R + 1; for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) { const a = x + i, b = y + j; if (a < 0 || b < 0 || a >= W || b >= H) continue; const v = id[b * W + a], d = i * i + j * j; if (v && d < bd) { bd = d; best = v; } } return best; };
+cv.addEventListener('pointermove', (e) => { if (e.pointerType === 'touch') return; const at = pick(e), h = idAt(...at, 1); cv.style.cursor = h || kind[at[1] * W + at[0]] === 1 ? 'pointer' : 'default'; if (h !== hover) { hover = h; dirty = true; } });
+cv.addEventListener('pointerleave', () => { hover = 0; dirty = true; });
+cv.addEventListener('click', (e) => {
+  const [x, y] = pick(e), t = idAt(x, y, e.pointerType === 'touch' ? 5 : 1);
+  if (t) { if (me.goal === t) { [me.x, me.y] = SPOTS[t]; arrive(); } else go(t); return; }
+  const i = y * W + x; if (kind[i] !== 1) return;
+  const sx = x + 0.5 - ox, sy = y + 0.5 - oy, h = T[i]; stand(); me.goal = 0;
+  if (reduce.matches) { const c = cell(sy + sx / 2 + h, sy - sx / 2 + h); me.x = (c % GX) * C + C / 2; me.y = Math.floor(c / GX) * C + C / 2; dirty = true; } else me.path = route(me.x, me.y, sy + sx / 2 + h, sy - sx / 2 + h);
+});
+const DIRS = { ArrowUp: [-1, -1], ArrowDown: [1, 1], ArrowLeft: [-1, 1], ArrowRight: [1, -1], KeyW: [-1, -1], KeyS: [1, 1], KeyA: [-1, 1], KeyD: [1, -1] };
+const inRoom = () => document.activeElement === cv || document.activeElement === document.body;
+addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') { close(); return; }
+  if (e.ctrlKey || e.metaKey || e.altKey || !inRoom()) return;
+  if (DIRS[e.code]) { e.preventDefault(); keys.add(e.code); me.path = []; me.goal = 0; dirty = true; }
+  else if ((e.code === 'Space' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); if (me.goal) { [me.x, me.y] = SPOTS[me.goal]; arrive(); } else if (near && near !== opened) go(near); }
+});
+addEventListener('keyup', (e) => keys.delete(e.code)); addEventListener('blur', () => keys.clear());
+
+// ---------- the flow ----------
+const sim = new TailedCylinderFlow(D.OPT), flow = $('#flow'), fg = flow.getContext('2d'), fimg = fg.createImageData(sim.nx, sim.ny), fpx = new Uint32Array(fimg.data.buffer);
+{ // carry on from a saved frame of this same solver, so the wake is already there
+  const f = new Float32Array(sim.nx * sim.ny * 9), b = wake.data, at = (v, lo, hi) => lo + (v / 255) * (hi - lo);
+  for (let c = 0; c < sim.nx * sim.ny; c++) { sim.ux[c] = at(b[c * 4], -0.1, 0.2); sim.uy[c] = at(b[c * 4 + 1], -0.15, 0.15); sim.setEquilibrium(f, c, at(b[c * 4 + 2], 0.94, 1.06), sim.ux[c], sim.uy[c]); }
+  sim.load({ f, ...D.flow }); sim.t0 = sim.t;
+}
+let running = moving, started = false;
+const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t), STOPS = [[-6, [30, 62, 120]], [-2, [63, 116, 184]], [-0.5, [190, 210, 222]], [0, [244, 241, 230]], [0.5, [236, 196, 176]], [2, [206, 92, 66]], [6, [130, 32, 24]]];
+const LUT = new Uint32Array(256).map((_, i) => { const v = (i / 255) * 12 - 6; let j = 1; while (j < STOPS.length - 1 && v > STOPS[j][0]) j++; const [a, A] = STOPS[j - 1], [b, B] = STOPS[j], c = mix(A, B, Math.min(1, Math.max(0, (v - a) / (b - a)))); return 0xff000000 | (c[2] << 16) | (c[1] << 8) | c[0] | 0; });
+function drawFlow() { const { nx, ny } = sim; for (let y = 0; y < ny; y++) for (let x = 0; x < nx; x++) { const c = y * nx + x; fpx[c] = sim.solid[c] ? 0xff423d3a : x && y && x < nx - 1 && y < ny - 1 ? LUT[Math.max(0, Math.min(255, Math.round((sim.vorticity(x, y) + 6) * 21.25)))] : LUT[128]; } }
+function stepFlow() {
+  const t0 = performance.now(); let n = 0;
+  do { sim.step(); n++; } while (performance.now() - t0 < 6 && n < 7);
+  started = true; drawFlow();
+  if (opened === D.ID.monitor) { fg.putImageData(fimg, 0, 0); if (sim.steps % 5 < n) { $('#cd').textContent = sim.t - sim.t0 < 3 ? 'settling' : sim.cd.toFixed(2); $('#ft').textContent = `at t = ${sim.t.toFixed(0)}`; } }
+}
+const setRun = (r) => { running = r; $('#flowrun').textContent = r ? 'Pause the flow' : 'Run the flow'; };
+$('#flowrun').addEventListener('click', () => setRun(!running));
+$('#tail').addEventListener('input', (e) => { sim.target = -e.target.value * Math.PI / 180; $('#tailout').textContent = e.target.value + '°'; $('#tailfree').setAttribute('aria-pressed', 'false'); });
+$('#tailfree').addEventListener('click', () => { sim.target = null; $('#tailout').textContent = 'free'; $('#tailfree').setAttribute('aria-pressed', 'true'); });
+
+// ---------- the game on the television ----------
+const ring = $('#ring'), rg = ring.getContext('2d', { willReadFrequently: true }), call = $('#call'), play = $('#fightgo'), bout = { on: false, g: RING.newFight(), owed: 0 };
+let ringPx = new Uint32Array(160 * 92); const held = {}, tap = { punch: 0, kick: 0 };
+const KEYS = { ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', ArrowDown: 'block', KeyS: 'block', KeyJ: 'punch', KeyZ: 'punch', KeyK: 'kick', KeyX: 'kick' };
+const press = (q, down) => { held[q] = down; if (down && q in tap) tap[q] = 7; }; // a press is remembered for a moment, so it is not lost mid-move
+const letGo = () => { for (const q in held) held[q] = false; tap.punch = tap.kick = 0; };
+function drawRing() { RING.drawFight(rg, bout.g, reduce.matches); ringPx = new Uint32Array(rg.getImageData(0, 0, 160, 92).data.buffer); }
+function callOut() {
+  const g = bout.g, s = !bout.on ? (g.state === 'over' ? (g.me.wins === 2 ? 'You win the match' : 'You lose the match') : '') : g.state === 'intro' ? `Round ${g.round}` : g.state === 'fight' && g.t < 40 ? 'Fight' : g.state === 'down' ? { me: 'You win the round', them: 'They win the round', draw: 'A draw' }[g.last] : '';
+  if (call.textContent !== s) call.textContent = s;
+}
+play.addEventListener('click', () => { RING.startFight(bout.g); bout.on = true; bout.owed = 0; letGo(); play.hidden = true; ring.focus({ preventScroll: true });
+  if (innerWidth <= 900) $('#game').scrollIntoView({ behavior: reduce.matches ? 'auto' : 'smooth', block: 'start' }); }); // on a phone, clear of the bar along the bottom
+function stopBout() { if (bout.on) { bout.on = false; bout.g = RING.newFight(); } letGo(); play.hidden = false; play.textContent = 'Play'; drawRing(); callOut(); dirty = true; }
+function runBout(dt) {
+  if (!bout.on) return; if (opened !== D.ID.console) { stopBout(); return; }
+  bout.owed = Math.min(0.1, bout.owed + dt); let n = 0;
+  while (bout.owed >= 1 / 60) {
+    bout.owed -= 1 / 60; n++;
+    const free = bout.g.me.act === 'idle' || bout.g.me.act === 'block', punch = free && tap.punch > 0, kick = free && !punch && tap.kick > 0;
+    RING.stepFight(bout.g, { go: (held.right ? 1 : 0) - (held.left ? 1 : 0), block: !!held.block && !punch && !kick, punch, kick });
+    if (punch) tap.punch = 0; if (kick) tap.kick = 0; for (const q in tap) if (tap[q]) tap[q]--;
+  }
+  if (!n) return; if (bout.g.state === 'over') { bout.on = false; play.hidden = false; play.textContent = 'Play again'; if ($('#game').contains(document.activeElement)) play.focus({ preventScroll: true }); }
+  drawRing(); callOut();
+}
+$('#game').addEventListener('keydown', (e) => { const q = KEYS[e.code]; if (!bout.on || !q || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); if (!e.repeat) press(q, true); });
+addEventListener('keyup', (e) => { if (KEYS[e.code]) press(KEYS[e.code], false); }); addEventListener('blur', letGo);
+for (const b of document.querySelectorAll('.pads button')) {
+  b.addEventListener('pointerdown', (e) => { e.preventDefault(); b.setPointerCapture(e.pointerId); press(b.dataset.k, true); });
+  for (const t of ['pointerup', 'pointercancel', 'lostpointercapture']) b.addEventListener(t, () => press(b.dataset.k, false));
+  b.addEventListener('contextmenu', (e) => e.preventDefault());
+}
+drawRing();
+
+// ---------- drawing ----------
+let time = dark.matches ? 'night' : 'day', forced = false;
+const setTime = (t) => { time = t; $('#time').textContent = t === 'day' ? 'Evening' : 'Daylight'; dirty = true; };
+$('#time').addEventListener('click', () => { forced = true; setTime(time === 'day' ? 'night' : 'day'); root.dataset.time = time; });
+dark.addEventListener('change', () => { if (!forced) setTime(dark.matches ? 'night' : 'day'); });
+const setMoving = (m) => { moving = m; setRun(m); $('#motion').textContent = m ? 'Pause motion' : 'Start motion'; dirty = true; };
+$('#motion').addEventListener('click', () => setMoving(!moving)); reduce.addEventListener('change', () => setMoving(!reduce.matches));
+const src = { day: new Uint32Array(day.data.buffer), night: new Uint32Array(night.data.buffer) };
+const cat = { pose: 0, next: 2000, look: 0 };
+function catPose(t) { // mostly still: a breath, sometimes a blink, a tail flick, a glance
+  if (!moving) return cat.look > t ? 7 : 0;
+  if (cat.look > t) return 7;
+  if (t > cat.next) { const r = Math.random(); cat.act = r < 0.35 ? 'blink' : r < 0.7 ? 'tail' : r < 0.82 ? 'left' : r < 0.94 ? 'right' : 'ear'; cat.t0 = t; cat.next = t + 1800 + Math.random() * 3600; }
+  const q = t - (cat.t0 ?? -1e9);
+  if (cat.act === 'blink' && q < 170) return 4;
+  if (cat.act === 'tail' && q < 1300) return [2, 3, 2, 0, 2, 3, 3, 2][Math.floor(q / 165)] ?? 0;
+  if (cat.act === 'left' && q < 1700) return 5; if (cat.act === 'right' && q < 1700) return 6;
+  if (cat.act === 'ear' && q < 420) return Math.floor(q / 105) % 2 ? 0 : 8;
+  return Math.floor(t / 1100) % 2;
+}
+const col = {};
+const matCol = (m, l) => (col[m * 16 + l + (time === 'night' ? 4096 : 0)] ??= (() => { const key = D.person.MATS[m], c = CHARACTER[key] ?? CHARACTER.skin; let v = ramp(c, l); if (time === 'night') v = v.map((q, i) => Math.round(q * [0.6, 0.6, 0.72][i])); return 0xff000000 | (v[2] << 16) | (v[1] << 8) | v[0] | 0; })());
+const u32 = (h) => { const [r, g, b] = hex(h); return (0xff000000 | (b << 16) | (g << 8) | r) >>> 0; };
+const tvc = new Map(), tvCol = (h) => tvc.get(h) ?? (tvc.set(h, u32(h)), tvc.get(h));
+const MON = D.SCREENS.monitor, TV = D.SCREENS.tv, monPx = [], tvPx = [], keyPx = [];
+for (let i = 0; i < W * H; i++) {
+  const sx = i % W + 0.5 - ox, sy = Math.floor(i / W) + 0.5 - oy;
+  if (kind[i] === 2) { const y = MON.at - sx, z = MON.at - sy - sx / 2; monPx.push([i, Math.floor((14 + ((MON.a1 - y) / (MON.a1 - MON.a0)) * 196)), Math.floor(((MON.z1 - z) / (MON.z1 - MON.z0)) * 84)]); }
+  if (kind[i] === 3) { const x = sx + TV.at, z = TV.at - sy + sx / 2; tvPx.push([i, Math.floor(x - TV.a0), Math.floor(TV.z1 - z)]); }
+  if (kind[i] >= 10) keyPx.push([i, kind[i] - 10]);
+}
+const TUNE = [0, 2, 4, 7, 9, 7, 4, 2, 1, 4, 6, 8, 11, 8, 6, 4]; // a plain run of keys, not a real piece
+let tipFor = 0, tv = 3, ringLit = u32('#fffaf0'), ringDark = u32('#17402f');
+function paint(t) {
+  px.set(src[time].subarray(0, W * H));
+  const dT = T.slice(), dId = id, p = catPose(t), c = D.cat, s = src[time]; const live = new Uint8Array(0);
+  if (p) for (let y = 0; y < c.h; y++) for (let x = 0; x < c.w; x++) { const a = (H + y) * W + p * c.w + x, b = (c.y + y) * W + c.x + x; px[b] = s[a]; dT[b] = meta.data[a * 4] - 20; }
+  if (started) for (const [i, u, v] of monPx) px[i] = fpx[Math.min(83, v) * sim.nx + u];
+  for (const [i, u, v] of tvPx) px[i] = bout.on ? ringPx[Math.min(91, (v * 92 / 26 | 0) + 1) * 160 + Math.min(159, (u * 160 / 34 | 0) + 2)] : tvCol(fightPixel(u, v, tv));
+  if (me.seat && me.seatOf === D.ID.piano) { const n = moving ? TUNE[Math.floor(t / 320) % TUNE.length] : 7; for (const [i, q] of keyPx) if (q === n || q === (n + 4) % 15) px[i] = u32(q === n ? '#f0a13c' : '#6fb58e'); }
+  // the figure, tested against the room's own depth at every pixel
+  const P = D.person, [X, Y] = me.seat ?? [me.x, me.y], fx = Math.round(X - Y + ox), fy = Math.round((X + Y) / 2 + oy);
+  for (let j = -5; j <= 5; j++) for (let i = -9; i <= 11; i++) { const q = (fy + j) * W + fx + i; if (kind[q] === 1 && ((i - 1.5) / 9) ** 2 + (j / 4.4) ** 2 < 1) { const v = px[q]; px[q] = (0xff000000 | (((v >> 16 & 255) * 0.68) << 16) | (((v >> 8 & 255) * 0.62) << 8) | ((v & 255) * 0.62)) >>> 0; } }
+  const f = me.seat ? (moving && Math.floor(t / 900) % 2 ? 11 : 10) : me.walking && !reduce.matches ? 2 + (Math.floor(me.phase) % 8) : moving && Math.floor(t / 1000) % 2 ? 1 : 0;
+  for (let y = 0; y < P.FH; y++) for (let x = 0; x < P.FW; x++) {
+    const a = ((me.dir * P.FH + y) * sheet.width + f * P.FW + x) * 4, m = sheet.data[a]; if (!m) continue;
+    const X2 = fx - P.FOX + x, Y2 = fy - P.FOY + y; if (X2 < 0 || Y2 < 0 || X2 >= W || Y2 >= H) continue;
+    const q = Y2 * W + X2; if (sheet.data[a + 2] - 40 + 1.5 < dT[q]) continue;
+    px[q] = matCol(m, sheet.data[a + 1]); dT[q] = 999;
+  }
+  // outline of the object being pointed at, or within reach
+  const sel = hover || (opened ? 0 : near);
+  if (sel) for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const q = y * W + x; if (dId[q] === sel || dT[q] === 999) continue; if (dId[q - 1] === sel || dId[q + 1] === sel || dId[q - W] === sel || dId[q + W] === sel) px[q] = ringLit; else if (x > 1 && x < W - 2 && y > 1 && y < H - 2 && (dId[q - 2] === sel || dId[q + 2] === sel || dId[q - 2 * W] === sel || dId[q + 2 * W] === sel || dId[q - W - 1] === sel || dId[q - W + 1] === sel || dId[q + W - 1] === sel || dId[q + W + 1] === sel)) px[q] = ringDark; }
+  ag.putImageData(frame, 0, 0); cg.imageSmoothingEnabled = false; cg.clearRect(0, 0, cv.width, cv.height); cg.drawImage(art, 0, 0, W * k, H * k);
+  if (sel && sel !== tipFor && !still()) tip.animate([{ opacity: 0, translate: '0 5px' }, { opacity: 1, translate: '0 0' }], { duration: 200, easing: EASE });
+  tipFor = sel; tip.hidden = !sel;
+  if (sel) { const n = byId(sel), key = sel === near && !hover && matchMedia('(pointer:fine)').matches; if (tip.dataset.k !== sel + '|' + key) { tip.dataset.k = sel + '|' + key; tip.innerHTML = ''; tip.append(n.name); const sm = document.createElement('small'); sm.textContent = key ? `Space: ${n.opens}` : n.opens; tip.append(sm); } const w = tip.offsetWidth / 2 + 4, x = top[sel - 1][0] * css; tip.style.left = Math.max(w, Math.min(W * css - w, x)) + 'px'; tip.style.top = Math.max(46, (top[sel - 1][1] - 4) * css) + 'px'; }
+  tags.forEach((el, i) => { el.hidden = sel === i + 1; });
+  document.querySelectorAll('.ix a').forEach((a) => a.classList.toggle('lit', +a.dataset.id === sel));
+}
+
+// ---------- the loop ----------
+let last = 0, drawn = 0, flowAt = 0;
+function tick(t) {
+  requestAnimationFrame(tick); const dt = Math.min(0.05, (t - last) / 1000); last = t; now = t;
+  if (document.hidden) return;
+  let step = 0; me.walking = false;
+  if (keys.size) {
+    let dx = 0, dy = 0; for (const q of keys) { dx += DIRS[q][0]; dy += DIRS[q][1]; }
+    if (dx || dy) { stand(); const l = Math.hypot(dx, dy); step = 84 * dt; dx = dx / l * step; dy = dy / l * step; me.dir = heading(dx, dy); if (free(me.x + dx, me.y + dy)) { me.x += dx; me.y += dy; } else if (free(me.x + dx, me.y)) me.x += dx; else if (free(me.x, me.y + dy)) me.y += dy; else step = 0; me.walking = step > 0; }
+  } else if (me.path.length) {
+    step = 104 * dt; let left = step;
+    while (left > 0 && me.path.length) { const [x, y] = me.path[0], d = Math.hypot(x - me.x, y - me.y); if (d <= left) { me.x = x; me.y = y; left -= d; me.path.shift(); } else { me.dir = heading(x - me.x, y - me.y); me.x += (x - me.x) / d * left; me.y += (y - me.y) / d * left; left = 0; } }
+    me.walking = true; if (!me.path.length && me.goal) arrive();
+  } else if (me.goal) arrive();
+  me.phase += step / 4.2;
+  let b = 0, bd = 22; for (let i = 1; i <= names.length; i++) { const d = Math.hypot(SPOTS[i][0] - me.x, SPOTS[i][1] - me.y); if (d < bd) { bd = d; b = i; } }
+  if (b !== near) { near = b; dirty = true; if (b && keys.size) say(`Near ${byId(b).name}. Press Space to look.`); }
+  if (running && t - flowAt > 15) { flowAt = t; stepFlow(); }
+  runBout(dt);
+  if (moving) tv = Math.floor(t / 260) % FIGHT_FRAMES;
+  if (dirty || me.walking || ((moving || running || bout.on) && t - drawn > 40) || cat.look > t - 100) { drawn = t; dirty = false; paint(t); }
+}
+setTime(time); setMoving(moving); fit(); addEventListener('resize', fit); new ResizeObserver(fit).observe(view);
+drawFlow(); fg.putImageData(fimg, 0, 0);
+const first = names.find((q) => '#' + q.slug === location.hash);
+if (first) { [me.x, me.y] = SPOTS[first.id]; me.goal = first.id; show(first.id, { focus: false, push: false }); arrive(); }
+window.__room = { me, bout, get near() { return near; }, get opened() { return opened; }, sim, free, SPOTS, route, top, get moving() { return moving; } };
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

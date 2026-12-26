@@ -19,6 +19,14 @@ To offer a CV download, put `cv.pdf` in `public/` and set `cv: '/cv.pdf'`.
 
 The Research section shows each paper as scrollable page images. To add or update one, put the PDF in `public/research/`, run `scripts/paper-pages.sh public/research/<name>.pdf` (needs `pdftoppm` from poppler), and set its entry in `research` in `src/content.ts`.
 
+## The room
+
+[`/room/`](https://arei1997.github.io/room/) is a pixel-art room you can walk around, with the CV beside it and a small fighting game on the television. Its source is in `room/`, and it takes its copy from `src/content.ts`. After changing either, rebuild it and commit the result (Node 22.18 or later):
+
+```bash
+node room/build.mjs   # writes public/room/index.html
+```
+
 ## Deploy
 
 Pushing to `main` builds and deploys to **GitHub Pages** via [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml).
