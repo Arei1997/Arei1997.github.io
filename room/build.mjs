@@ -6,7 +6,7 @@ import { buildRoom, VIEW, SCREENS, ID, RW, RD } from './scene.mjs';
 import { day, night } from './paint.mjs';
 import { sheet, FW, FH, FOX, FOY, MATS } from './person.mjs';
 import { OPT, frame } from './flow.mjs';
-import { articles, index, intro, header, head } from './copy.mjs';
+import { articles, index, intro, header, head, PLAYLIST } from './copy.mjs';
 
 const uri = (b, t = 'image/png') => `data:${t};base64,${b.toString('base64')}`;
 const file = (n) => fs.readFileSync(new URL(n, import.meta.url));
@@ -39,7 +39,7 @@ for (const [name, set] of Object.entries(rooms)) {
 if (cw * POSES.length > W) throw new Error('cat strip too wide');
 const sh = sheet();
 const strip = (f) => stripTypeScriptTypes(fs.readFileSync(new URL(f, import.meta.url), 'utf8')).replace(/^export /gm, '').replace(/^\s*\/\/# source.*$/gm, '');
-const data = { W, H, ox: VIEW.ox, oy: VIEW.oy, RW, RD, SCREENS, ID, OPT, cat: { x: x0, y: y0, w: cw, h: ch }, person: { FW, FH, FOX, FOY, MATS }, LEVELS, flow: frame().state };
+const data = { W, H, ox: VIEW.ox, oy: VIEW.oy, RW, RD, SCREENS, ID, OPT, cat: { x: x0, y: y0, w: cw, h: ch }, person: { FW, FH, FOX, FOY, MATS }, LEVELS, flow: frame().state, playlist: PLAYLIST.id };
 const out = fs.readFileSync(new URL('./page.html', import.meta.url), 'utf8')
   .replace(/\{\{(\w+)\}\}/g, (_, k) => ({
     news: uri(file('news.woff2'), 'font/woff2'), newsi: uri(file('newsi.woff2'), 'font/woff2'), mono: uri(file('mono.woff2'), 'font/woff2'),

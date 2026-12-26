@@ -75,6 +75,7 @@ summary{cursor:pointer;font:500 .9rem/1.5 var(--mono);margin-top:.8rem}
 .figbar input{width:100%;accent-color:var(--accent);min-height:40px}
 output{display:inline-block;min-width:3.2em;color:var(--muted)}
 .read{font:400 .85rem/1.5 var(--mono);font-variant-numeric:tabular-nums}.read b{font-weight:600;color:var(--accent)}.read span{color:var(--muted)}
+#deck{min-height:352px;border-radius:12px;background:color-mix(in srgb,var(--ink) 8%,transparent)}#deck iframe{display:block;color-scheme:light;width:100%;height:352px;border:0;border-radius:12px}
 .game .screen{position:relative;line-height:0}.game canvas{display:block;width:100%;height:auto;image-rendering:pixelated;border:1px solid var(--rule);outline-offset:2px}
 .call{position:absolute;left:0;right:0;top:30%;margin:0!important;text-align:center;font:600 1.15rem/1.2 var(--mono);color:#fffaf0;text-shadow:2px 2px 0 #1d1a20,-1px 0 0 #1d1a20,0 -1px 0 #1d1a20;pointer-events:none}
 #fightgo{position:absolute;left:50%;top:50%;transform:translate(-50%,0);min-height:44px;padding:0 1.3rem;border:2px solid #1d1a20;border-radius:3px;background:#f4d35e;color:#1d1a20;font:600 1rem/1 var(--mono);cursor:pointer}#fightgo:hover{background:#ffe48a}
@@ -143,8 +144,8 @@ html:not(.js) .js-only,html:not(.js) #flow{display:none}
   </div></div>
   <div class="tools js-only">
    <p class="keys" id="keys"><kbd>Arrows</kbd> walk, <kbd>Space</kbd> look, <kbd>Esc</kbd> close. Or click anything that lights up.</p>
-   <p class="keys touch">Tap a number, the monitor, the piano or the television.</p>
-   <div><button type="button" id="motion">Pause motion</button><button type="button" id="time">Evening</button></div>
+   <p class="keys touch">Tap a number, or the monitor, piano, television or record player.</p>
+   <div><button type="button" id="hush" hidden>Stop music</button><button type="button" id="motion">Pause motion</button><button type="button" id="time">Evening</button></div>
   </div>
  </section>
 </div>
@@ -168,7 +169,7 @@ const LEVELS = D.LEVELS;
 const PAD = 5;
 const BLOCKS = [[2, 38, 37, 130], [47, 69, 67, 89], [2, 139, 34, 195], [41, 157, 56, 177], [0, 14, 15, 34], [8, 0, 48, 17], [52, 0, 107, 21], [109, 0, 173, 28], [126, 32, 148, 47], [175, 0, 224, 29], [161, 88, 201, 126], [132, 100, 157, 125], [201, 79, 211, 89], [205, 52, 217, 64], [187, 155, 222, 191], [83, 171, 128, 194], [97, 128, 112, 143], [193, 130, 208, 142]];
 // [x, y, facing dx, dy, seat?] : where the figure stands to look at each object, and the seat it takes there
-const SPOTS = [null, [57, 98, -1, 0, [57, 79, -1, 0]], [181, 135, 0, -1, [181, 112, 0, 1]], [43, 113, -1, 0], [70, 30, 0, -1], [97, 30, 0, -1], [38, 27, 0, -1], [63, 167, -1, 0, [49, 167, -1, 0]], [157, 41, 0, -1], [193, 41, 0, -1], [25, 26, -1, 0], [180, 172, 1, 0], [98, 164, 0, 1], [114, 38, 0, -1], [62, 188, -1, 0], [104, 119, 0, 1]];
+const SPOTS = [null, [57, 98, -1, 0, [57, 79, -1, 0]], [181, 135, 0, -1, [181, 112, 0, 1]], [43, 113, -1, 0], [70, 30, 0, -1], [97, 30, 0, -1], [38, 27, 0, -1], [63, 167, -1, 0, [49, 167, -1, 0]], [157, 41, 0, -1], [180, 172, 1, 0], [25, 26, -1, 0], [193, 41, 0, -1], [98, 164, 0, 1], [114, 38, 0, -1], [62, 188, -1, 0], [104, 119, 0, 1]];
 const { W, H, ox, oy } = D, $ = (s) => document.querySelector(s), root = document.documentElement;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)'), dark = matchMedia('(prefers-color-scheme: dark)');
 const load = async (src) => { const i = new Image(); i.src = src; await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0); return g.getImageData(0, 0, c.width, c.height); };
@@ -261,6 +262,7 @@ function show(t, { focus = true, from = null, push = true, first = false } = {})
     if (narrow()) glide($('#body'), 'start'); // only now is the page long enough to scroll this far
   }, first); // a link straight to a section opens it without the fade
   if (push) address('#' + n.slug, !was);
+  if (t === D.ID.records) loadDeck();
   say(n.opens ? `${n.name}: ${n.opens}` : n.name); dirty = true;
   if (t === D.ID.cat) cat.look = now + 1600;
 }
@@ -362,6 +364,18 @@ for (const b of document.querySelectorAll('.pads button')) {
 }
 drawRing();
 
+// ---------- the record player ----------
+// Spotify's own player, fetched only when the record player is first opened. It stays put when the panel closes, so the music carries on.
+let deck = null, playing = false, spin = 0;
+const setPlaying = (p) => { if (p === playing) return; playing = p; $('#hush').hidden = !p; dirty = true; };
+function loadDeck() {
+  if (deck) return; deck = {}; const uri = 'spotify:playlist:' + D.playlist;
+  const plain = () => { if (deck.api || deck.plain) return; deck.plain = true; $('#deck').innerHTML = `<iframe src="https://open.spotify.com/embed/playlist/${D.playlist}" title="Spotify player" allow="autoplay; encrypted-media" loading="lazy"></iframe>`; }; // no word from the script: the ordinary player, though the record won't turn
+  window.onSpotifyIframeApiReady = (api) => { if (deck.plain) return; deck.api = true; const at = document.createElement('div'); $('#deck').append(at); api.createController(at, { uri, width: '100%', height: 352 }, (c) => { deck.player = c; c.addListener('playback_update', (e) => setPlaying(!e.data.isPaused)); }); };
+  const s = document.createElement('script'); s.src = 'https://open.spotify.com/embed/iframe-api/v1'; s.async = true; s.onerror = plain; document.head.append(s); setTimeout(plain, 6000);
+}
+$('#hush').addEventListener('click', () => { deck.player?.pause(); setPlaying(false); if (!opened) cv.focus({ preventScroll: true }); });
+
 // ---------- drawing ----------
 let time = dark.matches ? 'night' : 'day', forced = false;
 const setTime = (t) => { time = t; $('#time').textContent = t === 'day' ? 'Evening' : 'Daylight'; dirty = true; };
@@ -393,7 +407,10 @@ for (let i = 0; i < W * H; i++) {
   if (kind[i] === 3) { const x = sx + TV.at, z = TV.at - sy + sx / 2; tvPx.push([i, Math.floor(x - TV.a0), Math.floor(TV.z1 - z)]); }
   if (kind[i] >= 10) keyPx.push([i, kind[i] - 10]);
 }
+// the pixels of the record, each with its place on the disc
+const VINYL = []; for (let i = 0; i < W * H; i++) if (id[i] === D.ID.records) { const sx = i % W + 0.5 - ox, sy = Math.floor(i / W) + 0.5 - oy, x = sy + sx / 2 + 28 - 204, y = sy - sx / 2 + 28 - 171, d = Math.hypot(x, y), v = src.day[i]; if (d < 8.6 && d > 0.8 && (v & 255) < 215 && !((v & 255) > 120 && (v >> 8 & 255) > 120)) VINYL.push([i, Math.atan2(y, x), d]); }
 const TUNE = [0, 2, 4, 7, 9, 7, 4, 2, 1, 4, 6, 8, 11, 8, 6, 4]; // a plain run of keys, not a real piece
+const DECK = { mark: u32('#f0e5c8'), label: u32('#b0442c'), glint: u32('#8a8892'), groove: u32('#3a3940'), black: u32('#232228') };
 let tipFor = 0, tv = 3, ringLit = u32('#fffaf0'), ringDark = u32('#222226');
 function paint(t) {
   px.set(src[time].subarray(0, W * H));
@@ -402,6 +419,8 @@ function paint(t) {
   if (started) for (const [i, u, v] of monPx) px[i] = fpx[Math.min(83, v) * sim.nx + u];
   for (const [i, u, v] of tvPx) px[i] = bout.on ? ringPx[Math.min(91, (v * 92 / 26 | 0) + 1) * 160 + Math.min(159, (u * 160 / 34 | 0) + 2)] : tvCol(fightPixel(u, v, tv));
   if (me.seat && me.seatOf === D.ID.piano) { const n = moving ? TUNE[Math.floor(t / 320) % TUNE.length] : 7; for (const [i, q] of keyPx) if (q === n || q === (n + 4) % 15) px[i] = u32(q === n ? '#f0a13c' : '#6fb58e'); }
+  if (playing) for (const [i, a, d] of VINYL) { // 33 turns a minute, near enough, with two glints on the grooves and a mark on the label
+    const q = Math.abs(((a - spin) % Math.PI + Math.PI) % Math.PI - Math.PI / 2), far = Math.cos(a - spin) > 0.6; px[i] = d < 3 ? (far && d > 1.2 ? DECK.mark : DECK.label) : q < 0.3 ? DECK.glint : Math.floor(d) % 2 ? DECK.groove : DECK.black; }
   // the figure, tested against the room's own depth at every pixel
   const P = D.person, [X, Y] = me.seat ?? [me.x, me.y], fx = Math.round(X - Y + ox), fy = Math.round((X + Y) / 2 + oy);
   for (let j = -5; j <= 5; j++) for (let i = -9; i <= 11; i++) { const q = (fy + j) * W + fx + i; if (kind[q] === 1 && ((i - 1.5) / 9) ** 2 + (j / 4.4) ** 2 < 1) { const v = px[q]; px[q] = (0xff000000 | (((v >> 16 & 255) * 0.68) << 16) | (((v >> 8 & 255) * 0.62) << 8) | ((v & 255) * 0.62)) >>> 0; } }
@@ -442,6 +461,7 @@ function tick(t) {
   if (b !== near) { near = b; dirty = true; if (b && keys.size) say(`Near ${byId(b).name}. Press Space to look.`); }
   if (running && t - flowAt > 15) { flowAt = t; stepFlow(); }
   runBout(dt);
+  if (playing && moving) spin = t * 0.0035;
   if (moving) tv = Math.floor(t / 260) % FIGHT_FRAMES;
   if (dirty || me.walking || ((moving || running || bout.on) && t - drawn > 40) || cat.look > t - 100) { drawn = t; dirty = false; paint(t); }
 }

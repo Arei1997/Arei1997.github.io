@@ -13,7 +13,7 @@ export const SCREENS = {
   monitor: { axis: 'x', at: 15, a0: 47, a1: 103, z0: 37, z1: 61 }, // u runs from a1 to a0 (left to right as seen)
   tv: { axis: 'y', at: 25, a0: 116, a1: 150, z0: 27, z1: 53 },
 };
-export const ID = { monitor: 1, papers: 2, laptop: 3, drawers: 4, whiteboard: 5, bookshelf: 6, piano: 7, console: 8, car: 9, guitars: 10, records: 11, lego: 12, pokemon: 13, prints: 14, cat: 15 };
+export const ID = { monitor: 1, papers: 2, laptop: 3, drawers: 4, whiteboard: 5, bookshelf: 6, piano: 7, console: 8, records: 9, guitars: 10, car: 11, lego: 12, pokemon: 13, prints: 14, cat: 15 };
 
 const P = {
   wall: '#e4e2de', wallR: '#e9e7e3', panel: '#55555c', panelD: '#3f3f46', cut: '#1f1f23', cutTop: '#35353b', cutSide: '#33333a', chair: '#5a5a63',
@@ -484,7 +484,7 @@ export function buildRoom({ night = false, cat = {} } = {}) {
   s.obj('floorbooks', 0, () => { s.box(194, 131, 0, 207, 141, 3, mut[1]); s.at([200, 136, 3], rz(0.2), () => s.box(-6, -4.5, 0, 6, 4.5, 2.6, mut[3])); s.at([200, 136, 5.6], rz(-0.15), () => s.box(-5.4, -4, 0, 5.4, 4, 2.4, mut[0])); });
 
   // ---------- record player on its cabinet of records ----------
-  s.obj('records', ID.records, () => {
+  s.obj('records', ID.records, () => { // the page turns the record while music plays: see VINYL in page.html
     const x0 = 190, x1 = 220, y0 = 156, y1 = 190;
     s.box(x0, y0, 0, x1, y1, 2, P.pine); s.box(x0, y0, 21, x1, y1, 23, wood(P.pine, 1));
     s.box(x0, y0, 2, x0 + 2, y1, 21, P.pine); s.box(x0, y0, 2, x1, y0 + 2, 21, P.pine); s.box(x0, y1 - 2, 2, x1, y1, 21, wood(P.pine, 0)); s.box(x0, 172, 2, x1, 174, 21, P.pine);
