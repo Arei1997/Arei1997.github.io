@@ -22,8 +22,7 @@
 @font-face{font-family:'Spline Sans Mono';src:url({{mono}}) format('woff2');font-weight:400 600;font-display:swap}
 :root{--page:#f8f8f7;--ink:#1a1a1c;--muted:#5c5c60;--rule:rgba(26,26,28,0.16);--line:rgba(26,26,28,0.55);--accent:#b0202a;--btn:#222226;--on:#f5f5f2;--tag:#dfb3ae;
  --mono:'Spline Sans Mono',ui-monospace,Consolas,monospace;--sans:'Spline Sans',system-ui,sans-serif;color-scheme:light}
-@media (prefers-color-scheme:dark){:root:not([data-time=day]){--page:#121214;--ink:#ebebe8;--muted:#a5a5a8;--rule:rgba(235,235,232,0.16);--line:rgba(235,235,232,0.5);--accent:#ff8a85;--btn:#e9e7df;--on:#17171a;--tag:#a8625e;color-scheme:dark}}
-:root[data-time=night]{--page:#121214;--ink:#ebebe8;--muted:#a5a5a8;--rule:rgba(235,235,232,0.16);--line:rgba(235,235,232,0.5);--accent:#ff8a85;--btn:#e9e7df;--on:#17171a;--tag:#a8625e;color-scheme:dark}
+@media (prefers-color-scheme:dark){:root{--page:#121214;--ink:#ebebe8;--muted:#a5a5a8;--rule:rgba(235,235,232,0.16);--line:rgba(235,235,232,0.5);--accent:#ff8a85;--btn:#e9e7df;--on:#17171a;--tag:#a8625e;color-scheme:dark}}
 *{box-sizing:border-box}
 html{background:var(--page);scroll-padding-top:1rem}
 body{margin:0;color:var(--ink);background:var(--page);font:400 1rem/1.6 var(--sans);-webkit-font-smoothing:antialiased}
@@ -97,12 +96,9 @@ output{display:inline-block;min-width:3.2em;color:var(--muted)}
 .tag::after{content:"";position:absolute;left:50%;top:100%;margin-left:-4px;border:4px solid transparent;border-top-color:var(--btn);border-bottom:0}
 .tip{position:absolute;transform:translate(-50%,-100%);background:#1f1f23;color:#f3efdf;font:500 13px/1.3 var(--mono);padding:.4rem .6rem;border-radius:3px;white-space:nowrap;pointer-events:none;z-index:2}
 .tip small{display:block;font:400 12px/1.3 var(--mono);color:#dfb3ae}
-.tools{display:flex;gap:.6rem 1.25rem;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:.8rem 1.5rem 1.1rem;font:400 .8125rem/1.45 var(--mono);color:var(--muted)}
-.tools div{display:flex;gap:.6rem}
-.tools button{color:var(--ink)}
+.tools{position:absolute;right:1.5rem;bottom:1.1rem;display:flex;gap:.6rem}.tools button{color:var(--ink);background:var(--page)}
+.tools .unseen:not(:focus-visible){position:absolute;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap} /* the pause button shows only when reached with the keyboard */
 kbd{font:500 .78rem/1 var(--mono);border:1px solid var(--line);border-radius:3px;padding:.1rem .3rem;color:var(--ink)}
-.keys.touch{display:none}
-@media (max-width:900px) and (pointer:coarse){.tools .keys.touch{display:block;width:100%}}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 [hidden]{display:none!important}
 .js article{display:none;border:0;margin:0;padding:0}.js article.open{display:block}
@@ -119,12 +115,11 @@ html:not(.js) .js-only,html:not(.js) #flow{display:none}
  .js .reading .body{min-height:100vh;min-height:100svh} /* so that a short section can still reach the top */
  .wrap{display:flex;flex-direction:column}
  .panel{display:contents}.id{order:0;padding:1.25rem 1.1rem 1rem;border:0;width:100%}.stage{order:1;position:relative;height:auto;width:100%}.body{order:2;padding:1.25rem 1.1rem 6.5rem;width:100%}
- .view{padding:.5rem 0 0}.tools{padding:.6rem 1.1rem 1rem}.keys{display:none}
+ .view{padding:.5rem 0 0}.tools{position:relative;right:auto;bottom:auto;padding:.4rem 1.1rem 0}
  .cta{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;padding:.6rem 1.1rem calc(.6rem + env(safe-area-inset-bottom));background:var(--page);border-top:1px solid var(--rule)}
  .cta .btn{flex:1;justify-content:center}
  .tag{min-width:17px;height:17px;font-size:11px;line-height:17px;padding:0 3px}
 }
-@media (max-width:900px) and (pointer:fine){.keys{display:inline}}
 </style>
 </head>
 <body>
@@ -143,9 +138,7 @@ html:not(.js) .js-only,html:not(.js) #flow{display:none}
    <img class="n" src="{{nightStill}}" width="{{W}}" height="{{H}}" alt="The same study in the evening, lit by a floor lamp and the screens.">
   </div></div>
   <div class="tools js-only">
-   <p class="keys" id="keys"><kbd>Arrows</kbd> walk, <kbd>Space</kbd> look, <kbd>Esc</kbd> close. Or click anything that lights up.</p>
-   <p class="keys touch">Tap a number, or the monitor, piano, television or record player.</p>
-   <div><button type="button" id="hush" hidden>Stop music</button><button type="button" id="motion">Pause motion</button><button type="button" id="time">Evening</button></div>
+   <button type="button" id="hush" hidden>Stop music</button><button type="button" id="motion" class="unseen">Pause motion</button>
   </div>
  </section>
 </div>
@@ -183,7 +176,7 @@ const byId = (id) => names[id - 1];
 // ---------- canvas, tags, tip ----------
 const room = $('#room'), view = $('#view'), cv = document.createElement('canvas'), art = document.createElement('canvas');
 art.width = W; art.height = H; cv.tabIndex = 0; cv.id = 'cv';
-cv.setAttribute('role', 'application'); cv.setAttribute('aria-label', 'The room. Arrow keys walk, Space looks at the nearest object, Escape closes it. The six work objects are also links in the list.');
+cv.setAttribute('role', 'application'); cv.setAttribute('aria-label', 'The room. Arrow keys walk, Space looks at the nearest object, Escape closes it. Every section is also a link in the list.');
 room.append(cv);
 const ag = art.getContext('2d'), cg = cv.getContext('2d'), frame = ag.createImageData(W, H), px = new Uint32Array(frame.data.buffer);
 const T = new Int16Array(W * H), id = new Uint8Array(W * H), kind = new Uint8Array(W * H);
@@ -377,10 +370,8 @@ function loadDeck() {
 $('#hush').addEventListener('click', () => { deck.player?.pause(); setPlaying(false); if (!opened) cv.focus({ preventScroll: true }); });
 
 // ---------- drawing ----------
-let time = dark.matches ? 'night' : 'day', forced = false;
-const setTime = (t) => { time = t; $('#time').textContent = t === 'day' ? 'Evening' : 'Daylight'; dirty = true; };
-$('#time').addEventListener('click', () => { forced = true; setTime(time === 'day' ? 'night' : 'day'); root.dataset.time = time; });
-dark.addEventListener('change', () => { if (!forced) setTime(dark.matches ? 'night' : 'day'); });
+let time = dark.matches ? 'night' : 'day'; // follows the device's light or dark setting
+dark.addEventListener('change', () => { time = dark.matches ? 'night' : 'day'; dirty = true; });
 const setMoving = (m) => { moving = m; setRun(m); $('#motion').textContent = m ? 'Pause motion' : 'Start motion'; dirty = true; };
 $('#motion').addEventListener('click', () => setMoving(!moving)); reduce.addEventListener('change', () => setMoving(!reduce.matches));
 const src = { day: new Uint32Array(day.data.buffer), night: new Uint32Array(night.data.buffer) };
@@ -465,7 +456,7 @@ function tick(t) {
   if (moving) tv = Math.floor(t / 260) % FIGHT_FRAMES;
   if (dirty || me.walking || ((moving || running || bout.on) && t - drawn > 40) || cat.look > t - 100) { drawn = t; dirty = false; paint(t); }
 }
-setTime(time); setMoving(moving); fit(); addEventListener('resize', fit); new ResizeObserver(fit).observe(view);
+setMoving(moving); fit(); addEventListener('resize', fit); new ResizeObserver(fit).observe(view);
 drawFlow(); fg.putImageData(fimg, 0, 0);
 const first = names.find((q) => '#' + q.slug === location.hash);
 if (first) { [me.x, me.y] = SPOTS[first.id]; me.goal = first.id; show(first.id, { focus: false, push: false, first: true }); arrive(); }
