@@ -5,10 +5,10 @@
 const PANE = []; for (let i = 0; i < W * H; i++) if (kind[i] === 6 && (EDGE[i] & 3) < 2) { const sx = i % W + 0.5 - ox, sy = Math.floor(i / W) + 0.5 - oy, y = -7 - sx, z = -7 - sy - sx / 2; PANE.push([i, Math.floor(D.WINDOW.y1 - y), Math.floor(D.WINDOW.z1 - z)]); }
 const noise = (a, b = 0) => { const s = Math.sin(a * 127.1 + b * 311.7) * 43758.5453; return s - Math.floor(s); };
 const VIEWS = {
-  day: { sky: ['#8fc4dd', '#a9d3e2', '#c6e2e6', '#deebe4'], far: '#8fb594', near: '#6d9a76', cloud: '#f6f8f4' },
-  dusk: { sky: ['#4b4a7e', '#84578a', '#cf6f70', '#efa062', '#f7cd86'], far: '#5a4a6e', near: '#3a3452', cloud: '#e98f7c' },
-  night: { sky: ['#17243f', '#1f3154', '#2b4469', '#38567f'], far: '#1c2c40', near: '#141f2e', cloud: '#2d4263' },
-  rain: { sky: ['#1a222f', '#222c3b', '#2b3747', '#354253'], far: '#1a2430', near: '#121a24', cloud: '#2a3545' },
+  day: { sky: ['#8fc4dd', '#a9d3e2', '#c6e2e6', '#deebe4'], far: '#c4d8ea', near: '#eef4fb', cloud: '#ffffff' },
+  dusk: { sky: ['#4b4a7e', '#84578a', '#cf6f70', '#efa062', '#f7cd86'], far: '#9a6a98', near: '#c98db0', cloud: '#e98f7c' },
+  night: { sky: ['#17243f', '#1f3154', '#2b4469', '#38567f'], far: '#31476e', near: '#4a648f', cloud: '#2d4263' },
+  rain: { sky: ['#1a222f', '#222c3b', '#2b3747', '#354253'], far: '#33455c', near: '#4c6078', cloud: '#2a3545' },
 };
 const viewNow = new Uint32Array(PANE.length); let viewAt = -1, viewSky = '';
 function drawView(t) {
@@ -26,7 +26,7 @@ function drawView(t) {
       for (const [x0, y0, r, q] of [[8, 9, 5, 0.6], [44, 15, 4, 0.42], [70, 6, 6, 0.75]]) { const x = ((x0 + s * q) % 84) - 14, a = (u - x) / (r * 1.9), b = (v - y0) / (r * 0.55); if (a * a + b * b < 1 || ((u - x - r) / r) ** 2 + ((v - y0 + r * 0.35) / (r * 0.62)) ** 2 < 1) c = v > y0 + r * 0.2 && (u + v) % 2 ? sky[Math.min(sky.length - 1, 2)] : cloud; }
       if (want.sky === 'night' && Math.abs(v - Math.round(py0)) < 1 && Math.abs(u - Math.round(px0)) < 1) c = (n >> 3) % 2 ? 0xff5a62ff : 0xffe8e8e8;
     }
-    if (wet) { const q = noise(u, 5), y = (n * (2.4 + q * 1.4) + q * 90) % 60; if (q > 0.45 && v > y - 4 && v < y) c = 0xff9a8672; else if (noise(u * 2, v * 5) > 0.985) c = 0xffa8927c; }
+    if (wet) { const q = noise(u + Math.round(Math.sin(n * 0.05 + v * 0.2)), 5), y = (n * (0.5 + q * 0.5) + q * 190) % 60; if (q > 0.4 && Math.abs(v - Math.round(y)) < 1) c = 0xfffaf2e8; }
     viewNow[k] = c >>> 0;
   });
 }
@@ -145,7 +145,7 @@ function headlights(t) { // pop, pop, then a slow fade
 }
 const NEXT = { day: 'dusk', dusk: 'night', night: 'rain', rain: 'day' };
 const touch = {
-  sky() { want.sky = NEXT[want.sky]; want.lamp = [null, null]; relight(600); say({ day: 'Morning light', dusk: 'Sunset', night: 'Night', rain: 'A rainy night' }[want.sky]); },
+  sky() { want.sky = NEXT[want.sky]; want.lamp = [null, null]; relight(600); say({ day: 'Morning light', dusk: 'Sunset', night: 'Night', rain: 'A snowy night' }[want.sky]); },
   floor() { want.lamp[0] = !(goal().on[0] > 0.3); relight(140); }, desk() { want.lamp[1] = !(goal().on[1] > 0.3); relight(140); },
   car() { flash = now; dirty = true; }, acoustic() { strum(false); }, electric() { strum(true); }, cat: stroke,
 };

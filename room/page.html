@@ -92,14 +92,14 @@ output{display:inline-block;min-width:3.2em;color:var(--muted)}
 .pads{display:none;grid-template-columns:repeat(6,1fr);gap:.5rem;margin-top:.7rem}.pads button{min-height:54px;border:1.5px solid var(--line);border-radius:3px;background:none;color:var(--ink);font:500 .95rem/1 var(--mono);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;grid-column:span 2}.pads button:active{background:var(--btn);color:var(--on)}
 .pads button:nth-child(n+4){grid-column:span 3}
 @media (pointer:coarse){.pads{display:grid}.hands{display:none}}
-.stage{position:sticky;top:0;height:100vh;min-width:0;overflow:hidden;background:linear-gradient(#9dc9da,#dde8e2 38%,#a3b094 38%)}
-[data-sky=dusk] .stage{background:linear-gradient(#66507f,#f2bf80 38%,#5b4650 38%)}[data-sky=night] .stage{background:linear-gradient(#152340,#2d456c 38%,#1b2535 38%)}[data-sky=rain] .stage{background:linear-gradient(#1b2431,#2f3c4c 38%,#1c242c 38%)}
+.stage{position:sticky;top:0;height:100vh;min-width:0;overflow:hidden;background:linear-gradient(#6fbcee,#dcf1f0 38%,#dfe8f6 38%)}
+[data-sky=dusk] .stage{background:linear-gradient(#66507f,#f2bf80 38%,#a878a4 38%)}[data-sky=night] .stage{background:linear-gradient(#152340,#2d456c 38%,#35497a 38%)}[data-sky=rain] .stage{background:linear-gradient(#1b2431,#2f3c4c 38%,#34455e 38%)}
 .view{position:absolute;inset:0}
 .room{position:absolute;left:var(--rx,calc(var(--panel) + 1.5rem));top:var(--ry,8vh);width:var(--rw,calc(100vw - var(--panel) - 2rem));isolation:isolate;line-height:0}
 .room img,.room canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
 .room img.out{position:absolute;z-index:-1;left:{{outX}}%;top:{{outY}}%;width:{{outW}}%;max-width:none}
 #out,.rain{position:absolute;z-index:-1;pointer-events:none}.room #out{max-width:none;cursor:default}
-.rain{image-rendering:pixelated;opacity:0;transition:opacity .5s}.rain.on{opacity:1}.moving .rain.on{animation:rain .62s steps(16) infinite}@keyframes rain{to{transform:translateY(var(--fall))}}
+.rain{image-rendering:pixelated;opacity:0;transition:opacity .5s}.rain.on{opacity:1}.moving .rain.on{animation:rain 9.4s steps(160) infinite}.moving .rain.few{animation-duration:15s}@keyframes rain{to{transform:translate(var(--fall),var(--fall))}}
 #cv{height:100%;cursor:pointer;touch-action:manipulation}
 #cv:focus-visible{outline-offset:-2px}
 .room img.n{display:none}
@@ -126,6 +126,8 @@ html:not(.js) .js-only,html:not(.js) #flow{display:none}
 @media (max-width:1500px){.id,.body{padding-left:1.5rem;padding-right:1.5rem}}
 @media (max-width:1180px) and (min-width:901px){:root{--gap:.625rem}.id,.body{padding-left:1.15rem;padding-right:1.15rem}.row{grid-template-columns:4.3rem minmax(0,1fr);gap:0 .7rem}}
 @media (min-width:901px) and (max-height:820px){.id{padding-top:1.1rem;padding-bottom:1rem}.cta{margin-top:.8rem}.intro{padding-top:1.1rem}.ix{margin-top:1.2rem}.fold{padding-top:.58rem;padding-bottom:.62rem}}
+@media (min-width:901px) and (max-height:770px){.id{padding-top:.8rem;padding-bottom:.7rem}.id .cta{margin-top:.55rem}.intro{padding-top:.75rem}.intro p{font-size:.9375rem;line-height:1.45;margin-bottom:.4rem}.ix{margin-top:.6rem}.fold{padding-top:.4rem;padding-bottom:.4rem;min-height:0}}
+.id .role{text-wrap:balance}
 @media (max-width:900px){
  html{overflow-anchor:none;scroll-padding-top:4rem;scroll-padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))} /* the fixed bar must not cover what has focus */
  .wrap{display:grid;grid-template-columns:minmax(0,1fr)}

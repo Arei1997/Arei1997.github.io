@@ -9,8 +9,8 @@ for (let i = 0; i < OW * OH; i++) {
   const w = yard.data[i * 4], x = i % OW, y = i / OW | 0; nearer[i] = yard.data[i * 4 + 1] >> 7; deep[i] = yard.data[i * 4 + 1] & 127; if (y < O.CH && x < O.CW * 4) wagons[x / O.CW | 0][y * O.CW + x % O.CW] = yard.data[i * 4 + 2];
   if (w) { const p = panes[w - 1]; p.px.push(i); p.x0 = Math.min(p.x0, x); p.x1 = Math.max(p.x1, x); p.y0 = Math.min(p.y0, y); p.y1 = Math.max(p.y1, y); }
 }
-const ocv = document.createElement('canvas'), oart = document.createElement('canvas'), og = ocv.getContext('2d'), oag = oart.getContext('2d'), rainy = document.createElement('div');
-ocv.id = 'out'; ocv.ariaHidden = 'true'; rainy.className = 'rain'; room.append(ocv, rainy);
+const ocv = document.createElement('canvas'), oart = document.createElement('canvas'), og = ocv.getContext('2d'), oag = oart.getContext('2d'), rainy = document.createElement('div'), flurry = document.createElement('div');
+ocv.id = 'out'; ocv.ariaHidden = 'true'; rainy.className = 'rain'; flurry.className = 'rain few on'; room.append(ocv, flurry, rainy);
 const lane = { x: 0, y: 0, w: 1, h: 1, k: 1, cols: null, rows: null, img: null, px: null }, odye = new Uint32Array(256);
 let osky = '', ofade = null;
 
@@ -21,7 +21,7 @@ function outFit(S, css) { // cut out the part of the picture that the window sho
   lane.cols = Int32Array.from({ length: lane.w }, (_, i) => turn(x + i, OW)); lane.rows = Int32Array.from({ length: lane.h }, (_, j) => { const v = y + j; return v < 0 ? ((v % 4) + 4) % 4 : v < OH ? v : OH - 1 - (v - OH) % 24; });
   oart.width = lane.w; oart.height = lane.h; ocv.width = lane.w * lane.k; ocv.height = lane.h * lane.k; og.imageSmoothingEnabled = false; lane.img = oag.createImageData(lane.w, lane.h); lane.px = new Uint32Array(lane.img.data.buffer);
   Object.assign(ocv.style, { left: (x - OX) * css + 'px', top: (y - OY) * css + 'px', width: lane.w * css + 'px', height: lane.h * css + 'px', imageRendering: lane.k === 1 ? 'pixelated' : 'auto' });
-  Object.assign(rainy.style, { left: (x - OX) * css + 'px', top: (y - OY - 64) * css + 'px', width: lane.w * css + 'px', height: (lane.h + 64) * css + 'px', backgroundSize: 64 * css + 'px' }); rainy.style.setProperty('--fall', 64 * css + 'px');
+for (const el of [rainy, flurry]) { Object.assign(el.style, { left: (x - OX - 160) * css + 'px', top: (y - OY - 160) * css + 'px', width: (lane.w + 160) * css + 'px', height: (lane.h + 160) * css + 'px', backgroundSize: 160 * css + 'px' }); el.style.setProperty('--fall', 160 * css + 'px'); }
   outAll();
 }
 // ---------- what moves ----------
@@ -107,6 +107,8 @@ function streetStep(t) {
   else if (t - beat.car > 32) { const was = carBox(), n = Math.min(4, Math.round((t - Math.max(auto.t, beat.car)) * 0.07 / 2)) * 2 || 2; beat.car = t; auto.y += n * auto.way; const is = carBox(), end = auto.way > 0 ? auto.y > 560 : auto.y < -420; if (end) { auto.on = false; auto.next = t + 5000 + Math.random() * 9000; }
     outPart({ x: Math.min(is.x, was.x), y: Math.min(is.y, was.y), w: is.w + Math.abs(is.sx - was.sx), h: is.h + Math.abs(is.sy - was.sy) }); }
 }
-{ // a tile of rain, which slides down for ever without any help from here
-  const c = document.createElement('canvas'), g = c.getContext('2d'); c.width = c.height = 64; for (let i = 0; i < 26; i++) { const x = noise(i, 2) * 64 | 0, y = noise(i, 7) * 64 | 0, n = 3 + noise(i, 4) * 4 | 0; g.fillStyle = `rgba(150,176,204,${0.16 + noise(i, 5) * 0.22})`; for (let k = 0; k < n; k++) g.fillRect(x, (y + k) % 64, 1, 1); } rainy.style.backgroundImage = `url(${c.toDataURL()})`;
+for (const [el, count, seed] of [[rainy, 130, 2], [flurry, 26, 40]]) { // tiles of snow, which slide down for ever without any help from here
+  const c = document.createElement('canvas'), g = c.getContext('2d'), n = 160; c.width = c.height = n;
+  for (let i = 0; i < count; i++) { const x = noise(i, seed) * n | 0, y = noise(i, seed + 5) * n | 0, big = noise(i, seed + 9) > 0.62; g.fillStyle = `rgba(250,252,255,${0.55 + noise(i, seed + 3) * 0.4})`; g.fillRect(x, y, big ? 2 : 1, big ? 2 : 1); }
+  el.style.backgroundImage = `url(${c.toDataURL()})`;
 }
