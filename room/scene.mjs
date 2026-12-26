@@ -16,7 +16,7 @@ export const SCREENS = {
 export const ID = { monitor: 1, papers: 2, laptop: 3, drawers: 4, whiteboard: 5, bookshelf: 6, piano: 7, console: 8, car: 9, guitars: 10, records: 11, lego: 12, pokemon: 13, prints: 14, cat: 15 };
 
 const P = {
-  wall: '#ecdfc0', wallR: '#efe3c6', green: '#4d7a5e', greenD: '#3c6650', cut: '#1d4a37', cutTop: '#2a5d47',
+  wall: '#e4e2de', wallR: '#e9e7e3', panel: '#55555c', panelD: '#3f3f46', cut: '#1f1f23', cutTop: '#35353b', cutSide: '#33333a', chair: '#5a5a63',
   oak: ['#c98d4f', '#c08446', '#d0965a', '#b97c42', '#c78a50'],
   walnut: '#7a4a30', walnutD: '#5f3724', pine: '#d3a469', white: '#f3efe2', black: '#2d2c33', steel: '#8f959c',
   brick: '#b0442c', buff: '#dcbc86', cream: '#f0e5c8', leaf: '#4f8f4c', leaf2: '#3b7544', terra: '#c06a42', navy: '#35506f', teal: '#3b8187',
@@ -56,12 +56,12 @@ export function buildRoom({ night = false, cat = {} } = {}) {
 
   // ---------- shell ----------
   s.obj('floor', 0, () => {
-    s.box(0, 0, -11, RW, RD, 0, (l, n) => (n[2] > 0.5 ? herringbone(l[0], l[1]) : { c: n[0] > 0.5 ? '#2a6a52' : P.cut, v: l[2] > -2 ? 0.25 : 0 }), { ...shell, kind: (l, n) => (n[2] > 0.5 ? 1 : 0) });
+    s.box(0, 0, -11, RW, RD, 0, (l, n) => (n[2] > 0.5 ? herringbone(l[0], l[1]) : { c: n[0] > 0.5 ? P.cutSide : P.cut, v: l[2] > -2 ? 0.25 : 0 }), { ...shell, kind: (l, n) => (n[2] > 0.5 ? 1 : 0) });
   });
   const panel = (a, z, c, lift) => {
-    if (z < 6) return { c: P.green, v: z > 5 ? 0.14 : 0.03 };
-    if (z < 33) return { c: P.green, v: ((a % 9) + 9) % 9 < 1 ? -0.16 : 0 };
-    if (z < 36) return { c: P.green, v: z > 35 ? 0.2 : 0.06 };
+    if (z < 6) return { c: P.panel, v: z > 5 ? 0.14 : 0.03 };
+    if (z < 33) return { c: P.panel, v: ((a % 9) + 9) % 9 < 1 ? -0.16 : 0 };
+    if (z < 36) return { c: P.panel, v: z > 35 ? 0.2 : 0.06 };
     return { c, v: lift + (z < 37 ? -0.1 : 0) };
   };
   s.obj('walls', 0, () => {
@@ -72,7 +72,7 @@ export function buildRoom({ night = false, cat = {} } = {}) {
     s.box(-TH, -TH, z1, 0, RD, RH, mat, shell);
     s.box(-TH, -TH, z0, 0, y0, z1, mat, shell);
     s.box(-TH, y1, z0, 0, RD, z1, mat, shell);
-    s.box(0, -TH, -11, RW, 0, RH, (l, n) => (n[1] > 0.5 ? panel(l[0], l[2], P.wallR, 0.17) : { c: n[2] > 0.5 ? P.cutTop : '#2a6a52', v: 0.05 }), shell);
+    s.box(0, -TH, -11, RW, 0, RH, (l, n) => (n[1] > 0.5 ? panel(l[0], l[2], P.wallR, 0.17) : { c: n[2] > 0.5 ? P.cutTop : P.cutSide, v: 0.05 }), shell);
   });
   s.obj('window', 0, () => {
     const { y0, y1, z0, z1 } = WINDOW, my = (y0 + y1) / 2, mz = z0 + 27;
@@ -94,15 +94,15 @@ export function buildRoom({ night = false, cat = {} } = {}) {
   s.obj('rug', 0, () => {
     const x0 = 66, x1 = 172, y0 = 66, y1 = 160;
     s.box(x0, y0, 0, x1, y1, 1, (l, n) => {
-      if (n[2] < 0.5) return P.brick;
+      if (n[2] < 0.5) return '#2f2f35';
       const u = l[0] - x0, v = l[1] - y0, e = Math.min(u, x1 - x0 - u, v, y1 - y0 - v);
-      if (e < 2) return '#8d3324';
+      if (e < 2) return '#1c1c20';
       if (e < 4) return P.cream;
-      if (e < 10) return { c: F((u + v) / 4) % 2 ? P.navy : '#94382a' };
+      if (e < 10) return { c: F((u + v) / 4) % 2 ? '#a3262c' : '#26262b' };
       if (e < 12) return P.cream;
       const a = Math.abs(u - 53), b = Math.abs(v - 47), d = a + b * 1.05; // a medallion, with a small star in each corner
       const star = Math.abs(a - 32) + Math.abs(b - 27);
-      const c = d < 5 ? P.cream : d < 11 ? P.navy : d < 13 ? P.cream : d < 24 ? '#8d3324' : d < 26 ? P.cream : d < 34 ? P.navy : d < 36 ? '#d98a5a' : star < 2 ? P.cream : star < 6 ? P.navy : star < 7.5 ? '#d98a5a' : P.brick;
+      const c = d < 5 ? P.cream : d < 11 ? '#a3262c' : d < 13 ? P.cream : d < 24 ? '#1c1c20' : d < 26 ? P.cream : d < 34 ? '#a3262c' : d < 36 ? '#cfcac0' : star < 2 ? P.cream : star < 6 ? '#a3262c' : star < 7.5 ? '#cfcac0' : '#2f2f35';
       return { c, v: (hash(F(u), F(v)) - 0.5) * 0.05 };
     }, { kind: 1, solid: false });
     for (let v = y0; v < y1; v += 3) { s.box(x0 - 3, v, 0, x0, v + 1, 0.5, P.cream, { kind: 1, solid: false }); s.box(x1, v, 0, x1 + 3, v + 1, 0.5, P.cream, { kind: 1, solid: false }); }
@@ -150,16 +150,16 @@ export function buildRoom({ night = false, cat = {} } = {}) {
     s.ell(31, 100, 32.5, 0.8, 1.6, 1.7, P.brick);
   });
   s.obj('desklamp', 0, () => {
-    s.cyl(9, 124, 30, 4, 4, 1.5, P.greenD);
-    s.rod([9, 124, 31], [6, 127, 50], 0.8, P.greenD, { ends: 1 }); s.rod([6, 127, 50], [15, 120, 67], 0.8, P.greenD, { ends: 1 });
-    s.cyl(17, 118, 60, 5.5, 2.2, 7, (l, n) => (n[2] < -0.5 ? { c: '#ffe9ac', e: 1.1 } : { c: P.greenD, v: night ? 0.35 : 0.1 }));
+    s.cyl(9, 124, 30, 4, 4, 1.5, P.panelD);
+    s.rod([9, 124, 31], [6, 127, 50], 0.8, P.panelD, { ends: 1 }); s.rod([6, 127, 50], [15, 120, 67], 0.8, P.panelD, { ends: 1 });
+    s.cyl(17, 118, 60, 5.5, 2.2, 7, (l, n) => (n[2] < -0.5 ? { c: '#ffe9ac', e: 1.1 } : { c: P.panelD, v: night ? 0.35 : 0.1 }));
   });
   s.obj('chair', 0, () => {
     const cx = 57, cy = 79;
     for (let i = 0; i < 5; i++) { const a = i * 1.2566 + 0.5; s.rod([cx, cy, 4], [cx + 9 * Math.cos(a), cy + 9 * Math.sin(a), 2], 1, P.black); s.ell(cx + 9.5 * Math.cos(a), cy + 9.5 * Math.sin(a), 1.5, 1.6, 1.6, 1.6, '#1f1f25'); }
     s.cyl(cx, cy, 4, 1.2, 1.2, 12, P.steel);
-    s.box(cx - 10, cy - 10, 16, cx + 9, cy + 10, 20, P.teal);
-    s.at([cx + 8, cy, 18], ry(0.14), () => { s.box(0, -1.5, 0, 1.5, 1.5, 10, P.black); s.box(0, -9, 8, 3, 9, 29, (l, n) => ({ c: P.teal, v: n[0] > 0.5 && (Math.abs(l[1]) > 7.5 || l[2] < 10 || l[2] > 27) ? -0.09 : 0 })); });
+    s.box(cx - 10, cy - 10, 16, cx + 9, cy + 10, 20, P.chair);
+    s.at([cx + 8, cy, 18], ry(0.14), () => { s.box(0, -1.5, 0, 1.5, 1.5, 10, P.black); s.box(0, -9, 8, 3, 9, 29, (l, n) => ({ c: P.chair, v: n[0] > 0.5 && (Math.abs(l[1]) > 7.5 || l[2] < 10 || l[2] > 27) ? -0.09 : 0 })); });
   });
 
   // ---------- piano ----------
@@ -197,7 +197,7 @@ export function buildRoom({ night = false, cat = {} } = {}) {
   s.obj('metronome', 0, () => s.prism([10, 184, 48.5], basis([0, 1, 0], [0, 0, 1], [1, 0, 0]), [[-4, 0], [4, 0], [2, 12], [-2, 12]], 5, (l, n) => (n[2] > 0.5 && Math.abs(l[0] - (l[1] - 1) * 0.12) < 0.6 && l[1] > 1 ? '#e8d9a8' : P.walnutD)));
   s.obj('stool', 0, () => {
     for (const [x, y] of [[42, 158], [53, 158], [42, 174], [53, 174]]) s.box(x, y, 0, x + 2, y + 2, 15, P.walnutD);
-    s.box(41, 157, 15, 56, 177, 17, P.walnutD); s.box(41.5, 157.5, 17, 55.5, 176.5, 20, (l, n) => ({ c: P.greenD, v: n[2] > 0.5 && (Math.abs(l[1] - 162) < 0.6 || Math.abs(l[1] - 172) < 0.6) ? -0.1 : 0.05 }));
+    s.box(41, 157, 15, 56, 177, 17, P.walnutD); s.box(41.5, 157.5, 17, 55.5, 176.5, 20, (l, n) => ({ c: P.panelD, v: n[2] > 0.5 && (Math.abs(l[1] - 162) < 0.6 || Math.abs(l[1] - 172) < 0.6) ? -0.1 : 0.05 }));
   });
 
   const r = rng(11);
@@ -305,7 +305,7 @@ export function buildRoom({ night = false, cat = {} } = {}) {
     s.box(39, 3, 4, 46, 13, 7, mut[2]); s.box(39, 4, 7, 45, 13, 9.5, mut[3]); s.box(40, 4, 9.5, 46, 12, 12, mut[0]);
     s.box(33, 3, 25, 46, 12, 27.5, mut[8]); s.box(33, 3, 27.5, 45, 11, 30.5, mut[7]); s.ell(39, 7, 33.5, 3, 3, 3.2, P.buff);
     s.cyl(14, 8, 45, 2.4, 3.6, 6, P.terra); s.ell(14, 8, 54, 4, 4, 4.5, P.leaf2);
-    s.box(36, 4, 64, 46, 5.5, 75, (l, n) => (n[1] > 0.5 && l[0] > 37.4 && l[0] < 44.6 && l[2] > 65.4 && l[2] < 73.6 ? { c: l[2] < 68 + (l[0] - 38) * 0.4 ? P.greenD : '#dfe6da' } : P.pine));
+    s.box(36, 4, 64, 46, 5.5, 75, (l, n) => (n[1] > 0.5 && l[0] > 37.4 && l[0] < 44.6 && l[2] > 65.4 && l[2] < 73.6 ? { c: l[2] < 68 + (l[0] - 38) * 0.4 ? P.panelD : '#dfe6da' } : P.pine));
     s.cyl(17, 8, 83, 3, 2, 1.5, P.walnutD); s.ell(17, 8, 90, 4.6, 4.6, 5.4, (l) => ({ c: Math.sin(l[0] * 1.1 + 1) + Math.sin(l[2] * 0.9) + Math.sin((l[1] + l[0]) * 0.7) > 0.6 ? '#7fa35e' : '#4f86a3' }));
   });
   s.obj('shelftop', 0, () => s.box(12, 3, 102, 30, 13, 110, (l, n) => ({ c: '#b98a55', v: n[1] > 0.5 && Math.abs(l[0] - 21) < 3 && l[2] > 105 && l[2] < 107.5 ? -0.4 : 0 })));
@@ -450,7 +450,7 @@ export function buildRoom({ night = false, cat = {} } = {}) {
   s.obj('car', ID.car, () => supra(s, 178, 6, 31.4));
   // ---------- reading corner: armchair, lamp, table with the paper ----------
   s.obj('armchair', 0, () => {
-    const x0 = 162, x1 = 200, y0 = 88, y1 = 124, c = '#3f7256', c2 = '#4b8465';
+    const x0 = 162, x1 = 200, y0 = 88, y1 = 124, c = '#a3262c', c2 = '#b5353a';
     for (const x of [x0 + 2, x1 - 5]) for (const y of [y0 + 2, y1 - 5]) s.box(x, y, 0, x + 3, y + 3, 4, P.walnutD);
     s.box(x0 + 1, y0 + 2, 4, x1 - 1, y1, 14, c);
     s.box(x0 + 7, y0 + 9, 14, x1 - 7, y1 + 1.5, 20, (l, n) => ({ c: c2, v: n[2] > 0.5 ? 0.04 : F(l[2]) === 14 ? -0.15 : 0 }));
