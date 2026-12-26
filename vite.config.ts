@@ -8,7 +8,18 @@ const escapeAttr = (s: string) =>
 export default defineConfig({
   // BASE_PATH is only needed when serving from a sub-path, e.g. "/portfolio/".
   base: process.env.BASE_PATH ?? '/',
+  // The home page is the room: public/index.html, written by room/build.mjs. Vite builds the text version at /cv/.
+  build: { rollupOptions: { input: 'cv/index.html' } },
   plugins: [
+    {
+      name: 'room-at-home',
+      configureServer(server) {
+        server.middlewares.use((req, _res, next) => {
+          if (req.url === '/' || req.url?.startsWith('/?')) req.url = '/index.html';
+          next();
+        });
+      },
+    },
     {
       // Fills {{name}}, {{role}} etc. in index.html from src/content.ts so SEO tags stay in sync.
       name: 'profile-meta',

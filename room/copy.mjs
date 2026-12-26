@@ -1,6 +1,6 @@
 // Every fact below comes from src/content.ts or from what Arei listed. The Supra, guitars, record player, LEGO, Pokémon, prints and cat are decoration: they open nothing.
 import { profile, experience, education, research, projects, skills } from '../src/content.ts';
-const site = profile.siteUrl, P = (t) => projects.find((p) => p.title === t);
+const site = profile.siteUrl, text = site + '/cv/', P = (t) => projects.find((p) => p.title === t);
 const esc = (s) => s.replace(/&(?!\w+;)/g, '&amp;').replace(/</g, '&lt;');
 const a = (href, label) => `<a href="${href}"${/^https?:/.test(href) ? ' target="_blank" rel="noopener"' : ''}>${label}</a>`;
 const tech = (t) => (t ? `<p class="tech">${t.map(esc).join(', ')}</p>` : '');
@@ -24,7 +24,7 @@ const sections = [
     <p>${esc(paper.summary)}</p>
     <p class="actions">${a(site + paper.pdf, 'Read the PDF')} ${a(paper.links[0].href, paper.links[0].label)}</p>
     <details><summary>Abstract</summary><p>${paper.abstractHtml}</p></details>
-    <p class="note">All 40 pages can also be read ${a(site + '/#research', 'on the main page')}.</p>
+    <p class="note">All 40 pages can also be read ${a(text + '#research', 'on the text version of this site')}.</p>
     <section><h3>Live flow simulation</h3><p>The set-up from my undergraduate thesis: flow past a cylinder with a hinged tail. ${a('#simulation', 'Run it here')}.</p></section>`],
   ['projects', 4, 'Projects', '', projects.map((p) => project(p)).join('')],
   ['skills', 6, 'Skills', '', `<dl>${skills.map((g) => `<dt>${esc(g.name)}</dt><dd>${g.items.map(esc).join(', ')}</dd>`).join('')}</dl><section><h3>Certifications</h3><p>${esc(profile.facts.find((f) => f.label === 'Certifications').value)}</p></section>`],
@@ -35,7 +35,7 @@ const extras = [
     <div class="figbar js-only"><button type="button" id="flowrun">Pause the flow</button><label for="tail">Tail angle <output id="tailout">free</output></label><input id="tail" type="range" min="-45" max="45" step="1" value="0"><button type="button" id="tailfree" aria-pressed="true">Let it swing</button></div>
     <p class="read js-only">Drag coefficient <b id="cd">not running</b> <span id="ft"></span></p><noscript><p class="note">The picture of the room shows one computed frame. The live version needs JavaScript.</p></noscript></div>
     <p>The set-up from my undergraduate thesis: flow past a cylinder with a hinged tail, at a Reynolds number of 150. Move the tail and watch the drag change.</p>
-    <p class="note">This is a real lattice Boltzmann solver running in the page. Here you move the tail yourself; in ${a(site + '/#figure-1', 'Figure 1 on the main page')} an agent learns to do it, on a finer grid.</p>
+    <p class="note">This is a real lattice Boltzmann solver running in the page. Here you move the tail yourself; in ${a(text + '#figure-1', 'Figure 1 on the text version')} an agent learns to do it, on a finer grid.</p>
     ${project(P('Deep RL for Active Flow Control'))}`],
   ['piano', 7, 'Piano', 'Piano Teacher', `<p>${esc(interest('Music'))}</p>${project(P('Piano Teacher'))}`],
   ['console', 8, 'PS1 and NES', 'Play a round', `
@@ -49,4 +49,5 @@ export const articles = [...sections.map((s, i) => article(s, i + 1)), ...extras
 export const index = `<nav aria-label="Sections"><ol class="ix">${sections.map(([slug, id, name], i) => `<li><a href="#${slug}" data-id="${id}"><span class="n">${i + 1}</span><span class="o">${name}</span></a></li>`).join('')}</ol>
 <ul class="also"><li><a href="#piano" data-id="7">Piano</a></li><li><a href="#console" data-id="8">Fighting game on the television</a></li></ul></nav>`; // .also shows only when focused: the piano and the game can otherwise only be reached through the picture
 export const intro = profile.introHtml.map((p) => `<p>${relink(p).replace('In the figure below, an agent learns to cut drag in the set-up from', 'The monitor on the desk shows the flow from')}</p>`).join('');
-export const header = `<h1>${profile.name}</h1><p class="role">${esc(profile.role)}</p><p class="cta">${`<a class="btn" href="${cv}" download="${profile.cvName}">Download CV</a>`} <a class="btn line" href="${mail}">Email me</a></p><p class="addr"><a href="${mail}">${profile.email}</a> ${profile.links.map((l) => a(l.href, l.label)).join(' ')}</p>`;
+export const head = { title: `${profile.name} — ${profile.role}`, tagline: esc(profile.tagline).replace(/"/g, '&quot;'), name: profile.name, site };
+export const header = `<h1>${profile.name}</h1><p class="role">${esc(profile.role)}</p><p class="cta">${`<a class="btn" href="${cv}" download="${profile.cvName}">Download CV</a>`} <a class="btn line" href="${mail}">Email me</a></p><p class="addr">${profile.links.map((l) => a(l.href, l.label)).join(' ')}</p>`;

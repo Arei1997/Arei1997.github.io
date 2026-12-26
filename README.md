@@ -1,6 +1,6 @@
 # Portfolio
 
-The page is rendered to static HTML at build time from `src/content.ts`, so it reads fine without JavaScript. The scripts run the figure and highlight the current section in the nav. No framework and no runtime dependencies: TypeScript and Canvas, bundled with Vite.
+The text version of the site (`/cv/`) is rendered to static HTML at build time from `src/content.ts`, so it reads fine without JavaScript. The scripts run the figure and highlight the current section in the nav. No framework and no runtime dependencies: TypeScript and Canvas, bundled with Vite.
 
 ## Develop
 
@@ -21,11 +21,13 @@ The Research section shows each paper as scrollable page images. To add or updat
 
 ## The room
 
-[`/room/`](https://arei1997.github.io/room/) is a pixel-art room you can walk around, with the CV beside it and a small fighting game on the television. Its source is in `room/`, and it takes its copy from `src/content.ts`. After changing either, rebuild it and commit the result (Node 22.18 or later):
+The home page is a pixel-art room you can walk around, with the CV beside it and a small fighting game on the television. Its source is in `room/`, and it takes its copy from `src/content.ts`. After changing either, rebuild it and commit the result (Node 22.18 or later):
 
 ```bash
-node room/build.mjs   # writes public/room/index.html
+node room/build.mjs   # writes public/index.html
 ```
+
+The text version, with the paper reader and Figure 1, is at [`/cv/`](https://arei1997.github.io/cv/). It is `cv/index.html`, rendered from the same copy. `/room/`, the room's old address, forwards to the home page.
 
 ## Deploy
 

@@ -1,4 +1,4 @@
-// node build.mjs : draws the room, reads the copy from src/content.ts and writes ../public/room/index.html (one file, no dependencies).
+// node build.mjs : draws the room, reads the copy from src/content.ts and writes ../public/index.html, the home page (one file, no dependencies).
 import fs from 'node:fs'; import os from 'node:os'; import path from 'node:path'; import v8 from 'node:v8'; import { createHash } from 'node:crypto';
 import { stripTypeScriptTypes } from 'node:module';
 import { render, pngRGB, pngPal, ramp, LEVELS } from './engine.mjs';
@@ -6,7 +6,7 @@ import { buildRoom, VIEW, SCREENS, ID, RW, RD } from './scene.mjs';
 import { day, night } from './paint.mjs';
 import { sheet, FW, FH, FOX, FOY, MATS } from './person.mjs';
 import { OPT, frame } from './flow.mjs';
-import { articles, index, intro, header } from './copy.mjs';
+import { articles, index, intro, header, head } from './copy.mjs';
 
 const uri = (b, t = 'image/png') => `data:${t};base64,${b.toString('base64')}`;
 const file = (n) => fs.readFileSync(new URL(n, import.meta.url));
@@ -44,8 +44,8 @@ const out = fs.readFileSync(new URL('./page.html', import.meta.url), 'utf8')
   .replace(/\{\{(\w+)\}\}/g, (_, k) => ({
     news: uri(file('news.woff2'), 'font/woff2'), newsi: uri(file('newsi.woff2'), 'font/woff2'), mono: uri(file('mono.woff2'), 'font/woff2'),
     day: img.day, night: img.night, dayStill: img.dayStill, nightStill: img.nightStill, meta: img.meta, sheet: uri(pngRGB(sh.W, sh.H, sh.d)), wake: uri(pngRGB(frame().nx, frame().ny, new Uint8Array(frame().s))),
-    header, index, intro, articles, data: JSON.stringify(data), lbm: 'const TailedCylinderFlow = (() => {\n' + strip('../src/lbm.ts') + '\nreturn TailedCylinderFlow;\n})();', fight: strip('./fight.js'), game: 'const RING = (() => {\n' + strip('./game.js') + '\nreturn { GW, GH, newFight, startFight, stepFight, drawFight };\n})();', ramp: 'const ramps = new Map();\nconst hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));\n' + ramp.toString(),
+    ...head, header, index, intro, articles, data: JSON.stringify(data), lbm: 'const TailedCylinderFlow = (() => {\n' + strip('../src/lbm.ts') + '\nreturn TailedCylinderFlow;\n})();', fight: strip('./fight.js'), game: 'const RING = (() => {\n' + strip('./game.js') + '\nreturn { GW, GH, newFight, startFight, stepFight, drawFight };\n})();', ramp: 'const ramps = new Map();\nconst hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));\n' + ramp.toString(),
     W, H,
   })[k] ?? (() => { throw new Error('no value for ' + k); })());
-fs.writeFileSync(new URL('../public/room/index.html', import.meta.url), out);
-console.log('room.html', (out.length / 1024).toFixed(0) + ' KB', 'cat', x0, y0, cw, ch, Object.entries(img).map(([k, v]) => k + ' ' + (v.length / 1024).toFixed(0)).join(', '));
+fs.writeFileSync(new URL('../public/index.html', import.meta.url), out);
+console.log('public/index.html', (out.length / 1024).toFixed(0) + ' KB', 'cat', x0, y0, cw, ch, Object.entries(img).map(([k, v]) => k + ' ' + (v.length / 1024).toFixed(0)).join(', '));
