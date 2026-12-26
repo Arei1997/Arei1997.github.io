@@ -164,7 +164,7 @@ function toyAt(x, y, R) {
 // ---------- the lights come on ----------
 let opening = null, screens = [1, 1]; // the monitor and the television, off until their turn
 function enter() {
-  const g = goal(); opening = { t: now, g, done: -1 }; Object.assign(mix, g, { a: g.a * 0.5, s: 0, on: [0, 0, 0, 0] }); screens = [0, 0]; clean(); light(SOLID); me.dir = 3; plan.wave = 0;
+  const g = goal(); outTo(want.sky, 0); opening = { t: now, g, done: -1 }; Object.assign(mix, g, { a: g.a * 0.5, s: 0, on: [0, 0, 0, 0] }); screens = [0, 0]; clean(); light(SOLID); me.dir = 3; plan.wave = 0;
 }
 function openStep() {
   const q = now - opening.t, n = Math.floor(q / 45); if (n === opening.done) return; opening.done = n; const g = opening.g, up = (t0, ms) => Math.max(0, Math.min(1, (q - t0) / ms)), tube = (t0) => (q < t0 ? 0 : q < t0 + 60 ? 0.7 : q < t0 + 120 ? 0.15 : 1);
@@ -178,6 +178,6 @@ function lifeStep(dt) {
   if (opening) { if (moving) openStep(); else { opening = null; screens = [1, 1]; relight(0); me.dir = 7; } }
   else if (fade) { const n = Math.min(1, (now - fade.t) / fade.ms), k = Math.floor(n * 9); if (k !== fade.done) { fade.done = k; for (const p in mix) mix[p] = lerp(fade.from[p], fade.to[p], k / 9); clean(); light(SOLID); dirty = true; } if (n === 1) fade = null; }
   else if (moving && !bout.on && tv !== tubeAt) { tubeAt = tv; const was = mix.on[3]; mix.on[3] = was * TUBE[tv]; light(TVLIT); mix.on[3] = was; } // the television plays on the floor
-  catStep(dt); planStep();
+  catStep(dt); planStep(); streetStep(now);
   if (plan.at === 7 && moving && now > (plan.note ?? 0)) { plan.note = now + 1300; spark('note', 26 - 168 + (Math.random() - 0.5) * 26, 70); }
 }

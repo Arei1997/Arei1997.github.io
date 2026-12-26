@@ -20,9 +20,9 @@
 <style>
 @font-face{font-family:'Spline Sans';src:url({{sans}}) format('woff2');font-weight:400 600;font-display:swap}
 @font-face{font-family:'Spline Sans Mono';src:url({{mono}}) format('woff2');font-weight:400 600;font-display:swap}
-:root{--page:#f8f8f7;--ink:#1a1a1c;--muted:#5c5c60;--rule:rgba(26,26,28,0.16);--line:rgba(26,26,28,0.55);--accent:#b0202a;--btn:#222226;--on:#f5f5f2;--tag:#dfb3ae;
+:root{--page:#f8f8f7;--ink:#1a1a1c;--muted:#5c5c60;--rule:rgba(26,26,28,0.16);--line:rgba(26,26,28,0.55);--accent:#b0202a;--btn:#222226;--on:#f5f5f2;--tag:#dfb3ae;--cut:#1f1f23;
  --mono:'Spline Sans Mono',ui-monospace,Consolas,monospace;--sans:'Spline Sans',system-ui,sans-serif;color-scheme:light}
-@media (prefers-color-scheme:dark){:root{--page:#121214;--ink:#ebebe8;--muted:#a5a5a8;--rule:rgba(235,235,232,0.16);--line:rgba(235,235,232,0.5);--accent:#ff8a85;--btn:#e9e7df;--on:#17171a;--tag:#a8625e;color-scheme:dark}}
+@media (prefers-color-scheme:dark){:root{--page:#121214;--ink:#ebebe8;--muted:#a5a5a8;--rule:rgba(235,235,232,0.16);--line:rgba(235,235,232,0.5);--accent:#ff8a85;--btn:#e9e7df;--on:#17171a;--tag:#a8625e;--cut:#3b3b43;color-scheme:dark}}
 *{box-sizing:border-box}
 html{background:var(--page);scroll-padding-top:1rem}
 body{margin:0;color:var(--ink);background:var(--page);font:400 1rem/1.6 var(--sans);-webkit-font-smoothing:antialiased}
@@ -31,17 +31,24 @@ a:hover{color:var(--accent)}
 :focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:2px}
 h1,h2,h3,h4,p,ul,ol,dl,dd{margin:0}
 button,input{font:inherit;color:inherit}
-.wrap{display:grid;grid-template-columns:31rem minmax(0,1fr);min-height:100vh}
-.panel{display:flex;flex-direction:column;border-right:1px solid var(--rule)}
-.id{padding:1.75rem 2rem 1.25rem;border-bottom:1px solid var(--rule);background:var(--page)}
+:root{--panel:clamp(22rem,31vw,31rem);--gap:.875rem}
+.wrap{display:grid;min-height:100vh}
+.wrap>*{grid-area:1/1}
+/* The CV is a sheet laid on the street, with the same cut edge as the room's walls. It is as long as what is on it, and unrolls when a section opens. */
+.panel{position:relative;z-index:2;display:flex;flex-direction:column;width:var(--panel);margin:var(--gap);padding:4px;align-self:start}
+.sheet,.card{pointer-events:none}.sheet{position:absolute;inset:0;overflow:hidden}.sheet::before,.sheet i{content:"";position:absolute;inset:0;border:4px solid var(--cut)}.sheet::before{border-width:4px 0 0;z-index:1}.sheet i{background:var(--page);transform:translateY(calc(var(--up,0px)*-1))}
+.sheet.edge{z-index:3}.sheet.edge i{background:none}
+.card{display:none}
+.id{padding:1.4rem 2rem 1.2rem;border-bottom:1px solid var(--rule);background:var(--page)}
+.id{display:grid;grid-template-columns:1fr auto;align-items:baseline;gap:0 1rem}.id .role,.id .cta{grid-column:1/-1}.id .addr{grid-area:1/2}.id .role{grid-row:2}.id .cta{grid-row:3}
 h1{font:500 1.5rem/1.15 var(--mono);letter-spacing:-.02em}
 .role{font:400 .8125rem/1.5 var(--mono);color:var(--muted);margin-top:.4rem}
 .cta{display:flex;gap:.6rem;margin-top:1rem}
 .btn{display:inline-flex;align-items:center;min-height:44px;padding:0 1.05rem;border:1.5px solid var(--btn);background:var(--btn);color:var(--on);font:500 .9rem/1 var(--mono);text-decoration:none;border-radius:3px}
 .btn.line{background:none;color:var(--ink);border-color:var(--line)}
 .btn:hover{background:var(--accent);border-color:var(--accent);color:var(--page)}
-.addr{font:400 .8125rem/1.6 var(--mono);margin-top:.8rem;display:flex;flex-wrap:wrap;gap:.1rem 1rem}
-.body{padding:0 2rem 4rem;flex:1}
+.addr{font:400 .8125rem/1.6 var(--mono);display:flex;flex-wrap:wrap;gap:.1rem 1rem}
+.body{padding:0 2rem 4rem;flex:1;position:relative}
 .intro{padding-top:1.5rem}.intro p+p{margin-top:.75rem}
 .ix{margin-top:1.9rem;border-bottom:1px solid var(--rule)}
 article{border-top:1px solid var(--rule);background:var(--page)}
@@ -85,15 +92,20 @@ output{display:inline-block;min-width:3.2em;color:var(--muted)}
 .pads{display:none;grid-template-columns:repeat(6,1fr);gap:.5rem;margin-top:.7rem}.pads button{min-height:54px;border:1.5px solid var(--line);border-radius:3px;background:none;color:var(--ink);font:500 .95rem/1 var(--mono);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;grid-column:span 2}.pads button:active{background:var(--btn);color:var(--on)}
 .pads button:nth-child(n+4){grid-column:span 3}
 @media (pointer:coarse){.pads{display:grid}.hands{display:none}}
-.stage{position:sticky;top:0;height:100vh;display:grid;grid-template-rows:1fr auto;min-width:0}
-.view{position:relative;display:grid;place-items:center;min-height:0;overflow:hidden}
-.room{position:relative;line-height:0}
+.stage{position:sticky;top:0;height:100vh;min-width:0;overflow:hidden;background:linear-gradient(#9dc9da,#dde8e2 38%,#a3b094 38%)}
+[data-sky=dusk] .stage{background:linear-gradient(#66507f,#f2bf80 38%,#5b4650 38%)}[data-sky=night] .stage{background:linear-gradient(#152340,#2d456c 38%,#1b2535 38%)}[data-sky=rain] .stage{background:linear-gradient(#1b2431,#2f3c4c 38%,#1c242c 38%)}
+.view{position:absolute;inset:0}
+.room{position:absolute;left:var(--rx,calc(var(--panel) + 1.5rem));top:var(--ry,8vh);width:var(--rw,calc(100vw - var(--panel) - 2rem));isolation:isolate;line-height:0}
 .room img,.room canvas{display:block;width:100%;height:auto;image-rendering:pixelated}
-.room canvas{height:100%;cursor:pointer;touch-action:manipulation}
-.room canvas:focus-visible{outline-offset:-2px}
+.room img.out{position:absolute;z-index:-1;left:{{outX}}%;top:{{outY}}%;width:{{outW}}%;max-width:none}
+#out,.rain{position:absolute;z-index:-1;pointer-events:none}.room #out{max-width:none;cursor:default}
+.rain{image-rendering:pixelated;opacity:0;transition:opacity .5s}.rain.on{opacity:1}.moving .rain.on{animation:rain .62s steps(16) infinite}@keyframes rain{to{transform:translateY(var(--fall))}}
+#cv{height:100%;cursor:pointer;touch-action:manipulation}
+#cv:focus-visible{outline-offset:-2px}
 .room img.n{display:none}
 @media (prefers-color-scheme:dark){.room img.d{display:none}.room img.n{display:block}}
-.tag{position:absolute;transform:translate(-50%,-100%);min-width:20px;height:20px;padding:0 4px;background:var(--btn);color:var(--on);font:600 12px/20px var(--mono);text-align:center;border-radius:2px;pointer-events:none;border:0}
+@media (prefers-color-scheme:light){.room img.out{filter:invert(1) hue-rotate(180deg)}}
+.tag{position:absolute;transform:translate(-50%,-100%);min-width:20px;height:20px;padding:0 4px;background:var(--btn);color:var(--on);font:600 12px/20px var(--mono);text-align:center;border-radius:2px;pointer-events:none;border:0;box-shadow:0 0 0 1px color-mix(in srgb,var(--on) 60%,transparent)}
 .tag::after{content:"";position:absolute;left:50%;top:100%;margin-left:-4px;border:4px solid transparent;border-top-color:var(--btn);border-bottom:0}
 .tip{position:absolute;transform:translate(-50%,-100%);background:#1f1f23;color:#f3efdf;font:500 13px/1.3 var(--mono);padding:.4rem .6rem;border-radius:3px;white-space:nowrap;pointer-events:none;z-index:2}
 .tip small{display:block;font:400 12px/1.3 var(--mono);color:#dfb3ae}
@@ -108,26 +120,49 @@ kbd{font:500 .78rem/1 var(--mono);border:1px solid var(--line);border-radius:3px
 .js .room img,.wait .room img{display:none}
 html:not(.js) .js-only,html:not(.js) #flow{display:none}
 @media (min-width:901px){
- .js .panel{height:100vh;position:sticky;top:0}.js .body{overflow:auto;position:relative;overflow-anchor:none;scroll-padding-top:4rem;overscroll-behavior:contain;scrollbar-width:thin}
- .id{position:sticky;top:0;z-index:2}
+ .js .panel{height:calc(100vh - 2*var(--gap));position:sticky;top:var(--gap);clip-path:inset(0 0 var(--up,0px) 0)}.glide .panel{transition:clip-path .34s cubic-bezier(.2,.9,.25,1)}.glide .sheet i{transition:transform .34s cubic-bezier(.2,.9,.25,1)}.js .body{overflow:auto;position:relative;overflow-anchor:none;scroll-padding-top:4rem;overscroll-behavior:contain;scrollbar-width:thin}
+ .id{position:sticky;top:0;z-index:2}.js .id{position:relative}
 }
-@media (max-width:1180px) and (min-width:901px){.wrap{grid-template-columns:23rem minmax(0,1fr)}.id,.body{padding-left:1.4rem;padding-right:1.4rem}}
+@media (max-width:1500px){.id,.body{padding-left:1.5rem;padding-right:1.5rem}}
+@media (max-width:1180px) and (min-width:901px){:root{--gap:.625rem}.id,.body{padding-left:1.15rem;padding-right:1.15rem}.row{grid-template-columns:4.3rem minmax(0,1fr);gap:0 .7rem}}
+@media (min-width:901px) and (max-height:820px){.id{padding-top:1.1rem;padding-bottom:1rem}.cta{margin-top:.8rem}.intro{padding-top:1.1rem}.ix{margin-top:1.2rem}.fold{padding-top:.58rem;padding-bottom:.62rem}}
 @media (max-width:900px){
  html{overflow-anchor:none;scroll-padding-top:4rem;scroll-padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))} /* the fixed bar must not cover what has focus */
- .wrap{display:flex;flex-direction:column}
- .panel{display:contents}.id{order:0;padding:1.25rem 1.1rem 1rem;border:0;width:100%}.stage{order:1;position:relative;height:auto;width:100%}.body{order:2;padding:0 1.1rem 6.5rem;width:100%}.intro{padding-top:1.25rem}
- .view{padding:.5rem 0 0}.tools{position:relative;right:auto;bottom:auto;padding:.4rem 1.1rem 0}
+ .wrap{display:grid;grid-template-columns:minmax(0,1fr)}
+ .panel{display:contents}.sheet{display:none}
+ .id{grid-area:1/1;align-self:start;z-index:6;isolation:isolate;margin:.6rem .6rem 0;padding:.8rem 1rem .85rem;border:0;background:none}
+ .id .card{display:block;position:absolute;z-index:-1;inset:0;background:var(--page);border:3px solid var(--cut)}.id .role{margin-top:.25rem}.id{position:relative}
+ .stage{grid-area:1/1;position:relative;height:var(--sh,calc(9rem + 90vw));width:100%}.room{left:var(--rx,0);top:var(--ry,8.2rem);width:var(--rw,100vw)}
+ .body{grid-area:2/1;padding:0 1.1rem 6.5rem;width:100%;border-top:3px solid var(--cut);background:var(--page)}.intro{padding-top:1.25rem}
+ .tools{right:.6rem;bottom:.6rem}
  .cta{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;padding:.6rem 1.1rem calc(.6rem + env(safe-area-inset-bottom));background:var(--page);border-top:1px solid var(--rule)}
  .cta .btn{flex:1;justify-content:center}
  .tag{min-width:17px;height:17px;font-size:11px;line-height:17px;padding:0 3px}
 }
 </style>
-<script>if (!matchMedia('(prefers-reduced-motion: reduce)').matches && location.hash.length < 2) { document.documentElement.classList.add('wait'); setTimeout(() => document.documentElement.classList.remove('wait'), 4000); }</script>
+<script>
+// Where the room and the sheet go. Settled here, before anything is painted, so that nothing jumps once the pictures are ready.
+// The room is as large as the window allows beside a sheet that is still wide enough to read: in whole pixels if they nearly fill
+// that space, otherwise in eighths, which keep the shading even. 444 x 359 is the room itself, without the empty edge of its picture.
+const place = () => {
+  const el = document.documentElement, w = el.clientWidth || innerWidth, h = innerHeight, d = devicePixelRatio || 1, rem = parseFloat(getComputedStyle(el).fontSize), set = (k, v) => el.style.setProperty(k, v + 'px'), px = (v) => Math.round(v * d) / d;
+  const eighths = (s) => (s < 1 ? s : Math.floor(s * 8) / 8);
+  if (w <= 900) { const s = w / 444 * d, n = Math.ceil(s), S = n / s < 1.17 ? n : eighths(s), css = S / d, y = 7.1 * rem; set('--rw', {{W}} * css); set('--rx', px((w - 444 * css) / 2 - (n === S ? 14 : 10) * css)); set('--ry', px(y - 9 * css)); set('--sh', Math.round(y + 359 * css + 2.2 * rem)); return S; }
+  const small = w < 1200, gap = (small ? .625 : .875) * rem, near = small ? -12 : 10, ideal = Math.min(31 * rem, Math.max(22 * rem, w * .311)), across = (p, end) => (w - p - gap - near - end) / 444, up = (h - 1) / 357;
+  const s = Math.min(across(ideal, small ? 0 : 20), up) * d, n = Math.floor(Math.min(across(22 * rem, 0), up) * d), S = n >= 1 && n >= s * .97 ? n : eighths(s), css = S / d;
+  const panel = Math.floor(Math.min(31 * rem, Math.max(22 * rem, w - 444 * css - gap - near - (small ? 0 : 20)))), left = gap + panel + near;
+  set('--panel', panel); set('--rw', {{W}} * css); set('--rx', px(left + Math.max(0, w - left - 444 * css) / 2 - 10 * css)); set('--ry', px((h - 359 * css) / 2 - 9 * css)); return S;
+};
+place();
+{ const hour = new Date().getHours(); document.documentElement.dataset.sky = /[?&]sky=(day|dusk|night|rain)/.exec(location.search)?.[1] ?? (hour >= 8 && hour < 16 ? 'day' : hour === 7 || (hour >= 16 && hour < 18) ? 'dusk' : 'night'); } // the time where the visitor is
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches && location.hash.length < 2) { document.documentElement.classList.add('wait'); setTimeout(() => document.documentElement.classList.remove('wait'), 4000); }
+</script>
 </head>
 <body>
 <div class="wrap">
  <main class="panel" id="panel">
-  <header class="id">{{header}}</header>
+  <span class="sheet" aria-hidden="true"><i></i></span><span class="sheet edge" aria-hidden="true"><i></i></span>
+  <header class="id"><span class="card" aria-hidden="true"></span>{{header}}</header>
   <div class="body" id="body">
    <div class="intro">{{intro}}</div>
    <div class="ix">
@@ -136,9 +171,10 @@ html:not(.js) .js-only,html:not(.js) #flow{display:none}
   </div>
  </main>
  <section class="stage" aria-label="The room">
-  <div class="view" id="view"><div class="room" id="room" style="width:min(100%,{{W}}px * 2);aspect-ratio:{{W}}/{{H}}">
+  <div class="view" id="view"><div class="room" id="room" style="aspect-ratio:{{W}}/{{H}}">
    <img class="d" src="{{dayStill}}" width="{{W}}" height="{{H}}" alt="Pixel drawing of a study: a desk with a wide monitor showing a computed flow, a piano, two guitars on the wall, a bookshelf, a whiteboard, a television with old consoles, a model of a yellow Toyota Supra, an armchair beside a table with a paper on it, LEGO, a record player and a tabby cat on a red rug.">
    <img class="n" src="{{nightStill}}" width="{{W}}" height="{{H}}" alt="The same study in the evening, lit by a floor lamp and the screens.">
+   <img class="out" src="{{street}}" width="896" height="640" alt="">
   </div></div>
   <div class="tools js-only">
    <button type="button" id="hush" hidden>Stop music</button><button type="button" id="motion" class="unseen">Pause motion</button>
@@ -154,7 +190,7 @@ const CHARACTER = {
   jacket: '#a33b32', lining: '#6e2b30', tee: '#9a9ea6', trousers: '#3f5068', shoes: '#2e2d38', sole: '#ebe6da', outline: '#1d1a20',
 };
 const D = {{data}};
-const IMG = { base: '{{base}}', lamps: '{{lamps}}', rest: '{{rest}}', meta: '{{meta}}', cat: '{{cat}}', sheet: '{{sheet}}', wake: '{{wake}}' };
+const IMG = { base: '{{base}}', lamps: '{{lamps}}', rest: '{{rest}}', meta: '{{meta}}', cat: '{{cat}}', sheet: '{{sheet}}', wake: '{{wake}}', street: document.querySelector('.room img.out').src, yard: '{{yard}}' };
 const LEVELS = D.LEVELS;
 {{ramp}}
 {{fight}}
@@ -192,7 +228,7 @@ const reduce = matchMedia('(prefers-reduced-motion: reduce)'), dark = matchMedia
 const load = async (src) => { const i = new Image(); i.src = src; await i.decode(); const c = document.createElement('canvas'); c.width = i.naturalWidth; c.height = i.naturalHeight; const g = c.getContext('2d', { willReadFrequently: true }); g.drawImage(i, 0, 0); return g.getImageData(0, 0, c.width, c.height); };
 
 (async () => {
-const [base, lamps, rest, meta, cats, sheet, wake] = await Promise.all([IMG.base, IMG.lamps, IMG.rest, IMG.meta, IMG.cat, IMG.sheet, IMG.wake].map(load));
+const [base, lamps, rest, meta, cats, sheet, wake, street, yard] = await Promise.all([IMG.base, IMG.lamps, IMG.rest, IMG.meta, IMG.cat, IMG.sheet, IMG.wake, IMG.street, IMG.yard].map(load));
 root.classList.add('js');
 const names = [...document.querySelectorAll('article')].map((a) => ({ el: a, slug: a.id, id: +a.dataset.id, name: a.dataset.name, opens: a.dataset.opens, n: a.dataset.n })).sort((a, b) => a.id - b.id); // in the order of the ids in the picture
 const folds = [...names]; // the sections; the monitor has no section of its own, it opens a place within one
@@ -218,13 +254,14 @@ const tags = names.filter((q) => q.n).map(({ id: k, n }) => { const t = document
 const tip = document.createElement('div'); tip.className = 'tip'; tip.hidden = true; tip.ariaHidden = 'true'; room.append(tip);
 let css = 1, k = 2;
 function fit() {
-  const phone = innerWidth <= 900, dpr = devicePixelRatio || 1, w = view.clientWidth, h = phone ? 1e9 : view.clientHeight - 16;
-  let s = Math.min(w / W, h / H) * dpr; const n = Math.floor(s);
-  if (n >= 1 && n / s > 0.86) { s = n; k = n; } else k = Math.max(1, Math.ceil(s)); // whole pixels when they nearly fill the space
-  css = s / dpr; cv.width = W * k; cv.height = H * k; cv.style.imageRendering = k === s ? 'pixelated' : 'auto';
-  room.style.width = W * css + 'px'; room.style.height = H * css + 'px';
+  const S = place(); css = S / (devicePixelRatio || 1); k = Math.max(1, Math.ceil(S)); // whole pixels when they fit, else drawn larger and brought down
+  cv.width = W * k; cv.height = H * k; cv.style.imageRendering = k === S ? 'pixelated' : 'auto'; room.style.height = H * css + 'px';
   tags.forEach((t) => { const [x, y] = top[t.dataset.id - 1]; t.style.left = x * css + 'px'; t.style.top = (y - 3) * css + 'px'; });
-  dirty = true;
+  outFit(S, css); unroll(); dirty = true;
+}
+/** The sheet is as long as the list on it, and as long as the window while something is open. */
+function unroll() {
+  const p = $('#panel'), full = p.offsetHeight, used = opened || narrow() ? full : $('.id').offsetHeight + $('.ix').offsetTop + $('.ix').offsetHeight + 26; root.style.setProperty('--up', Math.max(0, full - used) + 'px');
 }
 
 // ---------- walking ----------
@@ -281,7 +318,7 @@ function fold(t, { first = false, home = false, at: place = null } = {}) {
   const at = yOf(n.fold), text = was?.el.lastElementChild, textAt = text && yOf(text), before = parts.map((el) => (el === n.el ? at : yOf(el)));
   gliding.forEach((a) => a.cancel()); gliding = [];
   for (const q of folds) { q.el.classList.remove('leaving'); q.el.classList.toggle('open', q.id === t); q.fold.setAttribute('aria-expanded', q.id === t); }
-  s.scrollTop += home ? yOf($('.stage')) : t ? yOf(place ?? n.el) - edge() - (place ? under(place) : 0) : n.n ? yOf(n.fold) - at : 0;
+  unroll(); s.scrollTop += home ? yOf($('.stage')) : t ? yOf(place ?? n.el) - edge() - (place ? under(place) : 0) : n.n ? yOf(n.fold) - at : 0;
   if (still() || first) return;
   const go = (el, a, b, o) => { if (Math.abs(a) >= 1 || Math.abs(b) >= 1) gliding.push(el.animate([{ transform: `translateY(${a}px)` }, { transform: `translateY(${b}px)` }], { ...GLIDE, ...o })); };
   const moves = parts.map((el, i) => {
@@ -415,7 +452,7 @@ function loadDeck() {
 $('#hush').addEventListener('click', () => { deck.player?.pause(); setPlaying(false); if (!opened) cv.focus({ preventScroll: true }); });
 
 // ---------- drawing ----------
-const setMoving = (m) => { moving = m; setRun(m); $('#motion').textContent = m ? 'Pause motion' : 'Start motion'; dirty = true; };
+const setMoving = (m) => { moving = m; root.classList.toggle('moving', m); root.classList.toggle('glide', m && now > 0 && !!osky && root.classList.contains('set')); setRun(m); $('#motion').textContent = m ? 'Pause motion' : 'Start motion'; dirty = true; };
 $('#motion').addEventListener('click', () => setMoving(!moving)); reduce.addEventListener('change', () => setMoving(!reduce.matches));
 const u32 = (h) => { const [r, g, b] = hex(h); return (0xff000000 | (b << 16) | (g << 8) | r) >>> 0; };
 const mats = D.person.MATS.map((m) => CHARACTER[m] ?? CHARACTER.skin), dyes = new Map();
@@ -448,6 +485,7 @@ const rings = {}, ringOf = (n) => (rings[n] ??= (() => { // the two-pixel outlin
   const lit = [], dim = []; for (let y = 1; y < H - 1; y++) for (let x = 1; x < W - 1; x++) { const q = y * W + x; if (id[q] === n) continue; if (id[q - 1] === n || id[q + 1] === n || id[q - W] === n || id[q + W] === n) lit.push(q); else if (x > 1 && x < W - 2 && y > 1 && y < H - 2 && (id[q - 2] === n || id[q + 2] === n || id[q - 2 * W] === n || id[q + 2 * W] === n || id[q - W - 1] === n || id[q - W + 1] === n || id[q + W - 1] === n || id[q + W + 1] === n)) dim.push(q); }
   return [lit, dim]; })());
 {{life}}
+{{street_js}}
 const shadow = (x, y, a, b) => { const X = Math.round(x - y + ox), Y = Math.round((x + y) / 2 + oy); for (let j = -5; j <= 5; j++) for (let i = -9; i <= 11; i++) { const q = (Y + j) * W + X + i; if (kind[q] === 1 && ((i - 1.5) / a) ** 2 + (j / b) ** 2 < 1) { const v = px[q]; px[q] = (0xff000000 | (((v >> 16 & 255) * 0.68) << 16) | (((v >> 8 & 255) * 0.62) << 8) | ((v & 255) * 0.62)) >>> 0; } } };
 function drawCat(t) {
   const n = catFrame(t), c = D.cat, X0 = Math.round(cat.x - cat.y + ox) - c.CX, Y0 = Math.round((cat.x + cat.y) / 2 - cat.z + oy) - c.CY, d = dyed(D.PAL, cat.z ? (cat.lit ??= [mix.body, 0]) : follow(cat)); if (!cat.z) shadow(cat.x, cat.y, 8, 3.6);
@@ -490,7 +528,7 @@ function paint(t) {
   ag.putImageData(frame, 0, 0); cg.imageSmoothingEnabled = false; cg.clearRect(0, 0, cv.width, cv.height); cg.drawImage(art, 0, 0, W * k, H * k);
   if (sel && sel !== tipFor && !still()) tip.animate([{ opacity: 0, translate: '0 5px' }, { opacity: 1, translate: '0 0' }], { duration: 200, easing: EASE });
   tipFor = sel; tip.hidden = !sel;
-  if (sel) { const n = byId(sel), key = sel === near && !hover && matchMedia('(pointer:fine)').matches; if (tip.dataset.k !== sel + '|' + key) { tip.dataset.k = sel + '|' + key; tip.innerHTML = ''; tip.append(n.name); const more = key ? `Space: ${n.opens || 'open'}` : n.opens; if (more) { const sm = document.createElement('small'); sm.textContent = more; tip.append(sm); } } const w = tip.offsetWidth / 2 + 4, x = top[sel - 1][0] * css; tip.style.left = Math.max(w, Math.min(W * css - w, x)) + 'px'; tip.style.top = Math.max(46, (top[sel - 1][1] - 4) * css) + 'px'; }
+  if (sel) { const n = byId(sel), key = sel === near && !hover && matchMedia('(pointer:fine)').matches; if (tip.dataset.k !== sel + '|' + key) { tip.dataset.k = sel + '|' + key; tip.innerHTML = ''; tip.append(n.name); const more = key ? `Space: ${n.opens || 'open'}` : n.opens; if (more) { const sm = document.createElement('small'); sm.textContent = more; tip.append(sm); } } const w = tip.offsetWidth / 2 + 4, x = top[sel - 1][0] * css, rx = room.offsetLeft; tip.style.left = Math.max(w - Math.min(0, rx), Math.min(Math.min(W * css, innerWidth - rx) - w, x)) + 'px'; tip.style.top = Math.max(46, (top[sel - 1][1] - 4) * css) + 'px'; }
   tags.forEach((el) => { el.hidden = sel === +el.dataset.id; });
   const row = sel && (byId(sel).within ?? byId(sel)); folds.forEach((q) => q.fold.classList.toggle('lit', q === row));
 }
@@ -518,13 +556,12 @@ function tick(t) {
   if (moving) tv = Math.floor(t / 260) % FIGHT_FRAMES;
   if (dirty || (me.walking && !me.slow && t - drawn > 15) || (me.walking && t - drawn > 30) || ((moving || running || bout.on) && t - drawn > 40) || sparks.length || t - flash < 2400) { drawn = t; dirty = false; paint(t); }
 }
-setMoving(moving); fit(); addEventListener('resize', fit); new ResizeObserver(fit).observe(view);
-const first = target(location.hash), hour = new Date().getHours(); now = performance.now(); plan.last = now;
-want.sky = /[?&]sky=(day|dusk|night|rain)/.exec(location.search)?.[1] ?? (hour >= 8 && hour < 16 ? 'day' : hour === 7 || (hour >= 16 && hour < 18) ? 'dusk' : 'night'); // the time where the visitor is
+const first = target(location.hash); now = performance.now(); plan.last = now;
+want.sky = root.dataset.sky; outTo(want.sky, 0); setMoving(moving); fit(); addEventListener('resize', fit); new ResizeObserver(fit).observe(view); document.fonts?.ready.then(unroll); setTimeout(() => root.classList.add('set', ...(moving ? ['glide'] : [])), 300);
 if (moving && !first) enter(); else relight(0);
 root.classList.remove('wait');
 if (first) { [me.x, me.y] = SPOTS[first.spot]; me.goal = first.spot; show(first.n.id, { at: first.at, push: false, first: true }); arrive(); }
-window.__room = { me, bout, cat, plan, want, mix, touch, get board() { return board; }, get lit() { return lit; }, get px() { return px; }, get near() { return near; }, get opened() { return opened; }, free, SPOTS, route, top, get moving() { return moving; } };
+window.__room = { street: { auto, lane, panes, step: streetStep }, me, bout, cat, plan, want, mix, touch, get board() { return board; }, get lit() { return lit; }, get px() { return px; }, get near() { return near; }, get opened() { return opened; }, free, SPOTS, route, top, get moving() { return moving; } };
 requestAnimationFrame(tick);
 // lay each closed section out once while nothing else is going on, so that the first click on it is quick
 const spare = window.requestIdleCallback ?? ((f) => setTimeout(f, 200)), waiting = folds.map((q) => q.el.lastElementChild);

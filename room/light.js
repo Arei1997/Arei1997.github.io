@@ -44,6 +44,7 @@ const want = { sky: 'day', lamp: [null, null] }; // a lamp follows the sky until
 const goal = () => { const g = { ...SKIES[want.sky] }; g.on = g.on.map((v, i) => (want.lamp[i] == null ? v : want.lamp[i] ? Math.max(0.65, SKIES[want.sky].on[i]) : 0)); return g; };
 let fade = null;
 function relight(ms = 420) { // moves to the lights wanted now, in a few steps
+  outTo(want.sky, ms);
   if (ms && moving) { fade = { from: { ...mix, on: [...mix.on] }, to: goal(), t: now, ms, done: 0 }; return; }
   fade = null; Object.assign(mix, goal()); clean(); light(SOLID); dirty = true;
 }
