@@ -1,6 +1,6 @@
 # Portfolio
 
-The text version of the site (`/cv/`) is rendered to static HTML at build time from `src/content.ts`, so it reads fine without JavaScript. The scripts run the figure and highlight the current section in the nav. No framework and no runtime dependencies: TypeScript and Canvas, bundled with Vite.
+The site is rendered to static HTML at build time from `src/content.ts`, so it reads fine without JavaScript. The scripts run the figure and highlight the current section in the nav. No framework and no runtime dependencies: TypeScript and Canvas, bundled with Vite.
 
 ## Develop
 
@@ -19,15 +19,7 @@ To offer a CV download, put `cv.pdf` in `public/` and set `cv: '/cv.pdf'`. The p
 
 The Research section shows each paper as scrollable page images. To add or update one, put the PDF in `public/research/`, run `scripts/paper-pages.sh public/research/<name>.pdf` (needs `pdftoppm` from poppler), and set its entry in `research` in `src/content.ts`.
 
-## The room
-
-The home page is a pixel-art room you can walk around, with the CV beside it and a small fighting game on the television. Its source is in `room/`, and it takes its copy from `src/content.ts`. After changing either, rebuild it and commit the result (Node 22.18 or later):
-
-```bash
-node room/build.mjs   # writes public/index.html and public/street/
-```
-
-The text version, with the paper reader and Figure 1, is at [`/cv/`](https://arei1997.github.io/cv/). It is `cv/index.html`, rendered from the same copy. `/room/`, the room's old address, forwards to the home page.
+The old addresses `/cv/` and `/room/` forward to the home page. The pixel-art room that used to be the home page is on the `room-in-street` branch.
 
 ## Deploy
 
@@ -56,9 +48,8 @@ src/
   render.ts           page markup, rendered at build time by vite.config.ts
   main.ts             client script: figure + section tracking
   lbm.ts              D2Q9 lattice Boltzmann solver: cylinder, hinged tail, drag and lift
-  wake.ts             Figure 1: vorticity and the two charts
-  agent.ts            the PPO agent: actor, critic, rollouts and updates
-  trainer.ts          runs the learning across workers (train.worker.ts)
+  wake.ts             Figure 1: vorticity, the drag chart and the controls
+  reader.ts           the scrollable paper
   lib/                HTML escaping, animation loop, section tracking
   styles/site.css     the whole design: tokens, light and dark
 ```

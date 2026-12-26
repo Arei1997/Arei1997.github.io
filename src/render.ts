@@ -56,8 +56,8 @@ function section(id: SectionId, body: string) {
   return `
   <section id="${id}" class="section" aria-labelledby="${id}-title">
     <div class="wrap section-grid">
-      <h2 id="${id}-title" class="section-title"><span class="num" aria-hidden="true">§${n}</span>${title}</h2>
-      <div class="section-body">${body}</div>
+      <h2 id="${id}-title" class="section-title reveal"><span class="num" aria-hidden="true">§${n}</span>${title}</h2>
+      <div class="section-body reveal">${body}</div>
     </div>
   </section>`;
 }
@@ -88,70 +88,76 @@ function header() {
   </header>`;
 }
 
-/** A profile link as it is written on the tag: github/Arei1997. */
-const handle = (l: { label: string; href: string }) =>
-  `${l.label.toLowerCase()}/${l.href.replace(/\/$/, '').split('/').pop()}`;
+/** Wide screens only: a journal-style left margin with the name, contents and the two actions. */
+function margin() {
+  return `
+  <aside class="margin" aria-label="Contents and contact">
+    <a class="margin-name" href="#top">${esc(profile.name)}</a>
+    <p class="margin-role">${esc(profile.role)}</p>
+    <nav class="toc" aria-label="Contents">
+      <ol>
+        ${SECTIONS.map(
+          (s, i) =>
+            `<li><a href="#${s.id}" data-nav="${s.id}"><span class="toc-num" aria-hidden="true">§${i + 1}</span>${s.title}</a></li>`,
+        ).join('')}
+      </ol>
+    </nav>
+    <div class="margin-foot">
+      <div class="margin-actions">
+        ${profile.cv ? download('Download CV', profile.cv, profile.cvName, 'btn') : ''}
+        <a class="btn btn-outline" href="mailto:${esc(profile.email)}">Email me</a>
+      </div>
+      ${socialLinks('margin-links')}
+    </div>
+  </aside>`;
+}
 
 function hero() {
+  const rl = projects.find((p) => /flow control/i.test(p.title));
   return `
   <section id="top" class="hero" aria-label="Introduction">
     <div class="wrap hero-grid">
-      <div class="pass">
-        <div class="badge">
-          <span class="badge-slot" aria-hidden="true"></span>
-          <img class="badge-photo" src="/portrait.png" width="280" height="307" alt="Illustration of ${esc(profile.name)}" />
-          <h1 class="badge-name">${esc(profile.name)}</h1>
-          <p class="badge-role">${esc(profile.role).split(' · ').join(' <br />')}</p>
-        </div>
-        <div class="tag-lift">
-          <div class="tag">
-            <span class="tag-eyelet" aria-hidden="true"></span>
-            <p class="tag-title">Contact</p>
-            <ul class="tag-links">
-              <li><a href="mailto:${esc(profile.email)}">${esc(profile.email)}</a></li>
-              ${profile.links
-                .map(
-                  (l) =>
-                    `<li><a href="${esc(l.href)}" target="_blank" rel="noopener noreferrer">${esc(handle(l))}<span class="sr-only"> (opens in a new tab)</span></a></li>`,
-                )
-                .join('')}
-            </ul>
-          </div>
-        </div>
-      </div>
       <div class="hero-copy">
-        ${profile.introHtml.map((p) => `<p>${p}</p>`).join('')}
+        <h1 class="hero-name">${esc(profile.name)}</h1>
+        <p class="hero-role">${esc(profile.role)}</p>
+        ${profile.introHtml.map((p) => `<p class="hero-tagline">${p}</p>`).join('')}
         ${actions(true)}
+        ${socialLinks('hero-links')}
       </div>
-    </div>
-  </section>`;
-}
-
-/** Figure 1, on chart-recorder paper. */
-function figure() {
-  return `
-  <section id="figure-1" class="wrap figure-section" aria-label="Figure 1">
-    <div class="sheet">
       <figure class="figure">
+        <div class="figure-main">
         <div class="figure-frame" data-wake>
-          <img class="figure-poster" src="/figure-1.png" width="912" height="275" loading="lazy" alt="A still of the simulation: red and blue vortices shed alternately behind the cylinder, with this flow’s drag and the falling learning curve beside it." />
+          <img class="figure-poster" src="/figure-1.png" width="1032" height="776" loading="lazy" alt="A still of the simulation: red and blue vortices shed alternately behind the cylinder, with the drag trace below." />
           <div class="panel">
-            <button type="button" class="field-toggle" data-play aria-label="Pause the simulation"><canvas class="field" aria-hidden="true"></canvas></button>
-            <p class="readout" aria-hidden="true">Re = 150 <i>·</i> <span data-state>θ = +45.0°</span></p>
+            <canvas class="field" aria-hidden="true"></canvas>
+            <p class="readout" aria-hidden="true">Re = 150 <i>·</i> t = <b data-t>0.0</b> <i>·</i> θ = <b data-theta>+30.0°</b></p>
           </div>
-          <div class="charts">
-            <div class="panel">
-              <canvas class="trace" aria-hidden="true"></canvas>
-              <p class="readout" aria-hidden="true">Drag now: <b data-cd>—</b></p>
-            </div>
-            <div class="panel">
-              <canvas class="learn" aria-hidden="true"></canvas>
-              <p class="readout" aria-hidden="true">Learning: <b data-learn>not started</b></p>
-            </div>
+          <div class="panel panel-trace">
+            <canvas class="trace" aria-hidden="true"></canvas>
+            <p class="readout readout-cd" aria-hidden="true">C<sub>D</sub> = <b data-cd>—</b></p>
           </div>
+        </div>
+        <div class="figure-controls">
+          <button type="button" class="ctl-btn" data-play>Pause</button>
+          <fieldset class="ctl-mode">
+            <legend>Tail</legend>
+            <label><input type="radio" name="tail" value="free" data-mode checked /><span>Free</span></label>
+            <label><input type="radio" name="tail" value="fixed" data-mode /><span>Fixed</span></label>
+          </fieldset>
+          <label class="ctl-range">
+            <span class="sr-only">Tail angle</span>
+            <input type="range" min="-60" max="60" step="1" value="0" data-angle disabled />
+            <output data-angle-out>0°</output>
+          </label>
+          <button type="button" class="ctl-btn" data-restart>Restart</button>
+        </div>
         </div>
         <figcaption>
-          <b>Figure 1.</b> Flow past a cylinder with a hinged tail, from my undergraduate thesis. A neural network learns by trial and error to turn the tail and cut the drag, <span class="math">C<sub>D</sub></span>; the dashed line is the best fixed angle.
+          <b>Figure 1.</b> Flow past a cylinder with a hinged tail, the set-up of my undergraduate thesis: the swirling wake above, the drag <span class="math">C<sub>D</sub></span> below.
+          The tail swings freely on a spring.
+          <span class="js-only">Set it to <i>Fixed</i> and move the slider to turn it yourself${
+            rl ? `, as the agent in my <a class="link" href="#${slug(rl.title)}">flow-control project</a> learned to,` : ','
+          } and watch the drag respond. Solved live in your browser.</span>
         </figcaption>
       </figure>
     </div>
@@ -169,7 +175,7 @@ function about() {
   );
 }
 
-const techLine = (tech?: string[]) => (tech?.length ? `<p class="tech">${esc(tech.join(', '))}</p>` : '');
+const techLine = (tech?: string[]) => (tech?.length ? `<p class="tech">${esc(tech.join(' · '))}</p>` : '');
 
 /** Dates in the first column, the work in the second; on very wide screens the tech line and links
     move into a third, side-note column. */
@@ -269,7 +275,7 @@ function projectEntry(p: (typeof projects)[number]) {
           </div>
           ${p.result ? `<p class="project-result">${esc(p.result)}</p>` : ''}
           <p>${esc(p.description.replace('§3', `§${sectionNumber('research')}`))}</p>
-          ${techLine(p.tech)}
+          <p class="tech">${esc(p.tech.join(' · '))}</p>
         </li>`;
 }
 
@@ -279,13 +285,11 @@ function projectList() {
   return section(
     'projects',
     `
-    <div class="sheet sheet-listing">
-      <ol class="projects">${featured.map(projectEntry).join('')}
-      </ol>
-      ${rest.length ? `<h3 class="sub">More projects</h3>
-      <ol class="projects">${rest.map(projectEntry).join('')}
-      </ol>` : ''}
-    </div>`,
+    <ol class="projects">${featured.map(projectEntry).join('')}
+    </ol>
+    ${rest.length ? `<h3 class="sub">More projects</h3>
+    <ol class="projects project-grid">${rest.map(projectEntry).join('')}
+    </ol>` : ''}`,
   );
 }
 
@@ -320,8 +324,6 @@ function contact() {
   return section(
     'contact',
     `
-    <div class="tag-lift"><div class="tag tag-large">
-    <span class="tag-eyelet" aria-hidden="true"></span>
     <p class="contact-text">${esc(profile.contactBlurb)}</p>
     <p class="contact-email-row">
       <a class="contact-email" href="mailto:${esc(profile.email)}">${esc(profile.email)}</a>
@@ -329,8 +331,7 @@ function contact() {
       <span class="copy-status" role="status" data-copy-status></span>
     </p>
     ${actions(false)}
-    ${socialLinks('contact-links')}
-    </div></div>`,
+    ${socialLinks('contact-links')}`,
   );
 }
 
@@ -348,9 +349,9 @@ export function renderPage() {
   return `
   <a class="skip-link" href="#main">Skip to content</a>
   ${header()}
+  ${margin()}
   <main id="main">
     ${hero()}
-    ${figure()}
     ${about()}
     ${schooling()}
     ${work()}

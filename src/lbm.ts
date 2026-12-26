@@ -34,17 +34,6 @@ export interface FlowOptions {
   rhoRatio?: number;
 }
 
-/** Everything needed to carry a flow on somewhere else, e.g. in a worker. */
-export interface FlowState {
-  f: Float32Array;
-  t: number;
-  angle: number;
-  angleDot: number;
-  cd: number;
-  cl: number;
-  torque: number;
-}
-
 export class TailedCylinderFlow {
   readonly nx: number;
   readonly ny: number;
@@ -134,23 +123,6 @@ export class TailedCylinderFlow {
     }
     this.markTail();
     this.updateNearWall(0, this.nx - 1, 0, this.ny - 1);
-  }
-
-  save(): FlowState {
-    const { t, angle, angleDot, cd, cl, torque } = this;
-    return { f: this.f.slice(), t, angle, angleDot, cd, cl, torque };
-  }
-
-  /** Carries on from a state saved by a flow of the same size. */
-  load(s: FlowState) {
-    this.f.set(s.f);
-    this.t = s.t;
-    this.angle = this.rasterAngle = s.angle;
-    this.angleDot = s.angleDot;
-    this.cd = s.cd;
-    this.cl = s.cl;
-    this.torque = s.torque;
-    this.markTail();
   }
 
   get hinge(): [number, number] {
