@@ -41,17 +41,19 @@ h1{font:500 1.5rem/1.15 var(--mono);letter-spacing:-.02em}
 .btn.line{background:none;color:var(--ink);border-color:var(--line)}
 .btn:hover{background:var(--accent);border-color:var(--accent);color:var(--page)}
 .addr{font:400 .8125rem/1.6 var(--mono);margin-top:.8rem;display:flex;flex-wrap:wrap;gap:.1rem 1rem}
-.body{padding:1.5rem 2rem 4rem;flex:1}
-.home>div:first-child p+p{margin-top:.75rem}
-.ix{list-style:none;padding:0;margin-top:1.9rem;border-bottom:1px solid var(--rule)}
-.ix a{display:grid;grid-template-columns:1.9rem 1fr;align-items:baseline;padding:.72rem .5rem .76rem 0;text-decoration:none;border-top:1px solid var(--rule);color:var(--ink)}
-.also{list-style:none;padding:0}.also li+li{margin:0}.also a{display:block;padding:.6rem 0 .6rem 1.9rem;font:500 .92rem/1.35 var(--mono)}.also a:not(:focus){position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-.ix .n{font:500 .75rem/1 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
-.ix .o{font:500 1.05rem/1.35 var(--mono)}
-.ix a:hover,.ix a.lit{background:color-mix(in srgb,var(--tag) 26%,transparent)}
-article{padding-top:2rem;margin-top:2rem;border-top:1px solid var(--rule);scroll-margin-top:1rem}
-article h2{font:500 1.35rem/1.2 var(--mono);letter-spacing:-.02em;outline:none}
-.opens{color:var(--muted);margin:.15rem 0 1.1rem}article h2:not(:has(+.opens)){margin-bottom:1.1rem}
+.body{padding:0 2rem 4rem;flex:1}
+.intro{padding-top:1.5rem}.intro p+p{margin-top:.75rem}
+.ix{margin-top:1.9rem;border-bottom:1px solid var(--rule)}
+article{border-top:1px solid var(--rule);background:var(--page)}
+article h2{margin:0 -.5rem}
+.fold{display:grid;grid-template-columns:1.9rem 1fr auto;align-items:baseline;width:100%;padding:.72rem .5rem .76rem;border:0;background:none;color:var(--ink);text-align:left;cursor:pointer;outline-offset:-2px!important}
+.n{display:inline-block;min-width:1.9rem;font:500 .75rem/1 var(--mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.o{font:500 1.05rem/1.35 var(--mono)}
+.mark{align-self:center;width:11px;height:11px;color:var(--muted);background:linear-gradient(currentColor,currentColor) center/100% 1.5px no-repeat,linear-gradient(currentColor,currentColor) center/1.5px 100% no-repeat;transition:background-size .2s}
+.fold[aria-expanded=true] .mark{background-size:100% 1.5px,1.5px 0}
+.fold:hover,.fold.lit{background:color-mix(in srgb,var(--tag) 26%,var(--page))}.fold:hover .mark{color:var(--ink)}
+.in{padding:.55rem 0 2.4rem}
+.opens{color:var(--muted);margin-bottom:1.1rem}
 article{font-size:.96875rem;line-height:1.55;color:color-mix(in srgb,var(--ink) 86%,var(--page))}article h2,article h3,article h4,article .lead{color:var(--ink)}
 article h3{font:600 1.08rem/1.3 var(--sans);letter-spacing:-.005em;text-wrap:balance}article h4{font:600 1.02rem/1.35 var(--sans)}
 article p+p,article ul+p,article p+ul,.fig+p{margin-top:.55rem}article h3+.meta{margin-top:.1rem}article h4+.lead{margin-top:.2rem}
@@ -60,7 +62,7 @@ article ul{list-style:none;padding:0}article li{position:relative;padding-left:1
 .row{display:grid;grid-template-columns:4.7rem minmax(0,1fr);gap:0 1rem}.row+.row{margin-top:1.6rem}.when{font-size:.875rem;line-height:1.5;color:var(--muted);font-variant-numeric:tabular-nums;padding-top:.08rem}
 .meta,.tech,.note{color:var(--muted);font-size:.9rem}.meta{margin-top:.1rem}
 .tech{font-size:.875rem;line-height:1.5}
-.result{color:var(--accent)}.proj+.proj{margin-top:1.5rem;padding-top:1.4rem;border-top:1px solid var(--rule)}
+p+.proj{margin-top:1.2rem}.result{color:var(--accent)}.proj+.proj{margin-top:1.5rem;padding-top:1.4rem;border-top:1px solid var(--rule)}
 .links{display:flex;gap:1rem}.links span{color:var(--muted)}.links:empty{display:none}
 .actions{display:flex;gap:1.25rem;flex-wrap:wrap}
 .todo{border:1px dashed var(--line);padding:.6rem .8rem;font-size:1rem;border-radius:3px}.todo b{font:500 .8rem/1 var(--mono)}
@@ -68,8 +70,8 @@ summary{cursor:pointer;font:500 .9rem/1.5 var(--mono);margin-top:.8rem}
 .fig{margin-bottom:1rem}
 #flow{display:block;width:100%;height:auto;border:1px solid var(--rule);background:#f4f1e6}
 .figbar{display:grid;grid-template-columns:auto 1fr;gap:.5rem 1rem;align-items:center;margin-top:.7rem;font:400 .85rem/1.3 var(--mono)}
-.figbar button,.tools button,.back{min-height:40px;padding:0 .85rem;border:1.5px solid var(--line);background:none;border-radius:3px;cursor:pointer;font:400 .85rem/1 var(--mono)}
-.figbar button:hover,.tools button:hover,.back:hover{border-color:var(--accent);color:var(--accent)}
+.figbar button,.tools button{min-height:40px;padding:0 .85rem;border:1.5px solid var(--line);background:none;border-radius:3px;cursor:pointer;font:400 .85rem/1 var(--mono)}
+.figbar button:hover,.tools button:hover{border-color:var(--accent);color:var(--accent)}
 .figbar button[aria-pressed=true]{background:var(--btn);border-color:var(--btn);color:var(--on)}
 .figbar input{width:100%;accent-color:var(--accent);min-height:40px}
 output{display:inline-block;min-width:3.2em;color:var(--muted)}
@@ -83,7 +85,6 @@ output{display:inline-block;min-width:3.2em;color:var(--muted)}
 .pads{display:none;grid-template-columns:repeat(6,1fr);gap:.5rem;margin-top:.7rem}.pads button{min-height:54px;border:1.5px solid var(--line);border-radius:3px;background:none;color:var(--ink);font:500 .95rem/1 var(--mono);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;grid-column:span 2}.pads button:active{background:var(--btn);color:var(--on)}
 .pads button:nth-child(n+4){grid-column:span 3}
 @media (pointer:coarse){.pads{display:grid}.hands{display:none}}
-.back{display:none;margin-bottom:1.4rem}
 .stage{position:sticky;top:0;height:100vh;display:grid;grid-template-rows:1fr auto;min-width:0}
 .view{position:relative;display:grid;place-items:center;min-height:0;overflow:hidden}
 .room{position:relative;line-height:0}
@@ -101,20 +102,20 @@ output{display:inline-block;min-width:3.2em;color:var(--muted)}
 kbd{font:500 .78rem/1 var(--mono);border:1px solid var(--line);border-radius:3px;padding:.1rem .3rem;color:var(--ink)}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 [hidden]{display:none!important}
-.js article{display:none;border:0;margin:0;padding:0}.js article.open{display:block}
-.js .reading .home{display:none}.js .reading .back{display:inline-block}
+.js article{scroll-margin-top:-4rem}.js article:not(.open) .in{display:none}
+.js article.open h2{position:sticky;top:0;z-index:1;background:var(--page)}.js article.open h2::after{content:"";position:absolute;left:.5rem;right:.5rem;bottom:0;height:1px;background:var(--rule)}
+.js article[data-n=""]:not(.open):not(:has(:focus-visible)){border:0}.js article[data-n=""]:not(.open):not(:has(:focus-visible)) h2{position:absolute;width:1px;height:1px;margin:0;overflow:hidden;clip-path:inset(50%)} /* piano, console and the rest are opened from the picture, or with the keyboard */
 .js .room img{display:none}
 html:not(.js) .js-only,html:not(.js) #flow{display:none}
 @media (min-width:901px){
- .js .panel{height:100vh;position:sticky;top:0}.js .body{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
- .id{position:sticky;top:0;z-index:1}
+ .js .panel{height:100vh;position:sticky;top:0}.js .body{overflow:auto;position:relative;overflow-anchor:none;scroll-padding-top:4rem;overscroll-behavior:contain;scrollbar-width:thin}
+ .id{position:sticky;top:0;z-index:2}
 }
 @media (max-width:1180px) and (min-width:901px){.wrap{grid-template-columns:23rem minmax(0,1fr)}.id,.body{padding-left:1.4rem;padding-right:1.4rem}}
 @media (max-width:900px){
- html{scroll-padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))} /* the fixed bar must not cover what has focus */
- .js .reading .body{min-height:100vh;min-height:100svh} /* so that a short section can still reach the top */
+ html{overflow-anchor:none;scroll-padding-top:4rem;scroll-padding-bottom:calc(5.5rem + env(safe-area-inset-bottom))} /* the fixed bar must not cover what has focus */
  .wrap{display:flex;flex-direction:column}
- .panel{display:contents}.id{order:0;padding:1.25rem 1.1rem 1rem;border:0;width:100%}.stage{order:1;position:relative;height:auto;width:100%}.body{order:2;padding:1.25rem 1.1rem 6.5rem;width:100%}
+ .panel{display:contents}.id{order:0;padding:1.25rem 1.1rem 1rem;border:0;width:100%}.stage{order:1;position:relative;height:auto;width:100%}.body{order:2;padding:0 1.1rem 6.5rem;width:100%}.intro{padding-top:1.25rem}
  .view{padding:.5rem 0 0}.tools{position:relative;right:auto;bottom:auto;padding:.4rem 1.1rem 0}
  .cta{position:fixed;left:0;right:0;bottom:0;z-index:5;margin:0;padding:.6rem 1.1rem calc(.6rem + env(safe-area-inset-bottom));background:var(--page);border-top:1px solid var(--rule)}
  .cta .btn{flex:1;justify-content:center}
@@ -127,9 +128,10 @@ html:not(.js) .js-only,html:not(.js) #flow{display:none}
  <main class="panel" id="panel">
   <header class="id">{{header}}</header>
   <div class="body" id="body">
-   <button type="button" class="back" id="back">Back to the room</button>
-   <div class="home"><div>{{intro}}</div>{{index}}</div>
-   {{articles}}
+   <div class="intro">{{intro}}</div>
+   <div class="ix">
+{{articles}}
+   </div>
   </div>
  </main>
  <section class="stage" aria-label="The room">
@@ -172,6 +174,10 @@ const [day, night, meta, sheet, wake] = await Promise.all([IMG.day, IMG.night, I
 root.classList.add('js');
 const names = [...document.querySelectorAll('article')].map((a) => ({ el: a, slug: a.id, id: +a.dataset.id, name: a.dataset.name, opens: a.dataset.opens, n: a.dataset.n })).sort((a, b) => a.id - b.id); // in the order of the ids in the picture
 const byId = (id) => names[id - 1];
+for (const q of names) { // without a script these are plain headings over open text
+  const h = q.el.querySelector('h2'), b = q.fold = document.createElement('button'), m = document.createElement('span'); b.type = 'button'; b.className = 'fold'; m.className = 'mark';
+  b.setAttribute('aria-expanded', 'false'); b.setAttribute('aria-controls', q.slug + '-text'); b.append(...h.childNodes, m); h.append(b);
+}
 
 // ---------- canvas, tags, tip ----------
 const room = $('#room'), view = $('#view'), cv = document.createElement('canvas'), art = document.createElement('canvas');
@@ -222,7 +228,7 @@ const keys = new Set(); let opened = 0, hover = 0, near = 0, dirty = true, movin
 const say = (t) => { $('#say').textContent = t; };
 
 function walkTo(t) { const s = SPOTS[t]; stand(); me.goal = t; if (reduce.matches) { [me.x, me.y] = s; arrive(); } else me.path = route(me.x, me.y, s[0], s[1]); }
-function go(t) { if (t === opened) return; show(t, { focus: false }); walkTo(t); } // the text opens at once, and the figure catches up
+function go(t) { if (t === opened) { bring(byId(t).el); return; } show(t); walkTo(t); } // the text opens at once, and the figure catches up
 function stand() { if (me.seat) { const s = SPOTS[me.seatOf]; me.x = s[0]; me.y = s[1]; me.seat = null; } }
 function arrive() {
   const t = me.goal, s = SPOTS[t]; me.goal = 0; me.path = []; me.walking = false; me.dir = heading(s[2], s[3]);
@@ -230,50 +236,57 @@ function arrive() {
 }
 
 // ---------- the reading panel ----------
-let opener = null, turn = 0;
+let listed = false; // opened from the list or a link in the text, not from the picture
 // While something is open there is one extra history entry, so Back closes it. Some preview frames refuse all of this.
 const address = (u, push = false) => { try { if (push) history.pushState({ open: true }, '', u); else history.replaceState(history.state, '', u); } catch {} };
 try { history.scrollRestoration = 'manual'; } catch {}
-const narrow = () => innerWidth <= 900, glide = (el, block) => el.scrollIntoView({ behavior: still() ? 'auto' : 'smooth', block });
+const narrow = () => innerWidth <= 900, scroller = () => (narrow() ? document.scrollingElement : $('#body')), edge = () => (narrow() ? 0 : $('#body').getBoundingClientRect().top);
+const bring = (el, smooth = true) => scroller().scrollBy({ top: el.getBoundingClientRect().top - edge(), behavior: smooth && !still() ? 'smooth' : 'instant' });
 const EASE = 'cubic-bezier(.22,.8,.3,1)', still = () => reduce.matches || !moving;
-// the page turns: what was there fades, then the new text settles in from the top, a line or two at a time
-const lines = (el) => [...el.children].flatMap((c) => (/^(SECTION|NAV|UL|OL|DL|DIV)$/.test(c.tagName) && !c.classList.contains('fig') ? lines(c) : [c]));
-function change(swap, first = false) {
-  const n = ++turn, body = $('#body');
-  const enter = () => {
-    if (n !== turn) return; body.getAnimations().forEach((a) => a.cancel()); swap(); if (still()) return;
-    const from = opened ? [$('#back'), ...lines(byId(opened).el)] : lines($('.home')), end = innerHeight + 40 + (narrow() ? Math.max(0, body.getBoundingClientRect().top) : 0);
-    from.filter((el) => el.offsetParent && el.getBoundingClientRect().top < end).forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: Math.min(i * 45, 540), easing: EASE, fill: 'backwards' }));
-  };
-  if (first || still()) enter(); else body.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 130, easing: 'ease-in', fill: 'forwards' }).finished.then(enter, () => {});
+const lines = (el) => [...el.children].flatMap((c) => (/^(SECTION|UL|OL|DL|DIV)$/.test(c.tagName) && !c.classList.contains('fig') ? lines(c) : [c]));
+// Section t folds open under its own heading, whatever was open folds shut, and the headings below slide to make room. The heading in use stays where it was.
+function fold(t, { first = false } = {}) {
+  const was = names.find((q) => q.el.classList.contains('open')), place = () => new Map(names.filter((q) => q.n || q.el.classList.contains('open')).map((q) => [q, q.fold.getBoundingClientRect().top]));
+  for (const q of names) q.el.getAnimations().forEach((a) => a.cancel());
+  const before = place(), held = t ? byId(t) : was, at = before.get(held), seen = at > edge() - 2 && at < innerHeight;
+  for (const q of names) { q.el.classList.toggle('open', q.id === t); q.fold.setAttribute('aria-expanded', q.id === t); }
+  if (seen && (held.n || t)) scroller().scrollTop += held.fold.getBoundingClientRect().top - at;
+  const after = place(), jump = first || (!seen && was && !narrow()), from = after.get(held);
+  if (t) bring(held.el, !jump);
+  if (still() || first) return;
+  if (!jump) for (const [q, y] of after) {
+    const d = (before.get(q) ?? y) - y; if (y < from || Math.abs(d) < 1) continue;
+    const a = Math.min(d, innerHeight), b = Math.min(0, d + innerHeight); // no further than off the screen
+    q.el.animate([{ transform: `translateY(${a}px)` }, { transform: `translateY(${b}px)` }], { duration: 340, easing: EASE });
+  }
+  if (t) lines(held.el.lastElementChild).filter((el) => el.offsetParent && el.getBoundingClientRect().top < held.el.getBoundingClientRect().top + innerHeight).forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 420, delay: Math.min(i * 45, 540), easing: EASE, fill: 'backwards' }));
 }
-function show(t, { focus = true, from = null, push = true, first = false } = {}) {
-  const was = opened; opened = t; opener = from; const n = byId(t);
-  change(() => {
-    names.forEach((q) => q.el.classList.toggle('open', q.id === t)); $('#panel').classList.add('reading'); $('#body').scrollTop = 0;
-    if (focus) n.el.querySelector('h2').focus({ preventScroll: true });
-    if (narrow()) glide($('#body'), 'start'); // only now is the page long enough to scroll this far
-  }, first); // a link straight to a section opens it without the fade
+function show(t, { focus = false, push = true, first = false } = {}) {
+  const was = opened, n = byId(t); if (was === t) { bring(n.el); return; }
+  opened = t; listed = focus; fold(t, { first });
+  if (focus) n.fold.focus({ preventScroll: true }); else say(n.opens ? `${n.name}: ${n.opens}` : n.name);
   if (push) address('#' + n.slug, !was);
   if (t === D.ID.records) loadDeck();
-  say(n.opens ? `${n.name}: ${n.opens}` : n.name); dirty = true;
-  if (t === D.ID.cat) cat.look = now + 1600;
+  dirty = true; if (t === D.ID.cat) cat.look = now + 1600;
 }
 function close() { if (!opened) return; hide(); if (history.state?.open) history.back(); else address(location.pathname + location.search); }
 function hide() {
-  const t = opened; opened = 0; if (me.goal === t) me.goal = 0; stand(); // a figure still on its way must not open it again
-  const back = opener; if (!back) cv.focus({ preventScroll: true });
-  change(() => { names.forEach((q) => q.el.classList.remove('open')); $('#panel').classList.remove('reading'); $('#body').scrollTop = 0; if (back) back.focus({ preventScroll: true }); if (narrow()) glide(back ?? $('.stage'), back ? 'center' : 'start'); });
-  say(`Closed ${byId(t).name}`); dirty = true;
+  const n = byId(opened); opened = 0; if (me.goal === n.id) me.goal = 0; stand(); // a figure still on its way must not open it again
+  if (listed) n.fold.focus({ preventScroll: true });
+  const stay = listed && (n.n || n.fold.matches(':focus-visible')); fold(0);
+  if (!stay) { cv.focus({ preventScroll: true }); if (narrow()) bring($('.stage')); }
+  say(`Closed ${n.name}`); dirty = true;
 }
-$('#back').addEventListener('click', close);
+for (const q of names) {
+  q.fold.addEventListener('click', () => { if (opened === q.id) { listed = true; close(); } else { show(q.id, { focus: true }); walkTo(q.id); } });
+  const on = () => { hover = q.id; dirty = true; }, off = () => { hover = 0; dirty = true; };
+  q.fold.addEventListener('pointerenter', on); q.fold.addEventListener('pointerleave', off); q.fold.addEventListener('focus', () => { if (q.fold.matches(':focus-visible')) on(); }); q.fold.addEventListener('blur', off);
+}
 document.addEventListener('click', (e) => {
-  const a = e.target.closest('a[href^="#"]'); if (!a) return;
-  const n = names.find((q) => '#' + q.slug === a.getAttribute('href')); if (!n) return;
-  e.preventDefault(); const from = a.closest('nav') ? a : null; show(n.id, { from }); walkTo(n.id);
+  const a = e.target.closest('a[href^="#"]'), n = a && names.find((q) => '#' + q.slug === a.getAttribute('href')); if (!n) return;
+  e.preventDefault(); show(n.id, { focus: true }); walkTo(n.id);
 });
-for (const a of document.querySelectorAll('nav a')) { const on = () => { hover = +a.dataset.id; dirty = true; }, off = () => { hover = 0; dirty = true; }; a.addEventListener('pointerenter', on); a.addEventListener('pointerleave', off); a.addEventListener('focus', on); a.addEventListener('blur', off); }
-addEventListener('popstate', () => { const n = names.find((q) => '#' + q.slug === location.hash); if (!n) { if (opened) hide(); } else if (n.id !== opened) { show(n.id, { push: false }); walkTo(n.id); } });
+addEventListener('popstate', () => { const n = names.find((q) => '#' + q.slug === location.hash); if (!n) { if (opened) hide(); } else if (n.id !== opened) { show(n.id, { focus: true, push: false }); walkTo(n.id); } });
 
 // ---------- pointer and keys ----------
 const pick = (e) => { const r = cv.getBoundingClientRect(), x = Math.floor((e.clientX - r.left) / r.width * W), y = Math.floor((e.clientY - r.top) / r.height * H); return [x, y]; };
@@ -430,7 +443,7 @@ function paint(t) {
   tipFor = sel; tip.hidden = !sel;
   if (sel) { const n = byId(sel), key = sel === near && !hover && matchMedia('(pointer:fine)').matches; if (tip.dataset.k !== sel + '|' + key) { tip.dataset.k = sel + '|' + key; tip.innerHTML = ''; tip.append(n.name); const more = key ? `Space: ${n.opens || 'open'}` : n.opens; if (more) { const sm = document.createElement('small'); sm.textContent = more; tip.append(sm); } } const w = tip.offsetWidth / 2 + 4, x = top[sel - 1][0] * css; tip.style.left = Math.max(w, Math.min(W * css - w, x)) + 'px'; tip.style.top = Math.max(46, (top[sel - 1][1] - 4) * css) + 'px'; }
   tags.forEach((el) => { el.hidden = sel === +el.dataset.id; });
-  document.querySelectorAll('.ix a').forEach((a) => a.classList.toggle('lit', +a.dataset.id === sel));
+  names.forEach((q) => q.fold.classList.toggle('lit', q.id === sel));
 }
 
 // ---------- the loop ----------
@@ -459,7 +472,7 @@ function tick(t) {
 setMoving(moving); fit(); addEventListener('resize', fit); new ResizeObserver(fit).observe(view);
 drawFlow(); fg.putImageData(fimg, 0, 0);
 const first = names.find((q) => '#' + q.slug === location.hash);
-if (first) { [me.x, me.y] = SPOTS[first.id]; me.goal = first.id; show(first.id, { focus: false, push: false, first: true }); arrive(); }
+if (first) { [me.x, me.y] = SPOTS[first.id]; me.goal = first.id; show(first.id, { push: false, first: true }); arrive(); }
 window.__room = { me, bout, get near() { return near; }, get opened() { return opened; }, sim, free, SPOTS, route, top, get moving() { return moving; } };
 requestAnimationFrame(tick);
 })();

@@ -51,10 +51,8 @@ const extras = [
     <p>Press play and keep looking around: the music carries on after you close this.</p>
     <p class="note">Played by Spotify. Without a Spotify login you hear a short preview of each song. ${a('https://open.spotify.com/playlist/' + PLAYLIST.id, 'Open the playlist in Spotify')}</p>`],
 ];
-const article = ([slug, id, name, opens, body], n) => `<article id="${slug}" data-id="${id}" data-n="${n}" data-name="${name}" data-opens="${esc(opens)}"><h2 tabindex="-1">${name}</h2>${opens ? `<p class="opens">${esc(opens)}</p>` : ''}${body}</article>`;
-export const articles = [...sections.map((s, i) => article(s, i + 1)), ...extras.map((s) => article(s, ''))].join('\n');
-export const index = `<nav aria-label="Sections"><ol class="ix">${sections.map(([slug, id, name], i) => `<li><a href="#${slug}" data-id="${id}"><span class="n">${i + 1}</span><span class="o">${name}</span></a></li>`).join('')}</ol>
-<ul class="also"><li><a href="#piano" data-id="7">Piano</a></li><li><a href="#console" data-id="8">Fighting game on the television</a></li><li><a href="#records" data-id="9">Record player</a></li></ul></nav>`; // .also shows only when focused: these can otherwise only be reached through the picture
+const article = ([slug, id, name, opens, body], n) => `<article id="${slug}" data-id="${id}" data-n="${n}" data-name="${name}" data-opens="${esc(opens)}"><h2><span class="n">${n}</span><span class="o">${name}</span></h2><div class="in" id="${slug}-text">${opens ? `<p class="opens">${esc(opens)}</p>` : ''}${body}</div></article>`;
+export const articles = [...sections.map((s, i) => article(s, i + 1)), ...extras.map((s) => article(s, ''))].join('\n'); // the headings of the extras show only when open or focused
 export const intro = profile.introHtml.map((p) => `<p>${relink(p).replace('In the figure below, an agent learns to cut drag in the set-up from', 'The monitor on the desk shows the flow from')}</p>`).join('');
 export const head = { title: `${profile.name} — ${profile.role}`, tagline: esc(profile.tagline).replace(/"/g, '&quot;'), name: profile.name, site };
 export const header = `<h1>${profile.name}</h1><p class="role">${esc(profile.role)}</p><p class="cta">${`<a class="btn" href="${cv}" download="${profile.cvName}">Download CV</a>`} <a class="btn line" href="${mail}">Email me</a></p><p class="addr">${profile.links.map((l) => a(l.href, l.label)).join(' ')}</p>`;
