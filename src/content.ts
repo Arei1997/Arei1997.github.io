@@ -156,6 +156,7 @@ export const education: Education[] = [
     school: 'UCL, University College London',
     degree: 'MSc Computer Science',
     period: 'Sep 2022 – Sep 2023',
+    project: 'Applying Speech Recognition Technology to IBM Watson for Improved Communication for Speech Motor Disorder Applications',
     top: { icon: '/logos/ucl.svg', name: 'UCL' },
   },
   {
