@@ -135,7 +135,6 @@ dd {
   .date {
     order: -1;
   }
-  h4 ~ p,
   h4 + .bullets {
     margin-top: 0.4rem;
   }
@@ -432,7 +431,8 @@ section {
   font-size: 1.0625rem;
 }
 
-.main p {
+.main p,
+.main li {
   text-wrap: pretty;
 }
 

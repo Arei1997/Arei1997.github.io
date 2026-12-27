@@ -54,9 +54,9 @@ const row = (main: string, side: string) =>
 const facts = (items: Row[]) =>
   `<dl class="facts">${items.map((r) => `<div><dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd></div>`).join('')}</dl>`;
 
-/** One point reads as a sentence; only several make a list. */
+/** Every description is a dashed list, even with a single point, so entries look alike. */
 const points = (items: string[] = []) =>
-  items.length === 1 ? `<p>${esc(items[0])}</p>` : items.length ? `<ul class="bullets">${items.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>` : '';
+  items.length ? `<ul class="bullets">${items.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>` : '';
 
 const note = (text?: string, cls = 'note') => (text ? `<p class="${cls}">${esc(text)}</p>` : '');
 
@@ -126,7 +126,7 @@ const schooling = () =>
         row(
           `<h3>${esc(e.degree)}</h3>
           <p class="org">${esc(e.school)}</p>
-          ${e.project ? `<p>${esc(e.project)}</p>` : ''}`,
+          ${points(e.project ? [e.project] : [])}`,
           date(e.period),
         ),
       )
@@ -163,7 +163,7 @@ const projectList = () =>
       .map((p) =>
         row(
           `<h3 id="${slug(p.title)}">${esc(p.title)}</h3>
-          <p>${esc(p.description)}</p>`,
+          ${points([p.description])}`,
           note(p.status) +
             tools(p.tech) +
             links(p.repo ? [link('Source', p.repo, { srExtra: `for ${esc(p.title)}` })] : []),
@@ -179,7 +179,7 @@ const researchList = () =>
       .map((p) =>
         row(
           `<h3>${esc(p.title)}</h3>
-          <p>${esc(p.summary)}</p>`,
+          ${points([p.summary])}`,
           date(`${p.date} · ${p.status}`) +
             links([
               link('Open PDF', p.pdf, { newTab: true }),
