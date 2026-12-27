@@ -24,11 +24,8 @@ export interface Experience {
   company: string;
   period: string;
   location?: string;
-  summary?: string;
   highlights?: string[];
   tech?: string[];
-  /** Optional link to code from this role. */
-  repo?: string;
   engagements?: Engagement[];
 }
 
@@ -40,7 +37,7 @@ export interface Education {
   project?: string;
   /** Optional in-page link for the project line, e.g. to the matching project entry. */
   projectLink?: string;
-  modules?: string;
+  modules?: string[];
 }
 
 export interface Project {
@@ -50,18 +47,14 @@ export interface Project {
   description: string;
   tech: string[];
   repo?: string;
-  live?: string;
   /** In-page link to the paper in the Research section. */
   paper?: string;
-  /** Featured projects come first; the rest follow under "More projects". */
-  featured?: boolean;
   /** A short status note, e.g. for work in progress or code that isn't public. */
   status?: string;
 }
 
 export interface Paper {
   title: string;
-  authors: string;
   date: string;
   status: string;
   /** A plain-English summary for the page. */
@@ -91,11 +84,12 @@ export const profile = {
   goatcounter: '',
   tagline:
     'Software engineer at Mercator Digital with active SC clearance. I spent over two years on HMRC’s critical national infrastructure, and build generative AI applications. In April 2027 I start a part-time PhD at the University of Manchester on using LLMs to write code from tests.',
-  /** The opening paragraphs, as trusted HTML (for the in-page links). */
-  introHtml: [
+  /** The About section, as trusted HTML (for the in-page links). The first paragraph is set larger. */
+  aboutHtml: [
     'I’m a software engineer at Mercator Digital. I spent over two years on <a class="link" href="#experience">HMRC’s critical national infrastructure</a> and cut the technical failure rate of its most business-critical automation from 16% to 9%. I also designed and taught a Java course.',
+    'I now work on a serverless Scala fixtures scheduler on AWS. I like writing tests first, and I don’t mind explaining technical things to people who don’t code.',
     'In April 2027 I start a part-time <a class="link" href="#education">PhD at the University of Manchester</a>, alongside work, on using LLMs to write code from tests. I also build <a class="link" href="#projects">generative AI applications</a>.',
-    'Before that I did an MSc in Computer Science at UCL and a BEng in Aeronautical Engineering.',
+    'I did a BEng in Aeronautical Engineering before moving into software with an MSc in Computer Science at UCL. My BEng thesis trained a reinforcement learning agent to reduce drag in a CFD simulation, which is about as close as those two degrees get.',
   ],
   email: 'arei1997@hotmail.co.uk',
   /** Put a PDF in /public (e.g. public/cv.pdf) and set this to '/cv.pdf'. Leave empty to hide the button. */
@@ -106,14 +100,8 @@ export const profile = {
     { label: 'GitHub', href: 'https://github.com/Arei1997' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/arei1/' },
   ] satisfies Link[],
-  about: [
-    "I'm a software engineer at Mercator Digital. For over two years I built and ran microservices on HMRC's critical national infrastructure: Scala APIs with the Play Framework for NCTS, then the automation platform behind 75+ production robots. I now work on a serverless Scala fixtures scheduler on AWS. I like writing tests first, and I don't mind explaining technical things to people who don't code.",
-    "I did a BEng in Aeronautical Engineering before moving into software with an MSc in Computer Science at UCL. My BEng thesis trained a reinforcement learning agent to reduce drag in a CFD simulation, which is about as close as those two degrees get. Outside work I build generative AI applications in Python and TypeScript, using RAG, tool calling and LLM evaluation.",
-  ],
   facts: [
-    { label: 'Current role', value: 'Software engineer, Mercator Digital' },
     { label: 'Based in', value: 'Stockport, Greater Manchester' },
-    { label: 'Clearance', value: 'Active SC clearance' },
     {
       label: 'Certifications',
       value: 'AWS Certified Machine Learning Engineer – Associate',
@@ -127,7 +115,7 @@ export const profile = {
     },
     {
       label: 'Games',
-      value: "How they're made. I notice the controls and the design about as much as the game itself.",
+      value: 'How they’re made. I notice the controls and the design about as much as the game itself.',
     },
     {
       label: 'Music',
@@ -220,7 +208,7 @@ export const education: Education[] = [
     degree: 'MSc Computer Science',
     period: 'Sep 2022 – Sep 2023',
     project: 'Thesis: a voice assistant combining speech recognition with NLP intent classification and slot filling.',
-    modules: 'Databases · Functional Programming · Algorithms · Computer Architecture · Software Engineering',
+    modules: ['Databases', 'Functional Programming', 'Algorithms', 'Computer Architecture', 'Software Engineering'],
   },
   {
     school: 'City, University of London',
@@ -228,7 +216,7 @@ export const education: Education[] = [
     period: 'Sep 2019 – May 2022',
     project: 'Thesis: Deep Reinforcement Learning for Active Flow Control around a Circular Cylinder.',
     projectLink: '#deep-rl-for-active-flow-control',
-    modules: 'Aerodynamics · Structural Mechanics · Control Systems · Machine Learning · Mathematics',
+    modules: ['Aerodynamics', 'Structural Mechanics', 'Control Systems', 'Machine Learning', 'Mathematics'],
   },
 ];
 
@@ -236,7 +224,6 @@ export const research: Paper[] = [
   {
     title:
       'The Sharpe Ratio of Meta-Labelled Strategies: Exact Formulae, the Cost of Bet-Count Risk, and the Sharpe-Optimal Threshold',
-    authors: 'Arei M',
     date: 'December 2026',
     status: 'Working paper',
     summary:
@@ -256,7 +243,6 @@ export const projects: Project[] = [
       'A full-stack generative AI application that evaluates live financial news against user-defined theses and returns structured verdicts through Claude tool calling. News arrives over REST, WebSocket and RSS; Redis deduplication cuts redundant LLM calls; a BullMQ queue retries with exponential backoff; and RAG grounds each evaluation, with Langfuse tracing and evaluation measuring output quality across prompt versions.',
     tech: ['TypeScript', 'Express', 'Next.js', 'React', 'PostgreSQL', 'Redis', 'BullMQ', 'RAG', 'Langfuse', 'Claude API'],
     repo: 'https://github.com/Arei1997/trading-thesis-ai',
-    featured: true,
   },
   {
     title: 'Piano Teacher',
@@ -264,7 +250,6 @@ export const projects: Project[] = [
       'A learning app that transcribes sheet music using LLM vision and structured outputs, lights up the keys to press, and has a streamed AI teacher chat grounded with RAG and evaluated in Langfuse. The FastAPI backend and React frontend ship in one multi-stage Docker image, with a pytest suite, health checks and automatic deployment on every push to main.',
     tech: ['Python', 'FastAPI', 'React', 'TypeScript', 'Vite', 'Docker', 'PostgreSQL', 'RAG', 'Langfuse', 'Claude API'],
     repo: 'https://github.com/Arei1997/piano-teacher',
-    featured: true,
   },
   {
     title: 'Banking Voice Agent',
@@ -276,7 +261,7 @@ export const projects: Project[] = [
     title: 'Edge Intensity',
     result: '31 results machine-checked in Lean 4',
     description:
-      'The code and Lean 4 proofs behind the paper in §3: an exact theory of when filtering trading signals raises the Sharpe ratio, with a Python pipeline that tests it on twenty years of ETF data.',
+      'The code and Lean 4 proofs behind the paper in §6: an exact theory of when filtering trading signals raises the Sharpe ratio, with a Python pipeline that tests it on twenty years of ETF data.',
     tech: ['Lean 4', 'Mathlib', 'Python', 'Probability', 'LaTeX'],
     repo: 'https://github.com/Arei1997/edge-intensity',
     paper: '#research',

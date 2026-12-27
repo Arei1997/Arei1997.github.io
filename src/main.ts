@@ -1,14 +1,7 @@
 import './styles/site.css';
 
-import { observeSections, onSectionChange } from './lib/sections';
-
 // The page itself is rendered at build time (see vite.config.ts); this only adds behaviour.
-// Sections are hidden for their entrance only once this module is running, so if it ever
-// fails to load, the page still reads in full.
-document.documentElement.classList.add('reveal-ready');
-
-const ids = [...document.querySelectorAll<HTMLElement>('main .section')].map((s) => s.id);
-observeSections(ids);
+const sections = [...document.querySelectorAll<HTMLElement>('main section')];
 
 function markCurrent(id: string) {
   document.querySelectorAll<HTMLElement>('[data-nav]').forEach((a) => {
@@ -24,12 +17,17 @@ function markCurrent(id: string) {
 }
 
 
+// The section crossing the middle of the window is the current one.
+const spy = new IntersectionObserver(
+  (entries) => entries.forEach((e) => e.isIntersecting && !atBottom() && markCurrent(e.target.id)),
+  { rootMargin: '-45% 0px -54% 0px' },
+);
+sections.forEach((s) => spy.observe(s));
+
 // The last section can be too short to reach the middle of a tall screen, so at the bottom of
 // the page it is marked current directly; a click in the nav marks its target straight away.
-const last = ids[ids.length - 1];
 const atBottom = () => innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
-onSectionChange(({ id }) => markCurrent(last && atBottom() ? last : id));
-addEventListener('scroll', () => { if (last && atBottom()) markCurrent(last); }, { passive: true });
+addEventListener('scroll', () => { if (atBottom()) markCurrent(sections[sections.length - 1].id); }, { passive: true });
 document.querySelectorAll<HTMLAnchorElement>('[data-nav]').forEach((a) =>
   a.addEventListener('click', () => markCurrent(a.dataset.nav!)),
 );

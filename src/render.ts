@@ -47,257 +47,172 @@ function link(label: string, href: string, opts: { srExtra?: string; newTab?: bo
 const download = (label: string, href: string, filename: string, cls = 'link') =>
   `<a class="${cls}" href="${esc(href)}" download="${esc(filename)}">${label}${icon('down')}</a>`;
 
-const rows = (items: Row[]) =>
-  `<dl class="rows">${items.map((r) => `<div><dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd></div>`).join('')}</dl>`;
+/** The page's one pattern: reading text in the main column, small facts beside it. */
+const row = (main: string, side: string) => 
+  `<div class="pair"><div class="main">${main}</div><div class="side">${side}</div></div>`;
+
+const facts = (items: Row[]) =>
+  `<dl class="facts">${items.map((r) => `<div><dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd></div>`).join('')}</dl>`;
+
+const bullets = (items: string[] = []) =>
+  items.length ? `<ul class="bullets">${items.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>` : '';
+
+const note = (text?: string, cls = 'note') => (text ? `<p class="${cls}">${esc(text)}</p>` : '');
+
+const date = (text: string) => note(text, 'note date');
+
+/** Tools, with the dot kept at the end of a line rather than the start of the next. */
+const tools = (items: string[] = []) => (items.length ? `<p class="note">${items.map((t, i) => `<span>${esc(t)}${i < items.length - 1 ? ' ·' : ''}</span>`).join(' ')}</p>` : '');
+
+const links = (items: string[]) => (items.length ? `<p class="links">${items.join('')}</p>` : '');
+
+const profileLinks = profile.links.map((l) => link(esc(l.label), l.href));
 
 function section(id: SectionId, body: string) {
-  const n = sectionNumber(id);
-  const { title } = SECTIONS[n - 1];
   return `
   <section id="${id}" class="section" aria-labelledby="${id}-title">
-    <div class="wrap section-grid">
-      <h2 id="${id}-title" class="section-title reveal"><span class="num" aria-hidden="true">§${n}</span>${title}</h2>
-      <div class="section-body reveal">${body}</div>
-    </div>
+    <h2 id="${id}-title">${SECTIONS[sectionNumber(id) - 1].title}</h2>
+    <div class="rows">${body}</div>
   </section>`;
 }
 
-/** Download CV, plus (in the hero) Email me, which goes to the contact section's address and Copy button. */
-const actions = (withEmail: boolean) => `
-        <div class="actions">
-          ${profile.cv ? download('Download CV', profile.cv, profile.cvName, 'btn') : ''}
-          ${withEmail ? `<a class="btn btn-outline" href="mailto:${esc(profile.email)}">Email me</a>` : ''}
-        </div>`;
-
-const socialLinks = (cls: string) =>
-  `<p class="${cls}">${profile.links.map((l) => link(esc(l.label), l.href)).join('')}</p>`;
-
-function header() {
+/** Name, actions and contents: a column beside the text on wide screens; above it, with the contents
+    as a sticky row, on narrow ones. */
+function menu() {
   return `
-  <header class="topbar">
-    <div class="wrap topbar-inner">
-      <a class="brand" href="#top">${esc(profile.name)}</a>
-      <nav class="nav" aria-label="Sections">
-        ${SECTIONS.map((s) => `<a href="#${s.id}" data-nav="${s.id}">${s.title}</a>`).join('')}
-      </nav>
-      <div class="topbar-actions">
-        <a class="topbar-link" href="mailto:${esc(profile.email)}">Email</a>
-        ${profile.cv ? download('CV', profile.cv, profile.cvName, 'topbar-link') : ''}
-      </div>
+  <header class="menu">
+    <div class="who">
+      <h1>${esc(profile.name)}</h1>
+      <p>${profile.role.split(' · ').map((r) => `<span>${esc(r)}</span>`).join(' ')}</p>
     </div>
+    <div class="actions">
+      ${download('Download CV', profile.cv, profile.cvName, 'btn')}
+      <a class="btn btn-outline" href="mailto:${esc(profile.email)}">Email me</a>
+      ${links(profileLinks)}
+    </div>
+    <nav aria-label="Sections">
+      ${SECTIONS.map((s, i) => `<a href="#${s.id}" data-nav="${s.id}"><span aria-hidden="true">§${i + 1}</span>${s.title}</a>`).join('')}
+    </nav>
   </header>`;
 }
 
-/** Wide screens only: a journal-style left margin with the name, contents and the two actions. */
-function margin() {
-  return `
-  <aside class="margin" aria-label="Contents and contact">
-    <a class="margin-name" href="#top">${esc(profile.name)}</a>
-    <p class="margin-role">${esc(profile.role)}</p>
-    <nav class="toc" aria-label="Contents">
-      <ol>
-        ${SECTIONS.map(
-          (s, i) =>
-            `<li><a href="#${s.id}" data-nav="${s.id}"><span class="toc-num" aria-hidden="true">§${i + 1}</span>${s.title}</a></li>`,
-        ).join('')}
-      </ol>
-    </nav>
-    <div class="margin-foot">
-      <div class="margin-actions">
-        ${profile.cv ? download('Download CV', profile.cv, profile.cvName, 'btn') : ''}
-        <a class="btn btn-outline" href="mailto:${esc(profile.email)}">Email me</a>
-      </div>
-      ${socialLinks('margin-links')}
-    </div>
-  </aside>`;
-}
+const about = () =>
+  section('about', row(profile.aboutHtml.map((p) => `<p>${p}</p>`).join(''), `${facts(profile.facts)}<h3>Outside work</h3>${facts(profile.interests)}`));
 
-function hero() {
-  return `
-  <section id="top" class="hero" aria-label="Introduction">
-    <div class="wrap">
-      <div class="hero-copy">
-        <h1 class="hero-name">${esc(profile.name)}</h1>
-        <p class="hero-role">${esc(profile.role)}</p>
-        ${profile.introHtml.map((p) => `<p class="hero-tagline">${p}</p>`).join('')}
-        ${actions(true)}
-        ${socialLinks('hero-links')}
-      </div>
-    </div>
-  </section>`;
-}
-
-function about() {
-  return section(
-    'about',
-    `
-    <div class="prose">${profile.about.map((p) => `<p>${esc(p)}</p>`).join('')}</div>
-    ${rows(profile.facts)}
-    <h3 class="sub">Outside work</h3>
-    ${rows(profile.interests)}`,
-  );
-}
-
-const techLine = (tech?: string[]) => (tech?.length ? `<p class="tech">${esc(tech.join(' · '))}</p>` : '');
-
-/** Dates in the first column, the work in the second; on very wide screens the tech line and links
-    move into a third, side-note column. */
-function job(j: (typeof experience)[number]) {
-  const side = techLine(j.tech) + (j.repo ? `<p class="entry-links">${link('Source', j.repo, { srExtra: `for the ${esc(j.company)} project` })}</p>` : '');
-  return `
-        <li class="entry">
-          <p class="entry-period">${esc(j.period)}</p>
-          <div class="entry-main">
-            <h3>${esc(j.role)}</h3>
-            <p class="entry-org">${esc(j.company)}${j.location ? `, ${esc(j.location)}` : ''}</p>
-            ${j.summary ? `<p>${esc(j.summary)}</p>` : ''}
-            ${j.highlights?.length ? `<ul class="highlights">${j.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
-          </div>
-          ${side ? `<div class="entry-side">${side}</div>` : ''}
-          ${
-            j.engagements?.length
-              ? `<ol class="engagements">${j.engagements
-                  .map(
-                    (e) => `
-            <li class="entry entry-sub">
-              <p class="entry-period">${esc(e.period)}</p>
-              <div class="entry-main">
-                <h4>${esc(e.name)}</h4>
-                <ul class="highlights">${e.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>
-              </div>
-              ${e.tech?.length ? `<div class="entry-side">${techLine(e.tech)}</div>` : ''}
-            </li>`,
-                  )
-                  .join('')}
-          </ol>`
-              : ''
-          }
-        </li>`;
-}
-
-function work() {
-  return section('experience', `<ol class="entries">${experience.map(job).join('')}</ol>`);
-}
-
-function researchList() {
-  return section(
-    'research',
-    research
-      .map((p) => {
-        return `
-    <article class="paper">
-      <h3 class="paper-title">${esc(p.title)}</h3>
-      <p class="paper-meta">${esc(p.authors)} <span aria-hidden="true">·</span> ${esc(p.date)} <span aria-hidden="true">·</span> ${esc(p.status)}</p>
-      <p class="paper-summary">${esc(p.summary)}</p>
-      <details class="abstract">
-        <summary>Abstract</summary>
-        <p>${p.abstractHtml}</p>
-      </details>
-      <p class="paper-links">${link('Open PDF', p.pdf, { newTab: true })}${download('Download PDF', p.pdf, p.pdfName)}${p.links.map((l) => link(esc(l.label), l.href)).join('')}</p>
-    </article>`;
-      })
+const schooling = () =>
+  section(
+    'education',
+    education
+      .map((e) =>
+        row(
+          `<h3>${esc(e.degree)}</h3>
+          <p class="org">${esc(e.school)}</p>
+          ${e.project ? `<p>${esc(e.project)}${e.projectLink ? ` ${link('See the project', e.projectLink)}` : ''}</p>` : ''}`,
+          date(e.period) + tools(e.modules),
+        ),
+      )
       .join(''),
   );
-}
 
-function projectEntry(p: (typeof projects)[number]) {
-  return `
-        <li class="project" id="${slug(p.title)}">
-          <div class="project-head">
-            <h3>${esc(p.title)}</h3>
-            ${p.status ? `<p class="project-status">${esc(p.status)}</p>` : ''}
-            <p class="project-links">
-              ${p.paper ? link(`Paper in §${sectionNumber('research')}`, p.paper, { srExtra: `for ${esc(p.title)}` }) : ''}
-              ${p.repo ? link('Source', p.repo, { srExtra: `for ${esc(p.title)}` }) : ''}
-              ${p.live ? link('Live', p.live, { srExtra: esc(p.title) }) : ''}
-            </p>
-          </div>
-          ${p.result ? `<p class="project-result">${esc(p.result)}</p>` : ''}
-          <p>${esc(p.description.replace('§3', `§${sectionNumber('research')}`))}</p>
-          <p class="tech">${esc(p.tech.join(' · '))}</p>
-        </li>`;
-}
-
-function projectList() {
-  const featured = projects.filter((p) => p.featured);
-  const rest = projects.filter((p) => !p.featured);
-  return section(
-    'projects',
-    `
-    <ol class="projects">${featured.map(projectEntry).join('')}
-    </ol>
-    ${rest.length ? `<h3 class="sub">More projects</h3>
-    <ol class="projects project-grid">${rest.map(projectEntry).join('')}
-    </ol>` : ''}`,
+const work = () =>
+  section(
+    'experience',
+    experience
+      .map(
+        (j) =>
+          row(
+            `<h3>${esc(j.role)}</h3><p class="org">${esc(j.company)}${j.location ? `, ${esc(j.location)}` : ''}</p>${bullets(j.highlights)}`,
+            date(j.period) + tools(j.tech),
+          ) +
+          (j.engagements ?? [])
+            .map((e) => row(`<h4>${esc(e.name)}</h4>${bullets(e.highlights)}`, date(e.period) + tools(e.tech)))
+            .join(''),
+      )
+      .join(''),
   );
-}
-
-function schooling() {
-  return section(
-    'education',
-    `
-    <ol class="entries">
-      ${education
-        .map(
-          (e) => `
-        <li class="entry">
-          <p class="entry-period">${esc(e.period)}</p>
-          <div>
-            <h3>${esc(e.degree)}</h3>
-            <p class="entry-org">${esc(e.school)}</p>
-            ${e.project ? `<p class="entry-project">${esc(e.project)}${e.projectLink ? ` ${link('See the project', e.projectLink)}` : ''}</p>` : ''}
-            ${e.modules ? `<p class="modules">${esc(e.modules)}</p>` : ''}
-          </div>
-        </li>`,
-        )
-        .join('')}
-    </ol>`,
-  );
-}
 
 function skillList() {
-  return section('skills', rows(skills.map((g) => ({ label: g.name, value: g.items.join(', ') }))));
+  const groups = skills.map((g) => ({ label: g.name, value: g.items.join(', ') }));
+  const half = Math.ceil(groups.length / 2);
+  return section('skills', row(facts(groups.slice(0, half)), facts(groups.slice(half))));
 }
 
-function contact() {
-  return section(
-    'contact',
-    `
-    <p class="contact-text">${esc(profile.contactBlurb)}</p>
-    <p class="contact-email-row">
-      <a class="contact-email" href="mailto:${esc(profile.email)}">${esc(profile.email)}</a>
-      <button type="button" class="ctl-btn" data-copy="${esc(profile.email)}" hidden>Copy address</button>
-      <span class="copy-status" role="status" data-copy-status></span>
-    </p>
-    ${actions(false)}
-    ${socialLinks('contact-links')}`,
+const projectList = () =>
+  section(
+    'projects',
+    projects
+      .map((p) =>
+        row(
+          `<h3 id="${slug(p.title)}">${esc(p.title)}</h3>
+          ${p.result ? `<p class="result">${esc(p.result)}</p>` : ''}
+          <p>${esc(p.description)}</p>`,
+          note(p.status) +
+            tools(p.tech) +
+            links([
+              ...(p.paper ? [link(`Paper in §${sectionNumber('research')}`, p.paper, { srExtra: `for ${esc(p.title)}` })] : []),
+              ...(p.repo ? [link('Source', p.repo, { srExtra: `for ${esc(p.title)}` })] : []),
+            ]),
+        ),
+      )
+      .join(''),
   );
-}
 
-function footer() {
-  return `
-  <footer class="footer">
-    <div class="wrap footer-inner">
-      <span>© ${new Date().getFullYear()} ${esc(profile.name)}</span>
-      <span>Updated December 2026 · plain TypeScript, rendered at build time. ${link('Source for this site', 'https://github.com/Arei1997/Arei1997.github.io')}</span>
-    </div>
+const researchList = () =>
+  section(
+    'research',
+    research
+      .map((p) =>
+        row(
+          `<h3>${esc(p.title)}</h3>
+          <p>${esc(p.summary)}</p>
+          <details><summary>Abstract</summary><p>${p.abstractHtml}</p></details>`,
+          date(`${p.date} · ${p.status}`) +
+            links([
+              link('Open PDF', p.pdf, { newTab: true }),
+              download('Download PDF', p.pdf, p.pdfName),
+              ...p.links.map((l) => link(esc(l.label), l.href)),
+            ]),
+        ),
+      )
+      .join(''),
+  );
+
+const contact = () =>
+  section(
+    'contact',
+    row(
+      `<p class="email">
+        <a href="mailto:${esc(profile.email)}">${esc(profile.email)}</a>
+        <button type="button" data-copy="${esc(profile.email)}" hidden>Copy address</button>
+        <span class="note" role="status" data-copy-status></span>
+      </p>
+      <p>${esc(profile.contactBlurb)}</p>`,
+      links([download('Download CV', profile.cv, profile.cvName), ...profileLinks]),
+    ),
+  );
+
+const footer = () => `
+  <footer class="section">
+    <div class="rows">${row(
+      note(`© ${new Date().getFullYear()} ${profile.name} · Updated December 2026`),
+      links([link('Source for this site', 'https://github.com/Arei1997/Arei1997.github.io')]),
+    )}</div>
   </footer>`;
-}
 
 export function renderPage() {
   return `
   <a class="skip-link" href="#main">Skip to content</a>
-  ${header()}
-  ${margin()}
-  <main id="main">
-    ${hero()}
-    ${about()}
-    ${schooling()}
-    ${work()}
-    ${skillList()}
-    ${projectList()}
-    ${researchList()}
-    ${contact()}
-  </main>
-  ${footer()}`;
+  <div class="page">
+    ${menu()}
+    <main id="main">
+      ${about()}
+      ${schooling()}
+      ${work()}
+      ${skillList()}
+      ${projectList()}
+      ${researchList()}
+      ${contact()}
+      ${footer()}
+    </main>
+  </div>`;
 }
