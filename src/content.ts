@@ -66,17 +66,12 @@ export interface Paper {
   status: string;
   /** A plain-English summary for the page. */
   summary: string;
-  /** The abstract, as trusted HTML (it needs <sup> for the maths). Shown in a disclosure above the reader. */
+  /** The abstract, as trusted HTML (it needs <sup> for the maths). Shown in a disclosure. */
   abstractHtml: string;
   /** The PDF, served from /public. */
   pdf: string;
   /** Filename the PDF is saved as when downloaded. */
   pdfName: string;
-  /** Page images rendered from the PDF by scripts/paper-pages.sh, numbered p-01.jpg, p-02.jpg, … */
-  pagesDir: string;
-  pageCount: number;
-  /** Size of one page image in pixels, so the reader can reserve space before images load. */
-  pageSize: [number, number];
   links: Link[];
 }
 
@@ -96,11 +91,11 @@ export const profile = {
   goatcounter: '',
   tagline:
     'Software engineer at Mercator Digital with active SC clearance. I spent over two years on HMRC’s critical national infrastructure, and build generative AI applications. In April 2027 I start a part-time PhD at the University of Manchester on using LLMs to write code from tests.',
-  /** The opening paragraphs beside Figure 1, as trusted HTML (for the in-page links). */
+  /** The opening paragraphs, as trusted HTML (for the in-page links). */
   introHtml: [
     'I’m a software engineer at Mercator Digital. I spent over two years on <a class="link" href="#experience">HMRC’s critical national infrastructure</a> and cut the technical failure rate of its most business-critical automation from 16% to 9%. I also designed and taught a Java course.',
     'In April 2027 I start a part-time <a class="link" href="#education">PhD at the University of Manchester</a>, alongside work, on using LLMs to write code from tests. I also build <a class="link" href="#projects">generative AI applications</a>.',
-    'Before that I did an MSc in Computer Science at UCL and a BEng in Aeronautical Engineering. The figure here is the set-up from <a class="link" href="#deep-rl-for-active-flow-control">my undergraduate thesis</a>, running live.',
+    'Before that I did an MSc in Computer Science at UCL and a BEng in Aeronautical Engineering.',
   ],
   email: 'arei1997@hotmail.co.uk',
   /** Put a PDF in /public (e.g. public/cv.pdf) and set this to '/cv.pdf'. Leave empty to hide the button. */
@@ -250,9 +245,6 @@ export const research: Paper[] = [
       'Meta-labelling separates the decision of which side to bet on (a primary model) from the decision of whether to bet at all (a secondary classifier). We derive how the classifier’s operating point determines the Sharpe ratio of the resulting strategy. In the binomial-bet framework of López de Prado, the Sharpe ratio depends on the filter only through a single quantity, the edge intensity <i>κ</i> = <i>µ</i><sup>2</sup>/E[<i>R</i><sup>2</sup>], whatever the arrival process of signals. The natural plug-in formula overstates the Sharpe ratio, because filtering makes the number of bets random; we give the exact correction. Meta-labelling helps if and only if it raises <i>κ</i>, which defines an explicit frontier in ROC space. The Sharpe-optimal policy is a threshold on the calibrated meta-probability; for symmetric payoffs it is <i>t</i><sup>∗</sup> = (1 + 2<i>p</i>′)/4, where <i>p</i>′ is the precision of the traded bets, so <i>t</i><sup>∗</sup> lies between ½ and ¾, and it is unique under log-concavity. We also give tests computable from a single confusion matrix. The algebraic core is machine-checked in Lean 4, and the quantitative claims are checked by Monte Carlo simulation. Out of sample on four US equity ETFs (2018–2026), the formula predicts single-ETF Sharpe ratios with correlation 0.997; after a design-effect correction for cross-ETF correlation, estimated in sample, the pooled predictions have mean absolute error 0.008.',
     pdf: '/research/edge-intensity.pdf',
     pdfName: 'Arei-M-2026-Sharpe-Ratio-of-Meta-Labelled-Strategies.pdf',
-    pagesDir: '/research/pages',
-    pageCount: 40,
-    pageSize: [1075, 1520],
     links: [{ label: 'Code and Lean proofs', href: 'https://github.com/Arei1997/edge-intensity' }],
   },
 ];

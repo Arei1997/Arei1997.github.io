@@ -113,10 +113,9 @@ function margin() {
 }
 
 function hero() {
-  const rl = projects.find((p) => /flow control/i.test(p.title));
   return `
   <section id="top" class="hero" aria-label="Introduction">
-    <div class="wrap hero-grid">
+    <div class="wrap">
       <div class="hero-copy">
         <h1 class="hero-name">${esc(profile.name)}</h1>
         <p class="hero-role">${esc(profile.role)}</p>
@@ -124,42 +123,6 @@ function hero() {
         ${actions(true)}
         ${socialLinks('hero-links')}
       </div>
-      <figure class="figure">
-        <div class="figure-main">
-        <div class="figure-frame" data-wake>
-          <img class="figure-poster" src="/figure-1.png" width="1032" height="776" loading="lazy" alt="A still of the simulation: red and blue vortices shed alternately behind the cylinder, with the drag trace below." />
-          <div class="panel">
-            <canvas class="field" aria-hidden="true"></canvas>
-            <p class="readout" aria-hidden="true">Re = 150 <i>·</i> t = <b data-t>0.0</b> <i>·</i> θ = <b data-theta>+30.0°</b></p>
-          </div>
-          <div class="panel panel-trace">
-            <canvas class="trace" aria-hidden="true"></canvas>
-            <p class="readout readout-cd" aria-hidden="true">C<sub>D</sub> = <b data-cd>—</b></p>
-          </div>
-        </div>
-        <div class="figure-controls">
-          <button type="button" class="ctl-btn" data-play>Pause</button>
-          <fieldset class="ctl-mode">
-            <legend>Tail</legend>
-            <label><input type="radio" name="tail" value="free" data-mode checked /><span>Free</span></label>
-            <label><input type="radio" name="tail" value="fixed" data-mode /><span>Fixed</span></label>
-          </fieldset>
-          <label class="ctl-range">
-            <span class="sr-only">Tail angle</span>
-            <input type="range" min="-60" max="60" step="1" value="0" data-angle disabled />
-            <output data-angle-out>0°</output>
-          </label>
-          <button type="button" class="ctl-btn" data-restart>Restart</button>
-        </div>
-        </div>
-        <figcaption>
-          <b>Figure 1.</b> Flow past a cylinder with a hinged tail, the set-up of my undergraduate thesis: the swirling wake above, the drag <span class="math">C<sub>D</sub></span> below.
-          The tail swings freely on a spring.
-          <span class="js-only">Set it to <i>Fixed</i> and move the slider to turn it yourself${
-            rl ? `, as the agent in my <a class="link" href="#${slug(rl.title)}">flow-control project</a> learned to,` : ','
-          } and watch the drag respond. Solved live in your browser.</span>
-        </figcaption>
-      </figure>
     </div>
   </section>`;
 }
@@ -221,14 +184,6 @@ function researchList() {
     'research',
     research
       .map((p) => {
-        const pad = (n: number) => String(n).padStart(2, '0');
-        const pages = Array.from(
-          { length: p.pageCount },
-          (_, i) =>
-            `<img src="${esc(p.pagesDir)}/p-${pad(i + 1)}.jpg" width="${p.pageSize[0]}" height="${p.pageSize[1]}" alt="${
-              i === 0 ? 'Page 1: title, author and abstract.' : ''
-            }" loading="${i < 2 ? 'eager' : 'lazy'}" decoding="async" data-page="${i + 1}" />`,
-        ).join('');
         return `
     <article class="paper">
       <h3 class="paper-title">${esc(p.title)}</h3>
@@ -238,23 +193,7 @@ function researchList() {
         <summary>Abstract</summary>
         <p>${p.abstractHtml}</p>
       </details>
-      <div class="reader" data-reader>
-        <div class="reader-bar">
-          <span class="reader-count" aria-hidden="true">Page <b data-reader-page>1</b> of ${p.pageCount}</span>
-          <span class="reader-actions">
-            ${link('Open PDF', p.pdf, { newTab: true })}
-            ${download('Download PDF', p.pdf, p.pdfName)}
-          </span>
-        </div>
-        <div class="reader-scroll" tabindex="0" role="region" aria-label="${esc(p.title)}, ${p.pageCount} pages as images. Open the PDF for selectable text.">
-          ${pages}
-          <a class="reader-more" href="${esc(p.pdf)}" target="_blank" rel="noopener">
-            <span class="on-wide">Open the PDF for selectable text</span><span class="on-narrow">Read the full paper</span>
-            <span class="reader-more-sub">PDF, ${p.pageCount} pages${icon('out')}</span>
-          </a>
-        </div>
-      </div>
-      <p class="paper-links">${p.links.map((l) => link(esc(l.label), l.href)).join('')}</p>
+      <p class="paper-links">${link('Open PDF', p.pdf, { newTab: true })}${download('Download PDF', p.pdf, p.pdfName)}${p.links.map((l) => link(esc(l.label), l.href)).join('')}</p>
     </article>`;
       })
       .join(''),

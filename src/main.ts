@@ -1,7 +1,5 @@
 import './styles/site.css';
 
-import { mountReaders } from './reader';
-import { mountWake } from './wake';
 import { observeSections, onSectionChange } from './lib/sections';
 
 // The page itself is rendered at build time (see vite.config.ts); this only adds behaviour.
@@ -35,11 +33,6 @@ addEventListener('scroll', () => { if (last && atBottom()) markCurrent(last); },
 document.querySelectorAll<HTMLAnchorElement>('[data-nav]').forEach((a) =>
   a.addEventListener('click', () => markCurrent(a.dataset.nav!)),
 );
-
-const figure = document.querySelector<HTMLElement>('.figure');
-if (figure) mountWake(figure);
-
-mountReaders();
 
 // "Copy address" for anyone without a mail program set up.
 document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {

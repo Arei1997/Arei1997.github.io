@@ -20,8 +20,7 @@ It is working if a visitor leaves having **emailed Arei** or **downloaded the CV
 
 ## Positioning
 An engineer moving into research, who shows depth through working artefacts rather than claims about it:
-- a live lattice Boltzmann simulation from Arei's undergraduate thesis (a cylinder with a hinged flap, recording drag);
-- a working paper with Lean-checked proofs that can be read in full on the page;
+- a working paper with Lean-checked proofs, with its PDF;
 - shipped software projects.
 
 ## Operating Context
@@ -31,19 +30,18 @@ An engineer moving into research, who shows depth through working artefacts rath
 
 ## Capabilities and Constraints
 - One page: About, Education, Experience, Skills, Projects, Research, Contact.
-- Figure 1 is a real-time D2Q9 lattice Boltzmann solver (Re 150) with a free or driven flap and a C_D trace. It must stay physically honest, so don't fake the numbers.
-- The research reader is a scrollable stack of pre-rendered PDF page images (`scripts/paper-pages.sh`), with open/download links to the PDF.
+- The live Figure 1 and the in-page paper viewer were removed at the owner's request; the paper links to its PDF.
 - The CV is at `public/cv.pdf`. The single source of copy is `src/content.ts`, and it must agree with the CV: the CV is the source of truth for titles, dates, metrics and credentials.
 - No AI-tool attribution anywhere in the code, commits or site.
 
 ## Brand Commitments
-- **Must keep:** the Figure 1 simulation, the in-page scrollable paper, and the maths/CS academic-paper feel (numbered sections, captioned figures, serif reading type).
+- **Must keep:** the maths/CS academic-paper feel (numbered sections, serif reading type).
 - **Required qualities, in the owner's words:** professional, clean, readable.
 - **Open to change:** the contour-line background and everything else visual. Suggestions are welcome.
 - Voice: plain, specific, first person; no hype, no "corny" lines.
 
 ## Evidence on Hand
-- Paper: `public/research/edge-intensity.pdf`, with page images in `public/research/pages/` and the repo github.com/Arei1997/edge-intensity.
+- Paper: `public/research/edge-intensity.pdf` and the repo github.com/Arei1997/edge-intensity.
 - CV: `public/cv.pdf`.
 - Project repos are linked from `src/content.ts`.
 - There are no testimonials, metrics or press. Don't invent any.
@@ -55,4 +53,4 @@ An engineer moving into research, who shows depth through working artefacts rath
 4. Restraint is part of the credibility. Nothing decorative that competes with the content.
 
 ## Accessibility & Inclusion
-Reduced motion is respected: Figure 1 starts paused, and entrances are disabled. The page must stay readable in light and dark mode and work without JavaScript (the figure hides itself).
+Reduced motion is respected: entrances are disabled. The page must stay readable in light and dark mode and work without JavaScript.

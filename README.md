@@ -1,6 +1,6 @@
 # Portfolio
 
-The site is rendered to static HTML at build time from `src/content.ts`, so it reads fine without JavaScript. The scripts run the figure and highlight the current section in the nav. No framework and no runtime dependencies: TypeScript and Canvas, bundled with Vite.
+The site is rendered to static HTML at build time from `src/content.ts`, so it reads fine without JavaScript. The script highlights the current section in the nav. No framework and no runtime dependencies: TypeScript, bundled with Vite.
 
 ## Develop
 
@@ -17,7 +17,7 @@ Everything you'd want to change lives in [`src/content.ts`](src/content.ts): nam
 
 To offer a CV download, put `cv.pdf` in `public/` and set `cv: '/cv.pdf'`. The public CV has no phone number: its source is `scripts/cv.tex`, built with `tectonic scripts/cv.tex -o public`.
 
-The Research section shows each paper as scrollable page images. To add or update one, put the PDF in `public/research/`, run `scripts/paper-pages.sh public/research/<name>.pdf` (needs `pdftoppm` from poppler), and set its entry in `research` in `src/content.ts`.
+To add or update a paper in the Research section, put the PDF in `public/research/` and set its entry in `research` in `src/content.ts`.
 
 The old addresses `/cv/` and `/room/` forward to the home page. The pixel-art room that used to be the home page is on the `room-in-street` branch.
 
@@ -46,10 +46,7 @@ If you deploy to a sub-path instead (a repo not named `<username>.github.io`, wi
 src/
   content.ts          all site copy
   render.ts           page markup, rendered at build time by vite.config.ts
-  main.ts             client script: figure + section tracking
-  lbm.ts              D2Q9 lattice Boltzmann solver: cylinder, hinged tail, drag and lift
-  wake.ts             Figure 1: vorticity, the drag chart and the controls
-  reader.ts           the scrollable paper
-  lib/                HTML escaping, animation loop, section tracking
+  main.ts             client script: section tracking and the copy button
+  lib/                HTML escaping, section tracking
   styles/site.css     the whole design: tokens, light and dark
 ```

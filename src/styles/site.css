@@ -8,7 +8,6 @@
   --rule-strong: rgba(27, 26, 23, 0.24);
   --control-line: rgba(27, 26, 23, 0.5); /* control outlines, 3:1 on the page */
   --accent: #2340b8;
-  --figure-line: rgba(27, 26, 23, 0.26);
   --serif: 'Newsreader', 'Iowan Old Style', Georgia, serif;
   --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
@@ -29,7 +28,6 @@
     --rule-strong: rgba(233, 230, 223, 0.22);
     --control-line: rgba(233, 230, 223, 0.45);
     --accent: #93a6ff;
-    --figure-line: rgba(233, 230, 223, 0.2);
     color-scheme: dark;
   }
 }
@@ -55,10 +53,6 @@ body {
 *::before,
 *::after {
   box-sizing: border-box;
-}
-
-canvas {
-  display: block;
 }
 
 a {
@@ -243,13 +237,6 @@ a {
   padding: clamp(40px, 8vh, 88px) 0 clamp(40px, 6vh, 64px);
 }
 
-.hero-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-  gap: 64px;
-  align-items: center;
-}
-
 .hero-name {
   margin: 0 0 16px;
   font-family: var(--serif);
@@ -268,7 +255,8 @@ a {
 
 .hero-tagline {
   margin: 0 0 16px;
-  max-width: 33rem;
+  max-width: 40rem;
+  text-wrap: pretty;
   font-size: 1.125rem;
   color: color-mix(in srgb, var(--ink) 82%, var(--paper));
 }
@@ -348,99 +336,10 @@ a {
 .hero-links .link,
 .contact-links .link,
 .project-links .link,
-.reader-actions .link,
 .paper-links .link,
 .entry-links .link {
   display: inline-flex;
   align-items: center;
-}
-
-/* Figure 1 */
-
-.figure {
-  margin: 0;
-  min-width: 0;
-}
-
-.figure-frame {
-  background: var(--paper);
-  border: 1px solid var(--rule-strong);
-  border-radius: 4px;
-  overflow: hidden;
-}
-
-.panel {
-  position: relative;
-}
-
-.panel canvas {
-  display: block;
-  width: 100%;
-}
-
-.panel-trace {
-  border-top: 1px solid var(--rule);
-}
-
-.panel-trace canvas {
-  height: 132px;
-}
-
-.readout {
-  position: absolute;
-  top: 8px;
-  left: 10px;
-  margin: 0;
-  padding: 1px 6px;
-  background: color-mix(in srgb, var(--paper) 80%, transparent);
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: var(--mono-size);
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.readout b {
-  color: var(--ink);
-  font-weight: 500;
-}
-
-.readout i {
-  font-style: normal;
-}
-
-.readout-cd {
-  left: 40px;
-  background: none;
-}
-
-.readout-cd b {
-  color: var(--accent);
-}
-
-/* Without JavaScript the figure can't run, so a still image stands in for it. */
-.figure-poster {
-  display: block;
-  width: 100%;
-  height: auto;
-}
-
-.js .figure-poster,
-html:not(.js) .panel,
-html:not(.js) .figure-controls,
-html:not(.js) .js-only {
-  display: none;
-}
-
-.figure-controls {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 14px;
-  margin-top: 12px;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: var(--mono-size);
 }
 
 .ctl-btn {
@@ -465,124 +364,9 @@ html:not(.js) .js-only {
   cursor: default;
 }
 
-/* Free / Fixed: one segmented choice */
-.ctl-mode {
-  display: inline-flex;
-  align-items: center;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.ctl-mode legend {
-  float: left;
-  margin-right: 8px;
-  padding: 0;
-}
-
-.ctl-mode label:first-of-type span {
-  border-radius: 4px 0 0 4px;
-}
-
-.ctl-mode label:last-of-type span {
-  margin-left: -1px;
-  border-radius: 0 4px 4px 0;
-}
-
-.ctl-mode label {
-  position: relative;
-  cursor: pointer;
-}
-
-.ctl-mode input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.ctl-mode span {
-  display: inline-flex;
-  align-items: center;
-  min-height: 32px;
-  padding: 0 12px;
-  border: 1px solid var(--control-line);
-  color: var(--ink);
-  transition: background-color 0.2s, color 0.2s, border-color 0.2s;
-}
-
-.ctl-mode input:checked + span {
-  border-color: var(--ink);
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.ctl-mode input:focus-visible + span {
-  outline: 2px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.ctl-range {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.ctl-range input {
-  width: 100px;
-  margin: 0;
-  accent-color: var(--accent);
-}
-
-.ctl-range input:disabled {
-  opacity: 0.45;
-}
-
-.ctl-range output {
-  min-width: 3.5ch;
-  color: var(--ink);
-  font-variant-numeric: tabular-nums;
-}
-
-.figure figcaption {
-  margin-top: 14px;
-  color: var(--muted);
-  font-size: 0.85rem;
-  line-height: 1.55;
-}
-
-.figure figcaption b {
-  color: var(--ink);
-  font-weight: 600;
-}
-
-.math {
-  font-family: var(--serif);
-  font-style: italic;
-  font-size: 1.08em;
-  letter-spacing: 0;
-  white-space: nowrap;
-}
-
 @media (pointer: coarse) {
-  .ctl-btn,
-  .ctl-mode span {
+  .ctl-btn {
     min-height: var(--tap);
-  }
-  .ctl-range input {
-    height: var(--tap);
-    width: 150px;
-  }
-}
-
-@media (max-width: 900px) {
-  .hero-grid {
-    grid-template-columns: 1fr;
-    gap: 48px;
-  }
-  .math {
-    white-space: normal;
   }
 }
 
@@ -806,7 +590,7 @@ html:not(.js) .js-only {
   font-size: 0.92rem;
 }
 
-/* Research: a paper with a scrolling page reader */
+/* Research: a paper */
 
 .paper-title {
   margin: 0 0 10px;
@@ -873,125 +657,11 @@ html:not(.js) .js-only {
   hyphens: auto;
 }
 
-.reader {
-  border: 1px solid var(--rule-strong);
-  border-radius: 4px;
-  overflow: hidden;
-  background: var(--paper);
-}
-
-.reader-bar {
+.paper-links {
   display: flex;
   flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0 20px;
-  padding: 8px 14px;
-  border-bottom: 1px solid var(--rule);
-  font-family: var(--mono);
-  font-size: var(--mono-size);
-  color: var(--muted);
-}
-
-.reader-count b {
-  color: var(--ink);
-  font-weight: 500;
-  font-variant-numeric: tabular-nums;
-}
-
-.reader-actions {
-  display: flex;
-  gap: 0 20px;
-  font-family: var(--sans);
-  font-size: 0.85rem;
-}
-
-
-.reader-scroll {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 16px;
-  height: min(62vh, 560px);
-  padding: 20px;
-  overflow-y: auto;
-  background: color-mix(in srgb, var(--ink) 6%, var(--paper));
-  scrollbar-width: thin;
-}
-
-.reader-scroll:focus-visible {
-  outline-offset: -3px;
-}
-
-.reader-scroll img {
-  display: block;
-  width: 100%;
-  max-width: 720px;
-  height: auto;
-  background: #fff;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
-}
-
-.reader-more {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  width: 100%;
-  max-width: 720px;
-  padding: 28px 20px;
-  border: 1px dashed var(--rule-strong);
-  border-radius: 4px;
-  color: var(--accent);
-  font-weight: 500;
-  text-decoration: none;
-}
-
-.on-narrow {
-  display: none;
-}
-
-@media (max-width: 600px) {
-  .on-wide {
-    display: none;
-  }
-  .on-narrow {
-    display: inline;
-  }
-}
-
-.reader-more:hover {
-  border-color: var(--accent);
-}
-
-.reader-more-sub {
-  display: inline-flex;
-  align-items: center;
-  color: var(--muted);
-  font-size: 0.85rem;
-  font-weight: 400;
-}
-
-.paper-links {
-  margin: 8px 0 0;
-}
-
-/* On phones the pages are too small to read, so show the title page in the page's own
-   scroll (no nested scroller to trap a thumb), then hand over to the PDF. */
-@media (max-width: 600px) {
-  .reader-scroll {
-    height: auto;
-    overflow: visible;
-    padding: 10px;
-    gap: 10px;
-  }
-  .reader-scroll img[data-page]:nth-of-type(n + 2) {
-    display: none;
-  }
-  .reader-count {
-    display: none;
-  }
+  gap: 4px 24px;
+  margin: 0;
 }
 
 /* Contact */
@@ -1130,8 +800,7 @@ html:not(.js) .js-only {
 .entry > div > p:not(.entry-org, .tech, .modules, .entry-links),
 .highlights li,
 .project > p:not(.tech),
-.contact-text,
-.figure figcaption {
+.contact-text {
   font-family: var(--serif);
   letter-spacing: 0;
 }
@@ -1151,63 +820,6 @@ html:not(.js) .js-only {
   font-size: 1.06rem;
 }
 
-.figure figcaption {
-  font-size: 0.98rem;
-}
-
-/* Subscripts (C_D) must not open up the line they sit on. */
-sub {
-  line-height: 0;
-  vertical-align: -0.25em;
-}
-
-.math {
-  font-size: 1.04em;
-}
-
-/* Paper pages are white; on a dark page, take the glare off. */
-@media (prefers-color-scheme: dark) {
-  .reader-scroll img {
-    filter: brightness(0.86);
-  }
-}
-
-/* Without JavaScript the page counter can't move, so leave it out. */
-html:not(.js) .reader-count {
-  display: none;
-}
-
-/* Phone: the figure controls as two deliberate rows, play state above and the tail below. */
-@media (max-width: 600px) {
-  .figure-controls {
-    gap: 10px 12px;
-  }
-  .figure-controls::before {
-    content: '';
-    order: 3;
-    flex-basis: 100%;
-  }
-  [data-play] {
-    order: 1;
-  }
-  [data-restart] {
-    order: 2;
-    margin-left: auto;
-  }
-  .ctl-mode {
-    order: 4;
-  }
-  .ctl-range {
-    order: 5;
-    flex: 1;
-  }
-  .ctl-range input {
-    flex: 1;
-    width: auto;
-    min-width: 0;
-  }
-}
-
 .contact-email {
   font-size: clamp(1.6rem, 3.2vw, 2.25rem);
 }
@@ -1222,24 +834,13 @@ html:not(.js) .reader-count {
   }
   .topbar,
   .skip-link,
-  .figure-controls,
   .copy-status,
   [data-copy],
-  .abstract summary,
-  .reader-bar,
-  .reader-scroll {
+  .abstract summary {
     display: none !important;
   }
   .abstract > p {
     display: block;
-  }
-  .reader::after {
-    content: 'Full paper: https://arei1997.github.io/research/edge-intensity.pdf';
-    display: block;
-    padding: 10px 14px;
-  }
-  .reader {
-    border-color: var(--rule);
   }
   .section {
     padding: 32px 0;
@@ -1321,17 +922,12 @@ html:not(.js) .reader-count {
   .hero-links .link,
   .contact-links .link,
   .project-links .link,
-  .reader-actions .link,
   .paper-links .link,
   .entry-links .link,
   .abstract summary,
   .contact-email,
   .footer .link {
     min-height: var(--tap);
-  }
-  .reader-bar {
-    padding-top: 2px;
-    padding-bottom: 2px;
   }
 }
 
@@ -1400,44 +996,9 @@ html:not(.js) .reader-count {
     top: 2.5rem;
   }
 
-  /* The margin carries the name and actions, so the hero is the lead and the figure. */
+  /* The margin carries the name and actions, so the hero is the introduction alone. */
   .hero {
     padding: 3.5rem 0;
-  }
-
-  /* Lead and caption share the left column, like a margin caption in a paper; the figure
-     takes the rest, capped so the whole figure always fits on screen. */
-  .hero-grid {
-    grid-template-columns: minmax(15rem, 21rem) minmax(0, 1fr);
-    grid-template-rows: auto 1fr;
-    gap: 0 3.5rem;
-    align-items: start;
-  }
-
-  .hero-copy {
-    grid-column: 1;
-    grid-row: 1;
-  }
-
-  .figure {
-    display: contents;
-  }
-
-  /* The figure and its controls are one block beside the text, so long text never parts them. */
-  .figure-main {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-    align-self: start;
-    width: 100%;
-    max-width: calc((100vh - 15rem) * 1.75);
-  }
-
-  .figure figcaption {
-    grid-column: 1;
-    grid-row: 2;
-    align-self: start;
-    margin: 2.5rem 0 0;
-    font-size: 0.92rem;
   }
 
   .hero-name,
@@ -1456,21 +1017,22 @@ html:not(.js) .reader-count {
   }
 
   .hero-tagline {
-    max-width: none;
+    max-width: 46rem;
     margin: 0;
     padding-top: 0.25rem;
     color: var(--ink);
     font-family: var(--serif);
-    font-size: 1.3rem;
-    line-height: 1.38;
+    font-size: 1.9rem;
+    line-height: 1.3;
     letter-spacing: -0.012em;
   }
 
-  /* The opening paragraph leads; the ones after it are set smaller so the caption stays in view. */
+  /* The opening paragraph leads; the ones after it are set smaller. */
   .hero-tagline + .hero-tagline {
-    padding-top: 0.9rem;
-    font-size: 1.05rem;
-    line-height: 1.5;
+    max-width: 41rem;
+    padding-top: 1.1rem;
+    font-size: 1.2rem;
+    line-height: 1.55;
     letter-spacing: 0;
   }
 }
@@ -1624,12 +1186,6 @@ html:not(.js) .reader-count {
   font-size: 0.92rem;
 }
 
-/* The reader is sized to the page it shows, not the column. */
-.reader {
-  max-width: 762px;
-}
-
-/* The drag readout names the dashed line; the trace itself stays clear of labels. */
 /* Touch screens: the short top-bar words still get a full-width target. */
 @media (pointer: coarse) {
   .nav a,
@@ -1659,12 +1215,6 @@ html:not(.js) .reader-count {
   }
   .toc a {
     padding: 0.28rem 0;
-  }
-}
-
-@media (min-width: 1200px) {
-  .panel-trace canvas {
-    height: clamp(132px, 17vh, 190px);
   }
 }
 
