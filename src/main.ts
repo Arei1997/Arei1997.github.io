@@ -18,10 +18,10 @@ function markCurrent(id: string) {
   });
 }
 
-// The section crossing the middle of the window is the current one.
+// The section crossing the upper part of the window is the current one.
 const spy = new IntersectionObserver(
   (entries) => entries.forEach((e) => e.isIntersecting && !aimed && !atBottom() && markCurrent(e.target.id)),
-  { rootMargin: '-45% 0px -54% 0px' },
+  { rootMargin: '-20% 0px -79% 0px' },
 );
 sections.forEach((s) => spy.observe(s));
 

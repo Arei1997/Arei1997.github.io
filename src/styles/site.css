@@ -139,9 +139,6 @@ dd {
     order: 1;
     margin-top: 0.75rem;
   }
-  .side > .facts + h3 {
-    margin-top: 1.4rem;
-  }
 }
 
 @media (min-width: 700px) {
@@ -391,6 +388,7 @@ h3 {
 }
 
 h4 {
+  margin-bottom: 0.25rem;
   font-size: 1rem;
   font-weight: 600;
 }
@@ -436,8 +434,7 @@ h3 + .facts {
   margin-top: 0;
 }
 
-.main .org,
-.main .result {
+.main .org {
   margin-bottom: 0.4rem;
   font-family: var(--sans);
   font-size: 0.95rem;
@@ -448,10 +445,6 @@ h3 + .facts {
 .note,
 dt {
   color: var(--muted);
-}
-
-.main .result {
-  font-weight: 500;
 }
 
 .bullets {
@@ -494,21 +487,13 @@ dd {
   font-size: 0.95rem;
 }
 
-.facts + h3 {
-  margin-top: 1.4rem;
-}
-
 .note + .links {
   margin-top: 0.35rem;
 }
 
 /* Every text link is the accent, underlined: the accent means "you can click this". */
-.link,
-summary {
-  color: var(--accent);
-}
-
 .link {
+  color: var(--accent);
   text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.2em;
@@ -523,20 +508,6 @@ summary {
   height: 0.95em;
   margin-left: 0.25em;
   vertical-align: -0.1em;
-}
-
-details {
-  margin-top: 0.75rem;
-}
-
-summary {
-  width: fit-content;
-  font-size: 0.95rem;
-  cursor: pointer;
-}
-
-details p {
-  margin-top: 0.5rem;
 }
 
 .main .email {
@@ -562,9 +533,6 @@ details p {
     align-items: center;
     min-height: 2.75rem;
   }
-  summary {
-    padding: 0.65rem 0;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -576,8 +544,7 @@ details p {
 @media print {
   .actions,
   nav,
-  button,
-  details {
+  button {
     display: none;
   }
 }

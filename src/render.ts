@@ -54,8 +54,9 @@ const row = (main: string, side: string) =>
 const facts = (items: Row[]) =>
   `<dl class="facts">${items.map((r) => `<div><dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd></div>`).join('')}</dl>`;
 
-const bullets = (items: string[] = []) =>
-  items.length ? `<ul class="bullets">${items.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>` : '';
+/** One point reads as a sentence; only several make a list. */
+const points = (items: string[] = []) =>
+  items.length === 1 ? `<p>${esc(items[0])}</p>` : items.length ? `<ul class="bullets">${items.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>` : '';
 
 const note = (text?: string, cls = 'note') => (text ? `<p class="${cls}">${esc(text)}</p>` : '');
 
@@ -97,7 +98,7 @@ function menu() {
 }
 
 const about = () =>
-  section('about', row(profile.aboutHtml.map((p) => `<p>${p}</p>`).join(''), `${facts(profile.facts)}<h3>Outside work</h3>${facts(profile.interests)}`));
+  section('about', row(profile.aboutHtml.map((p) => `<p>${p}</p>`).join(''), facts(profile.facts)));
 
 const schooling = () =>
   section(
@@ -107,8 +108,8 @@ const schooling = () =>
         row(
           `<h3>${esc(e.degree)}</h3>
           <p class="org">${esc(e.school)}</p>
-          ${e.project ? `<p>${esc(e.project)}${e.projectLink ? ` ${link('See the project', e.projectLink)}` : ''}</p>` : ''}`,
-          date(e.period) + tools(e.modules),
+          ${e.project ? `<p>${esc(e.project)}</p>` : ''}`,
+          date(e.period),
         ),
       )
       .join(''),
@@ -121,11 +122,11 @@ const work = () =>
       .map(
         (j) =>
           row(
-            `<h3>${esc(j.role)}</h3><p class="org">${esc(j.company)}${j.location ? `, ${esc(j.location)}` : ''}</p>${bullets(j.highlights)}`,
+            `<h3>${esc(j.role)}</h3><p class="org">${esc(j.company)}</p>${points(j.highlights)}`,
             date(j.period) + tools(j.tech),
           ) +
           (j.engagements ?? [])
-            .map((e) => row(`<h4>${esc(e.name)}</h4>${bullets(e.highlights)}`, date(e.period) + tools(e.tech)))
+            .map((e) => row(`<h4>${esc(e.name)}</h4>${points(e.highlights)}`, date(e.period) + tools(e.tech)))
             .join(''),
       )
       .join(''),
@@ -144,14 +145,10 @@ const projectList = () =>
       .map((p) =>
         row(
           `<h3 id="${slug(p.title)}">${esc(p.title)}</h3>
-          ${p.result ? `<p class="result">${esc(p.result)}</p>` : ''}
           <p>${esc(p.description)}</p>`,
           note(p.status) +
             tools(p.tech) +
-            links([
-              ...(p.paper ? [link(`Paper in §${sectionNumber('research')}`, p.paper, { srExtra: `for ${esc(p.title)}` })] : []),
-              ...(p.repo ? [link('Source', p.repo, { srExtra: `for ${esc(p.title)}` })] : []),
-            ]),
+            links(p.repo ? [link('Source', p.repo, { srExtra: `for ${esc(p.title)}` })] : []),
         ),
       )
       .join(''),
@@ -164,12 +161,10 @@ const researchList = () =>
       .map((p) =>
         row(
           `<h3>${esc(p.title)}</h3>
-          <p>${esc(p.summary)}</p>
-          <details><summary>Abstract</summary><p>${p.abstractHtml}</p></details>`,
+          <p>${esc(p.summary)}</p>`,
           date(`${p.date} · ${p.status}`) +
             links([
               link('Open PDF', p.pdf, { newTab: true }),
-              download('Download PDF', p.pdf, p.pdfName),
               ...p.links.map((l) => link(esc(l.label), l.href)),
             ]),
         ),
@@ -187,7 +182,7 @@ const contact = () =>
         <span class="note" role="status" data-copy-status></span>
       </p>
       <p>${esc(profile.contactBlurb)}</p>`,
-      links([download('Download CV', profile.cv, profile.cvName), ...profileLinks]),
+      '',
     ),
   );
 
