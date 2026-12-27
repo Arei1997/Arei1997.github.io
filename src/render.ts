@@ -48,7 +48,7 @@ const download = (label: string, href: string, filename: string, cls = 'link') =
   `<a class="${cls}" href="${esc(href)}" download="${esc(filename)}">${label}${icon('down')}</a>`;
 
 /** The page's one pattern: reading text in the main column, small facts beside it. */
-const row = (main: string, side: string) => 
+const row = (main: string, side: string) =>
   `<div class="pair"><div class="main">${main}</div><div class="side">${side}</div></div>`;
 
 const facts = (items: Row[]) =>
@@ -99,13 +99,22 @@ function menu() {
 
 /** The opening: the first sentences large across the page, the rest in short columns under them.
     Its title is for screen readers and the menu only. */
+const degrees = () =>
+  `<ul class="degrees">${education
+    .flatMap((e) =>
+      e.top
+        ? `<li><img src="${esc(e.top.icon)}" width="42" height="42" alt=""><span>${esc(e.degree)}<small>${esc(e.top.name)}</small></span></li>`
+        : [],
+    )
+    .join('')}</ul>`;
+
 function about() {
   const [lead, ...rest] = profile.aboutHtml.map((p) => `<p>${p}</p>`);
   return `
   <section id="about" class="section" aria-labelledby="about-title">
     <h2 id="about-title" class="sr-only">About</h2>
     <div class="lead">${lead}</div>
-    <div class="under">${rest.join('')}${facts(profile.facts)}</div>
+    <div class="under">${rest.join('')}${degrees()}${facts(profile.facts)}</div>
   </section>`;
 }
 

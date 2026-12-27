@@ -34,6 +34,8 @@ export interface Education {
   period: string;
   /** Optional thesis title. */
   project?: string;
+  /** Also shown at the top of the page, with the university's icon (from /public) and short name. */
+  top?: { icon: string; name: string };
 }
 
 export interface Project {
@@ -65,7 +67,7 @@ export const profile = {
   name: 'Arei M',
   initials: 'AM',
   role: 'Software engineer · AI engineering · Incoming PhD · SC cleared',
-  location: 'Stockport, Greater Manchester',
+  location: 'London/Manchester',
   /** Final public URL, no trailing slash — used for SEO tags. */
   siteUrl: 'https://arei1997.github.io',
   /** GoatCounter site code (the "xyz" in xyz.goatcounter.com). Stats are private to your dashboard. Leave empty to disable. */
@@ -74,9 +76,8 @@ export const profile = {
     'Software engineer at Mercator Digital. I spent over two years on HMRC’s critical national infrastructure and build generative AI applications. In April 2027 I start a part-time PhD at the University of Manchester.',
   /** The About section, as trusted HTML (for the in-page links). The first paragraph is set larger. */
   aboutHtml: [
-    'I’m a software engineer at Mercator Digital. I spent over two years on <a class="link" href="#experience">HMRC’s critical national infrastructure</a>, and designed and taught a Java course.',
-    'In April 2027 I start a part-time <a class="link" href="#education">PhD at the University of Manchester</a> on using LLMs to write code from tests. I also build <a class="link" href="#projects">generative AI applications</a>.',
-    'Before that I did an MSc in Computer Science at UCL and a BEng in Aeronautical Engineering.',
+    'Software engineer at Mercator Digital. I spent over two years on <a class="link" href="#experience">HMRC’s critical national infrastructure</a>, and trained graduates in Java.',
+    'In April 2027 I start a <a class="link" href="#education">PhD at the University of Manchester</a> in AI test verification. I also build <a class="link" href="#projects">generative AI/ML applications</a>.',
   ],
   email: 'arei1997@hotmail.co.uk',
   /** Put a PDF in /public (e.g. public/cv.pdf) and set this to '/cv.pdf'. Leave empty to hide the button. */
@@ -87,13 +88,7 @@ export const profile = {
     { label: 'GitHub', href: 'https://github.com/Arei1997' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/arei1/' },
   ] satisfies Link[],
-  facts: [
-    { label: 'Based in', value: 'Stockport, Greater Manchester' },
-    {
-      label: 'Certification',
-      value: 'AWS Certified Machine Learning Engineer – Associate',
-    },
-  ] satisfies Row[],
+  facts: [{ label: 'Based in', value: 'London/Manchester' }] satisfies Row[],
 };
 
 export const experience: Experience[] = [
@@ -161,12 +156,14 @@ export const education: Education[] = [
     school: 'UCL, University College London',
     degree: 'MSc Computer Science',
     period: 'Sep 2022 – Sep 2023',
+    top: { icon: '/logos/ucl.svg', name: 'UCL' },
   },
   {
     school: 'City, University of London',
     degree: 'BEng Aeronautical Engineering',
     period: 'Sep 2019 – May 2022',
     project: 'Deep Reinforcement Learning for Active Flow Control around a Circular Cylinder',
+    top: { icon: '/logos/city.png', name: 'City, University of London' },
   },
 ];
 
@@ -241,4 +238,5 @@ export const skills: SkillGroup[] = [
   { name: 'Front end', items: ['React', 'Next.js', 'Tailwind CSS'] },
   { name: 'Data', items: ['PostgreSQL', 'MongoDB', 'Redis'] },
   { name: 'Cloud & DevOps', items: ['AWS', 'Docker', 'Terraform', 'CI/CD'] },
+  { name: 'Certification', items: ['AWS Certified Machine Learning Engineer – Associate'] },
 ];
