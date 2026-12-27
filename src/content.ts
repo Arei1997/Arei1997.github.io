@@ -64,7 +64,7 @@ export interface SkillGroup {
 export const profile = {
   name: 'Arei M',
   initials: 'AM',
-  role: 'Software engineer · AI engineering · Active SC clearance',
+  role: 'Software engineer · AI engineering · Incoming PhD · SC cleared',
   location: 'Stockport, Greater Manchester',
   /** Final public URL, no trailing slash — used for SEO tags. */
   siteUrl: 'https://arei1997.github.io',
@@ -93,9 +93,7 @@ export const profile = {
       label: 'Certification',
       value: 'AWS Certified Machine Learning Engineer – Associate',
     },
-    { label: 'Outside work', value: 'Cars, games, piano and guitar' },
   ] satisfies Row[],
-  contactBlurb: 'Email is the quickest way to reach me.',
 };
 
 export const experience: Experience[] = [

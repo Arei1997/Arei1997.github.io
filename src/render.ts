@@ -180,8 +180,7 @@ const contact = () =>
         <a href="mailto:${esc(profile.email)}">${esc(profile.email)}</a>
         <button type="button" data-copy="${esc(profile.email)}" hidden>Copy address</button>
         <span class="note" role="status" data-copy-status></span>
-      </p>
-      <p>${esc(profile.contactBlurb)}</p>`,
+      </p>`,
       '',
     ),
   );

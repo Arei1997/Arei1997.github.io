@@ -23,6 +23,7 @@ const spy = new IntersectionObserver(
   (entries) => entries.forEach((e) => e.isIntersecting && !aimed && !atBottom() && markCurrent(e.target.id)),
   { rootMargin: '-20% 0px -79% 0px' },
 );
+markCurrent(sections[0].id);
 sections.forEach((s) => spy.observe(s));
 
 // The last section can be too short to reach the middle of a tall screen, so at the bottom of
