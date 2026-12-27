@@ -97,8 +97,17 @@ function menu() {
   </header>`;
 }
 
-const about = () =>
-  section('about', row(profile.aboutHtml.map((p) => `<p>${p}</p>`).join(''), facts(profile.facts)));
+/** The opening: the first sentences large across the page, the rest in short columns under them.
+    Its title is for screen readers and the menu only. */
+function about() {
+  const [lead, ...rest] = profile.aboutHtml.map((p) => `<p>${p}</p>`);
+  return `
+  <section id="about" class="section" aria-labelledby="about-title">
+    <h2 id="about-title" class="sr-only">About</h2>
+    <div class="lead">${lead}</div>
+    <div class="under">${rest.join('')}${facts(profile.facts)}</div>
+  </section>`;
+}
 
 const schooling = () =>
   section(

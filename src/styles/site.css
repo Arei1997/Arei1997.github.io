@@ -440,11 +440,34 @@ h3 + .facts {
   margin-top: 0.25rem;
 }
 
-#about .main p:first-child {
-  margin-bottom: 1rem;
-  font-size: 1.45rem;
-  line-height: 1.32;
-  letter-spacing: -0.01em;
+/* About opens the page: large text across the full width, then short columns. */
+#about {
+  display: block;
+  padding-bottom: 3rem;
+}
+
+.lead {
+  max-width: 84rem;
+  font: 400 clamp(1.75rem, 1.1rem + 2.2vw, 2.9rem) / 1.16 var(--serif);
+  letter-spacing: -0.022em;
+  text-wrap: balance;
+}
+
+.under {
+  display: grid;
+  gap: 1.25rem var(--gap);
+  margin-top: 2rem;
+}
+
+.under p {
+  font: 400 1.0625rem/1.5 var(--serif);
+  text-wrap: pretty;
+}
+
+@media (min-width: 700px) {
+  .under {
+    grid-template-columns: 1.25fr 1fr 1fr;
+  }
 }
 
 .main .org {
