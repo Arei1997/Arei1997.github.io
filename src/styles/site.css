@@ -135,7 +135,7 @@ dd {
   .date {
     order: -1;
   }
-  h4 + .bullets {
+  h4 ~ p {
     margin-top: 0.4rem;
   }
   .side > :not(.date) {
@@ -424,15 +424,13 @@ section {
 }
 
 /* Reading text: about 75 characters to the line. */
-.main p,
-.main li {
+.main p {
   max-width: 37rem;
   font-family: var(--serif);
   font-size: 1.0625rem;
 }
 
-.main p,
-.main li {
+.main p {
   text-wrap: pretty;
 }
 
@@ -443,10 +441,6 @@ section {
 h3 + p,
 h3 + .facts {
   margin-top: 0.4rem;
-}
-
-.main li + li {
-  margin-top: 0.25rem;
 }
 
 /* About opens the page: large text across the full width, then short columns. */
@@ -526,16 +520,6 @@ h3 + .facts {
 .side,
 .note,
 dt {
-  color: var(--muted);
-}
-
-.bullets {
-  margin-top: 0.4rem;
-  padding-left: 1.1rem;
-  list-style: '–  ';
-}
-
-.bullets ::marker {
   color: var(--muted);
 }
 

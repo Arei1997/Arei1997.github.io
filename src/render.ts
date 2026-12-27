@@ -54,9 +54,8 @@ const row = (main: string, side: string) =>
 const facts = (items: Row[]) =>
   `<dl class="facts">${items.map((r) => `<div><dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd></div>`).join('')}</dl>`;
 
-/** Every description is a dashed list, even with a single point, so entries look alike. */
-const points = (items: string[] = []) =>
-  items.length ? `<ul class="bullets">${items.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>` : '';
+/** Each point is its own short paragraph. */
+const points = (items: string[] = []) => items.map((h) => `<p>${esc(h)}</p>`).join('');
 
 const note = (text?: string, cls = 'note') => (text ? `<p class="${cls}">${esc(text)}</p>` : '');
 
