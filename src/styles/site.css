@@ -16,18 +16,7 @@
   --gutter: 1.25rem;
   --gap: 2rem;
   --title: 8.5rem;
-  color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #0e1014;
-    --ink: #e9e6df;
-    --muted: #9c988f;
-    --rule: rgba(233, 230, 223, 0.13);
-    --line: rgba(233, 230, 223, 0.45);
-    --accent: #93a6ff;
-  }
+  color-scheme: only light; /* always the light page, whatever the device is set to */
 }
 
 html {

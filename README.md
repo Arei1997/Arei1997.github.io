@@ -48,5 +48,5 @@ src/
   render.ts           page markup, rendered at build time by vite.config.ts
   main.ts             client script: section tracking and the copy button
   lib/                HTML escaping
-  styles/site.css     the whole design: tokens, light and dark
+  styles/site.css     the whole design: tokens and layout
 ```

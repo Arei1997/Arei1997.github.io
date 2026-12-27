@@ -24,7 +24,7 @@ An engineer moving into research, who shows depth through working artefacts rath
 - shipped software projects.
 
 ## Operating Context
-- Read on desktop and phone, in light and dark mode.
+- Read on desktop and phone, always in light mode.
 - Visitors often arrive from the CV or an application and may jump straight to the research or contact sections.
 - Static site on GitHub Pages: Vite + TypeScript, no framework. The page is rendered to HTML at build time from `src/content.ts`, and client JavaScript only adds behaviour.
 
@@ -53,4 +53,4 @@ An engineer moving into research, who shows depth through working artefacts rath
 4. Restraint is part of the credibility. Nothing decorative that competes with the content.
 
 ## Accessibility & Inclusion
-Reduced motion is respected: entrances are disabled. The page must stay readable in light and dark mode and work without JavaScript.
+Reduced motion is respected: entrances are disabled. The page must work without JavaScript.
