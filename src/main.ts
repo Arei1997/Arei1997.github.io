@@ -18,23 +18,35 @@ function markCurrent(id: string) {
   });
 }
 
-// The section crossing the upper part of the window is the current one.
-const spy = new IntersectionObserver(
-  (entries) => entries.forEach((e) => e.isIntersecting && !aimed && !atBottom() && markCurrent(e.target.id)),
-  { rootMargin: '-20% 0px -79% 0px' },
-);
-markCurrent(sections[0].id);
-sections.forEach((s) => spy.observe(s));
+// The current section is the last one whose top has passed a marker a fifth of the way down the window.
+// Over the last screen the marker slides to the bottom, so the short sections at the end get their turn.
+function update() {
+  if (aimed) return;
+  const left = document.documentElement.scrollHeight - innerHeight - scrollY;
+  const marker = innerHeight * (1 - 0.8 * Math.min(1, Math.max(0, left) / innerHeight));
+  const passed = sections.filter((s) => s.getBoundingClientRect().top <= marker + 1);
+  const id = (passed.at(-1) ?? sections[0]).id;
+  if (id !== current) markCurrent((current = id));
+}
+let current = '';
+let queued = false;
+const queue = () => {
+  if (queued) return;
+  queued = true;
+  requestAnimationFrame(() => {
+    queued = false;
+    update();
+  });
+};
+update();
+addEventListener('scroll', queue, { passive: true });
+addEventListener('resize', queue);
 
-// The last section can be too short to reach the middle of a tall screen, so at the bottom of
-// the page it is marked current directly; a click in the nav marks its
-// target straight away, and that holds until the reader scrolls for themselves.
-const atBottom = () => innerHeight + scrollY >= document.documentElement.scrollHeight - 4;
-addEventListener('scroll', () => { if (atBottom() && !aimed) markCurrent(sections[sections.length - 1].id); }, { passive: true });
+// A click in the nav marks its target straight away, and that holds until the reader scrolls for themselves.
 document.querySelectorAll<HTMLAnchorElement>('[data-nav]').forEach((a) =>
   a.addEventListener('click', () => {
     aimed = true;
-    markCurrent(a.dataset.nav!);
+    markCurrent((current = a.dataset.nav!));
   }),
 );
 ['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach((type) => addEventListener(type, () => (aimed = false), { passive: true }));

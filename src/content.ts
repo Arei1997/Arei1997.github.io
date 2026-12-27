@@ -34,8 +34,6 @@ export interface Education {
   period: string;
   /** Optional thesis title. */
   project?: string;
-  /** Also shown at the top of the page, with the university's icon (from /public) and short name. */
-  top?: { icon: string; name: string };
 }
 
 export interface Project {
@@ -45,6 +43,8 @@ export interface Project {
   repo?: string;
   /** A short status note, e.g. for work in progress or code that isn't public. */
   status?: string;
+  /** Set larger than the rest. */
+  lead?: boolean;
 }
 
 export interface Paper {
@@ -73,10 +73,10 @@ export const profile = {
   /** GoatCounter site code (the "xyz" in xyz.goatcounter.com). Stats are private to your dashboard. Leave empty to disable. */
   goatcounter: '',
   tagline:
-    'Software engineer at Mercator Digital. I spent over two years on HMRC’s critical national infrastructure and build generative AI applications. In April 2027 I start a part-time PhD at the University of Manchester.',
+    'Software engineer at Mercator Digital. 2+ years on HMRC’s critical national infrastructure. I also build generative AI applications. In April 2027 I start a part-time PhD at the University of Manchester.',
   /** The About section, as trusted HTML (for the in-page links). The first paragraph is set larger. */
   aboutHtml: [
-    'Software engineer at Mercator Digital. I spent over two years on <a class="link" href="#experience">HMRC’s critical national infrastructure</a>, and trained graduates in Java.',
+    'Software engineer at Mercator Digital. 2+ years on <a class="link" href="#experience">HMRC’s critical national infrastructure</a>. I also trained graduates in Java.',
     'In April 2027 I start a <a class="link" href="#education">PhD at the University of Manchester</a> in AI test verification. I also build <a class="link" href="#projects">generative AI/ML applications</a>.',
   ],
   email: 'arei1997@hotmail.co.uk',
@@ -88,7 +88,6 @@ export const profile = {
     { label: 'GitHub', href: 'https://github.com/Arei1997' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/arei1/' },
   ] satisfies Link[],
-  facts: [{ label: 'Based in', value: 'London/Manchester' }] satisfies Row[],
 };
 
 export const experience: Experience[] = [
@@ -107,7 +106,7 @@ export const experience: Experience[] = [
         name: 'HMRC Automation Platform',
         period: 'Feb 2026 – Nov 2026',
         highlights: [
-          'Cut the technical failure rate of HMRC’s most business-critical automation from 16% to 9%.',
+          'Cut the technical failure rate of HMRC’s most business-critical automation **from 16% to 9%**.',
           'Monitored and supported 75+ production robots.',
         ],
       },
@@ -150,21 +149,19 @@ export const education: Education[] = [
     school: 'The University of Manchester',
     degree: 'PhD Computer Science, part-time',
     period: 'From Apr 2027',
-    project: 'Exploring the use of LLMs for Code Generation in Test-Only Development',
+    project: 'AI test verification',
   },
   {
     school: 'UCL, University College London',
     degree: 'MSc Computer Science',
     period: 'Sep 2022 – Sep 2023',
     project: 'Applying Speech Recognition Technology to IBM Watson for Improved Communication for Speech Motor Disorder Applications',
-    top: { icon: '/logos/ucl.svg', name: 'UCL' },
   },
   {
     school: 'City, University of London',
     degree: 'BEng Aeronautical Engineering',
     period: 'Sep 2019 – May 2022',
     project: 'Deep Reinforcement Learning for Active Flow Control around a Circular Cylinder',
-    top: { icon: '/logos/city.png', name: 'City, University of London' },
   },
 ];
 
@@ -175,7 +172,7 @@ export const research: Paper[] = [
     date: 'December 2026',
     status: 'Working paper',
     summary:
-      'How much does filtering a trading strategy’s signals improve its risk-adjusted return, and how strict should the filter be? This paper answers both exactly, with 31 results machine-checked in Lean 4.',
+      'How much does filtering a trading strategy’s signals improve its risk-adjusted return, and how strict should the filter be? This paper answers both exactly, with **31 results machine-checked in Lean 4**.',
     pdf: '/research/edge-intensity.pdf',
     links: [{ label: 'Code and Lean proofs', href: 'https://github.com/Arei1997/edge-intensity' }],
   },
@@ -187,12 +184,14 @@ export const projects: Project[] = [
     description: 'A generative AI application that evaluates live financial news against your own trading theses.',
     tech: ['TypeScript', 'Next.js', 'PostgreSQL', 'RAG', 'Claude API'],
     repo: 'https://github.com/Arei1997/trading-thesis-ai',
+    lead: true,
   },
   {
     title: 'Piano Teacher',
     description: 'A learning app that reads sheet music, lights up the keys to press and has an AI teacher to chat to.',
     tech: ['Python', 'FastAPI', 'React', 'RAG', 'Claude API'],
     repo: 'https://github.com/Arei1997/piano-teacher',
+    lead: true,
   },
   {
     title: 'Banking Voice Agent',

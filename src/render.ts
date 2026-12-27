@@ -3,6 +3,7 @@
  * vite.config.ts calls renderPage() at build time, so the HTML ships fully rendered.
  */
 import { education, experience, profile, projects, research, skills, type Row } from './content.ts';
+import { flow } from './lib/flow.ts';
 import { esc } from './lib/html.ts';
 
 export const SECTIONS = [
@@ -30,6 +31,7 @@ const isExternal = (href: string) => /^https?:/.test(href);
 /** Small line icons, drawn at the text size in the current colour. */
 const ICONS = {
   out: '<path d="M5.5 3.5h7v7M12.5 3.5l-9 9"/>',
+  pin: '<path d="M8 14.5S3 10.2 3 6.5a5 5 0 0 1 10 0c0 3.7-5 8-5 8z"/><circle cx="8" cy="6.5" r="1.6"/>',
   down: '<path d="M8 2.5v10M3.5 8.5 8 13l4.5-4.5"/>',
 } as const;
 const icon = (name: keyof typeof ICONS) =>
@@ -43,19 +45,26 @@ function link(label: string, href: string, opts: { srExtra?: string; newTab?: bo
   }${newTab ? `${icon('out')}<span class="sr-only"> (opens in a new tab)</span>` : ''}</a>`;
 }
 
+/** A title that opens its work: dark like the other titles, with the link blue under it. */
+const titleLink = (title: string, href: string) =>
+  `<a href="${esc(href)}" target="_blank" rel="noopener noreferrer">${esc(title)}<span class="sr-only"> (opens in a new tab)</span></a>`;
+
 /** The one download pattern: label plus the down arrow. */
 const download = (label: string, href: string, filename: string, cls = 'link') =>
   `<a class="${cls}" href="${esc(href)}" download="${esc(filename)}">${label}${icon('down')}</a>`;
 
 /** The page's one pattern: reading text in the main column, small facts beside it. */
-const row = (main: string, side: string) =>
-  `<div class="pair"><div class="main">${main}</div><div class="side">${side}</div></div>`;
+const row = (main: string, side: string, size = '') =>
+  `<div class="pair"><div class="main${size && ` ${size}`}">${main}</div><div class="side">${side}</div></div>`;
 
 const facts = (items: Row[]) =>
   `<dl class="facts">${items.map((r) => `<div><dt>${esc(r.label)}</dt><dd>${esc(r.value)}</dd></div>`).join('')}</dl>`;
 
+/** Escaped text in which **this** is set bold. */
+const strong = (s: string) => esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+
 /** Each point is its own short paragraph. */
-const points = (items: string[] = []) => items.map((h) => `<p>${esc(h)}</p>`).join('');
+const points = (items: string[] = []) => items.map((h) => `<p>${strong(h)}</p>`).join('');
 
 const note = (text?: string, cls = 'note') => (text ? `<p class="${cls}">${esc(text)}</p>` : '');
 
@@ -83,12 +92,13 @@ function menu() {
   <header class="menu">
     <div class="who">
       <h1>${esc(profile.name)}</h1>
-      <p>${profile.role.split(' · ').map((r) => `<span>${esc(r)}</span>`).join(' ')}</p>
+      <p>${profile.role.split(' · ').map((r) => `<span>${esc(r)}</span>`).join('<i>&nbsp;·</i> ')}</p>
     </div>
     <div class="actions">
       ${download('Download CV', profile.cv, profile.cvName, 'btn')}
       <a class="btn btn-outline" href="mailto:${esc(profile.email)}">Email me</a>
       ${links(profileLinks)}
+      <p class="place">${icon('pin')}<span class="sr-only">Based in </span>${esc(profile.location)}</p>
     </div>
     <nav aria-label="Sections">
       ${SECTIONS.map((s, i) => `<a href="#${s.id}" data-nav="${s.id}"><span aria-hidden="true">§${i + 1}</span>${s.title}</a>`).join('')}
@@ -96,25 +106,17 @@ function menu() {
   </header>`;
 }
 
-/** The opening: the first sentences large across the page, the rest in short columns under them.
+/** The opening: the first sentences large across the page, the rest smaller under them, then the flow.
     Its title is for screen readers and the menu only. */
-const degrees = () =>
-  `<ul class="degrees">${education
-    .flatMap((e) =>
-      e.top
-        ? `<li><img src="${esc(e.top.icon)}" width="42" height="42" alt=""><span>${esc(e.degree)}<small>${esc(e.top.name)}</small></span></li>`
-        : [],
-    )
-    .join('')}</ul>`;
-
 function about() {
   const [lead, ...rest] = profile.aboutHtml.map((p) => `<p>${p}</p>`);
   return `
   <section id="about" class="section" aria-labelledby="about-title">
     <h2 id="about-title" class="sr-only">About</h2>
     <div class="lead">${lead}</div>
-    <div class="under">${rest.join('')}${degrees()}${facts(profile.facts)}</div>
-  </section>`;
+    <div class="under">${rest.join('')}</div>
+  </section>
+  ${flow()}`;
 }
 
 const schooling = () =>
@@ -161,11 +163,12 @@ const projectList = () =>
     projects
       .map((p) =>
         row(
-          `<h3 id="${slug(p.title)}">${esc(p.title)}</h3>
+          `<h3 id="${slug(p.title)}">${p.repo ? titleLink(p.title, p.repo) : esc(p.title)}</h3>
           ${points([p.description])}`,
           note(p.status) +
             tools(p.tech) +
             links(p.repo ? [link('Source', p.repo, { srExtra: `for ${esc(p.title)}` })] : []),
+          p.lead ? 'big' : 'small',
         ),
       )
       .join(''),
@@ -177,13 +180,14 @@ const researchList = () =>
     research
       .map((p) =>
         row(
-          `<h3>${esc(p.title)}</h3>
+          `<h3>${titleLink(p.title, p.pdf)}</h3>
           ${points([p.summary])}`,
           date(`${p.date} · ${p.status}`) +
             links([
               link('Open PDF', p.pdf, { newTab: true }),
               ...p.links.map((l) => link(esc(l.label), l.href)),
             ]),
+          'big',
         ),
       )
       .join(''),
@@ -195,10 +199,13 @@ const contact = () =>
     row(
       `<p class="email">
         <a href="mailto:${esc(profile.email)}">${esc(profile.email)}</a>
+      </p>
+      <p class="reach">
+        ${download('Download CV', profile.cv, profile.cvName, 'btn')}
         <button type="button" data-copy="${esc(profile.email)}" hidden>Copy address</button>
         <span class="note" role="status" data-copy-status></span>
       </p>`,
-      '',
+      links(profileLinks),
     ),
   );
 
@@ -217,12 +224,14 @@ export function renderPage() {
     ${menu()}
     <main id="main">
       ${about()}
+      <div class="thread">
       ${schooling()}
       ${work()}
       ${skillList()}
       ${projectList()}
       ${researchList()}
       ${contact()}
+      </div>
       ${footer()}
     </main>
   </div>`;
