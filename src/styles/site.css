@@ -135,6 +135,10 @@ dd {
   .date {
     order: -1;
   }
+  h4 ~ p,
+  h4 + .bullets {
+    margin-top: 0.4rem;
+  }
   .side > :not(.date) {
     order: 1;
     margin-top: 0.75rem;
@@ -381,16 +385,29 @@ h2 {
 h3 {
   max-width: 37rem;
   color: var(--ink);
-  font-size: 1.125rem;
-  font-weight: 600;
-  line-height: 1.35;
-  letter-spacing: -0.01em;
+  font: 500 1.55rem/1.2 var(--serif);
+  text-wrap: balance;
+  letter-spacing: -0.015em;
 }
 
 h4 {
-  margin-bottom: 0.25rem;
-  font-size: 1rem;
-  font-weight: 600;
+  margin-bottom: 0.3rem;
+  font: 500 1.3rem/1.25 var(--serif);
+  letter-spacing: -0.01em;
+}
+
+/* Work done inside a job sits beside a line, under the job it belongs to. On phones the pair is the
+   box; on wider screens the main text is. */
+.pair:has(h4),
+.pair:has(h4) .main {
+  padding-left: 1.25rem;
+  border-left: 2px solid var(--line);
+}
+
+/* The next job starts clear of the last one's work. */
+.pair:has(h4) + .pair:has(h3),
+.pair:has(h4) + .pair:has(h3) .main {
+  margin-top: 1rem;
 }
 
 h3,
