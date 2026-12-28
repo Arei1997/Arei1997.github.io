@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs';
 import { defineConfig } from 'vite';
 import { profile } from './src/content.ts';
 import { renderPage } from './src/render.ts';
@@ -8,6 +9,7 @@ const escapeAttr = (s: string) =>
 export default defineConfig({
   // BASE_PATH is only needed when serving from a sub-path, e.g. "/portfolio/".
   base: process.env.BASE_PATH ?? '/',
+  define: { __LOCAL_TRACK__: existsSync('public/music/prologue.mp3') },
   plugins: [
     {
       // Fills {{name}}, {{role}} etc. in index.html from src/content.ts so SEO tags stay in sync.

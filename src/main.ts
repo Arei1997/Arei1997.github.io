@@ -1,70 +1,73 @@
 import './styles/site.css';
+import { moveCat, stepCat } from './lib/cat.ts';
+import { advance, build } from './lib/landscape.ts';
+import { startMusic } from './lib/music.ts';
 
 // The page itself is rendered at build time (see vite.config.ts); this only adds behaviour.
-const sections = [...document.querySelectorAll<HTMLElement>('main section')];
+const root = document.documentElement;
+const still = matchMedia('(prefers-reduced-motion: reduce)');
+const isNight = () => root.classList.contains('night');
 
-let aimed = false;
+// Sections open one at a time, chosen by the address (#work).
+const links = [...document.querySelectorAll<HTMLAnchorElement>('nav a')];
+const views = [...document.querySelectorAll<HTMLElement>('.view')];
+// The browser would keep scrolling to an element whose id is in the address, so script drops the ids.
+views.forEach((v) => v.removeAttribute('id'));
+/** Addresses from the previous design. */
+const OLD: Record<string, string> = { about: 'intro', contact: 'intro', experience: 'work' };
+let current = 'intro';
 
-function markCurrent(id: string) {
-  document.querySelectorAll<HTMLElement>('[data-nav]').forEach((a) => {
-    if (a.dataset.nav === id) {
-      a.setAttribute('aria-current', 'true');
-      // On narrow screens the nav scrolls sideways; keep the current section in view.
-      const nav = a.parentElement;
-      if (nav && nav.scrollWidth > nav.clientWidth) {
-        nav.scrollTo({ left: a.offsetLeft - nav.clientWidth / 2 + a.offsetWidth / 2, behavior: 'smooth' });
-      }
-    } else a.removeAttribute('aria-current');
-  });
+function show(walk: boolean) {
+  const hash = location.hash.slice(1);
+  const id = OLD[hash] ?? hash;
+  if (views.some((v) => v.dataset.view === id)) current = id;
+  else if (!hash) current = 'intro';
+  else if (walk) return; // another target on the page, such as the skip link's
+  views.forEach((v) => v.classList.toggle('on', v.dataset.view === current));
+  links.forEach((l) => (l.hash === `#${current}` ? l.setAttribute('aria-current', 'page') : l.removeAttribute('aria-current')));
+  scrollTo(0, 0);
+  sit(walk);
 }
+const sit = (walk: boolean) => moveCat(links.find((l) => l.hash === `#${current}`)!, walk);
+addEventListener('hashchange', () => show(true));
 
-// The current section is the last one whose top has passed a marker a fifth of the way down the window.
-// Over the last screen the marker slides to the bottom, so the short sections at the end get their turn.
-function update() {
-  if (aimed) return;
-  const left = document.documentElement.scrollHeight - innerHeight - scrollY;
-  const marker = innerHeight * (1 - 0.8 * Math.min(1, Math.max(0, left) / innerHeight));
-  const passed = sections.filter((s) => s.getBoundingClientRect().top <= marker + 1);
-  const id = (passed.at(-1) ?? sections[0]).id;
-  if (id !== current) markCurrent((current = id));
-}
-let current = '';
-let queued = false;
-const queue = () => {
-  if (queued) return;
-  queued = true;
-  requestAnimationFrame(() => {
-    queued = false;
-    update();
-  });
-};
-update();
-addEventListener('scroll', queue, { passive: true });
-addEventListener('resize', queue);
+const clock = document.querySelector<HTMLElement>('#clock')!;
+const time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });
+const setClock = () => (clock.textContent = time.format(new Date()).replace('+0', ''));
+setClock();
+setInterval(setClock, 5000);
 
-// A click in the nav marks its target straight away, and that holds until the reader scrolls for themselves.
-document.querySelectorAll<HTMLAnchorElement>('[data-nav]').forEach((a) =>
-  a.addEventListener('click', () => {
-    aimed = true;
-    markCurrent((current = a.dataset.nav!));
-  }),
-);
-['wheel', 'touchmove', 'keydown', 'pointerdown'].forEach((type) => addEventListener(type, () => (aimed = false), { passive: true }));
+const mode = document.querySelector<HTMLButtonElement>('#mode')!;
+mode.setAttribute('aria-pressed', String(isNight()));
+mode.addEventListener('click', () => {
+  const night = root.classList.toggle('night');
+  mode.setAttribute('aria-pressed', String(night));
+  try {
+    localStorage.setItem('night', night ? '1' : '0');
+  } catch {
+    // Storage is blocked: the choice lasts for this visit only.
+  }
+  build(night);
+});
 
-// "Copy address" for anyone without a mail program set up.
-document.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((btn) => {
-  if (!navigator.clipboard) return;
-  const status = btn.parentElement?.querySelector<HTMLElement>('[data-copy-status]');
-  let timer = 0;
-  btn.hidden = false;
-  btn.addEventListener('click', async () => {
-    try {
-      await navigator.clipboard.writeText(btn.dataset.copy ?? '');
-      if (status) status.textContent = 'Copied';
-    } catch {
-      if (status) status.textContent = 'Couldn’t copy. Select the address instead.';
-    }
-    clearTimeout(timer);
-    timer = window.setTimeout(() => status && (status.textContent = ''), 3000);
-  });
+let width = innerWidth;
+addEventListener('resize', () => {
+  if (innerWidth === width) return;
+  width = innerWidth;
+  build(isNight());
+  sit(false);
+});
+
+startMusic();
+build(isNight());
+show(false);
+document.fonts.ready.then(() => sit(false));
+
+let last = 0;
+requestAnimationFrame(function loop(now) {
+  requestAnimationFrame(loop);
+  if (now - last < 70) return;
+  last = now;
+  stepCat();
+  if (!still.matches) advance();
 });

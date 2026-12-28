@@ -6,11 +6,6 @@ export interface Link {
   href: string;
 }
 
-export interface Row {
-  label: string;
-  value: string;
-}
-
 /** A project or line of work inside a job (e.g. one client engagement), shown nested under it. */
 export interface Engagement {
   name: string;
@@ -43,8 +38,6 @@ export interface Project {
   repo?: string;
   /** A short status note, e.g. for work in progress or code that isn't public. */
   status?: string;
-  /** Set larger than the rest. */
-  lead?: boolean;
 }
 
 export interface Paper {
@@ -74,16 +67,18 @@ export const profile = {
   goatcounter: '',
   tagline:
     'Software engineer at Mercator Digital. 2+ years on HMRC’s critical national infrastructure. I also build generative AI applications. In April 2027 I start a part-time PhD at the University of Manchester.',
-  /** The About section, as trusted HTML (for the in-page links). The first paragraph is set larger. */
+  /** The About section, as trusted HTML (for the in-page links). Each link gets an icon in src/render.ts. */
   aboutHtml: [
-    'Software engineer at Mercator Digital. 2+ years on <a class="link" href="#experience">HMRC’s critical national infrastructure</a>. I also trained graduates in Java.',
-    'In April 2027 I start a <a class="link" href="#education">PhD at the University of Manchester</a> in AI test verification. I also build <a class="link" href="#projects">generative AI/ML applications</a>.',
+    'Software engineer at Mercator Digital. 2+ years on <a href="#work">HMRC’s critical national infrastructure</a>. I also trained graduates in Java.',
+    'In April 2027 I start a <a href="#education">PhD at the University of Manchester</a> in AI test verification. I also build <a href="#projects">generative AI/ML applications</a>.',
   ],
   email: 'arei1997@hotmail.co.uk',
   /** Put a PDF in /public (e.g. public/cv.pdf) and set this to '/cv.pdf'. Leave empty to hide the button. */
   cv: '/cv.pdf',
   /** Filename the CV is saved as when downloaded. */
   cvName: 'Arei-M-CV.pdf',
+  /** Credit for the background music (see src/lib/music.ts). */
+  music: { title: 'Prologue', artist: 'Jasmine Myra', label: 'Gondwana Records', href: 'https://www.youtube.com/watch?v=DLp_PxJHFak' },
   links: [
     { label: 'GitHub', href: 'https://github.com/Arei1997' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/arei1/' },
@@ -184,14 +179,12 @@ export const projects: Project[] = [
     description: 'A generative AI application that evaluates live financial news against your own trading theses.',
     tech: ['TypeScript', 'Next.js', 'PostgreSQL', 'RAG', 'Claude API'],
     repo: 'https://github.com/Arei1997/trading-thesis-ai',
-    lead: true,
   },
   {
     title: 'Piano Teacher',
     description: 'A learning app that reads sheet music, lights up the keys to press and has an AI teacher to chat to.',
     tech: ['Python', 'FastAPI', 'React', 'RAG', 'Claude API'],
     repo: 'https://github.com/Arei1997/piano-teacher',
-    lead: true,
   },
   {
     title: 'Banking Voice Agent',

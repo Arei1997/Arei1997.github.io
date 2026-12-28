@@ -24,20 +24,20 @@ An engineer moving into research, who shows depth through working artefacts rath
 - shipped software projects.
 
 ## Operating Context
-- Read on desktop and phone, always in light mode.
+- Read on desktop and phone, in light mode unless the visitor turns on night mode.
 - Visitors often arrive from the CV or an application and may jump straight to the research or contact sections.
 - Static site on GitHub Pages: Vite + TypeScript, no framework. The page is rendered to HTML at build time from `src/content.ts`, and client JavaScript only adds behaviour.
 
 ## Capabilities and Constraints
-- One page: About, Education, Experience, Skills, Projects, Research, Contact.
+- One page, one section open at a time: intro (with contact links), work, projects, research, education, skills.
 - The live Figure 1 and the in-page paper viewer were removed at the owner's request; the paper links to its PDF.
 - The CV is at `public/cv.pdf`. The single source of copy is `src/content.ts`, and it must agree with the CV: the CV is the source of truth for titles, dates, metrics and credentials.
 - No AI-tool attribution anywhere in the code, commits or site.
 
 ## Brand Commitments
-- **Must keep:** the maths/CS academic-paper feel (numbered sections, serif reading type).
+- **Must keep:** serif reading type.
 - **Required qualities, in the owner's words:** professional, clean, readable.
-- **Open to change:** the contour-line background and everything else visual. Suggestions are welcome.
+- **Open to change:** everything else visual. Suggestions are welcome.
 - Voice: plain, specific, first person; no hype, no "corny" lines.
 
 ## Evidence on Hand

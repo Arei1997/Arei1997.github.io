@@ -1,825 +1,340 @@
-/* One quiet page: serif to read, Inter for headings and labels, mono for small facts, one blue accent.
-   Everything is measured in rem, and the rem grows with the window, so a large monitor shows the
-   same composition as a laptop, larger. */
-
+/* Pixel landscape design. Light by default; the moon button adds .night to the root. */
 :root {
-  --paper: #f8f7f4;
-  --ink: #1b1a17;
-  --muted: #67635a;
-  --rule: rgba(27, 26, 23, 0.14);
-  --line: rgba(27, 26, 23, 0.5); /* control outlines, 3:1 on the page */
-  --accent: #2340b8;
-  --serif: 'Newsreader', 'Iowan Old Style', Georgia, serif;
-  --sans: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --mono: 'JetBrains Mono', ui-monospace, 'Cascadia Code', monospace;
-  --small: 0.8125rem; /* 13px at the least: the smallest text on the page */
-  --gutter: 1.25rem;
-  --gap: 2rem;
-  --title: 8.5rem;
-  color-scheme: only light; /* always the light page, whatever the device is set to */
+  color-scheme: light;
+  --paper: #f6f4ef;
+  --ink: #1b1b1a;
+  --text: #4b4a47;
+  --soft: #6c6a65;
+  --tile: #fff;
+  --edge: #e3dfd6;
+  --col: 40em;
 }
-
-html {
-  /* 16px up to a 1440px window, 26px at 3240px. */
-  font-size: clamp(1rem, 0.5rem + 0.5556vw, 2rem);
-  scroll-behavior: smooth;
-  -webkit-text-size-adjust: 100%;
+:root.night {
+  color-scheme: dark;
+  --paper: #14182a;
+  --ink: #f3efe4;
+  --text: #c3c3cc;
+  --soft: #9698a8;
+  --tile: #f3efe4;
+  --edge: #14182a;
 }
-
-*,
-*::before,
-*::after {
+* {
   box-sizing: border-box;
+  min-width: 0;
 }
-
+html {
+  background: var(--paper);
+}
 body {
   margin: 0;
-  background: var(--paper);
-  color: var(--ink);
-  font: 1rem/1.5 var(--sans);
-  -webkit-font-smoothing: antialiased;
+  color: var(--text);
+  font: clamp(17px,12px + .65vw,33px)/1.55 Literata,Georgia,serif;
+  overflow-x: clip;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
 }
-
-h1,
-h2,
-h3,
-h4,
-p,
-ul,
-dl,
-dd {
-  margin: 0;
-  padding: 0;
+body::before{content:"";position:fixed;inset:0;z-index:9;pointer-events:none;opacity:.06;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.55' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E")}
+#scene {
+  display: block;
+  width: 100%;
+  image-rendering: pixelated;
+  flex: none;
 }
-
-:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 2px;
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 2.2em 1.3em 7em;
+  margin-left: max(0px,(100vw - var(--col) - 2.6em)/2);
 }
-
-::selection {
-  background: var(--accent);
-  color: var(--paper);
+.view {
+  max-width: var(--col);
+  width: 100%;
 }
-
+.js .view {
+  display: none;
+}
+.js .view.on {
+  display: block;
+}
+html:not(.js) :is(#scene, #cat, #mode, #music) {
+  display: none;
+}
 .sr-only {
   position: absolute;
   width: 1px;
   height: 1px;
   overflow: hidden;
-  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
   white-space: nowrap;
 }
-
 .skip-link {
   position: absolute;
-  top: -10rem;
-  left: 0.75rem;
-  z-index: 2;
-  padding: 0.5rem 1rem;
-  background: var(--ink);
-  color: var(--paper);
-}
-
-.skip-link:focus {
-  top: 0.75rem;
-}
-
-/* ---------- The grid: menu, section title, main text, side notes ---------- */
-
-.page {
-  padding: 0 var(--gutter);
-}
-
-.section {
-  display: grid;
-  gap: 1rem var(--gap);
-  padding: 2rem 0;
-  border-top: 1px solid var(--rule);
-  scroll-margin-top: 2.75rem; /* the sticky contents row */
-}
-
-.section:first-child {
-  border-top: 0;
-}
-
-/* Main text and its side notes, one pair after another. */
-.rows {
-  display: grid;
-  gap: 1.6rem var(--gap);
-}
-
-/* One column: the date follows the heading, the other notes follow the text. */
-@media (max-width: 699px) {
-  .pair {
-    display: flex;
-    flex-direction: column;
-  }
-  .main,
-  .side {
-    display: contents;
-  }
-  .main :is(h3, h4, .org),
-  .date {
-    order: -1;
-  }
-  h4 ~ p,
-  .main.big ~ .side .date {
-    margin-top: 0.4rem;
-  }
-  .side > :not(.date) {
-    order: 1;
-    margin-top: 0.75rem;
-  }
-}
-
-@media (min-width: 700px) {
-  :root {
-    --gutter: 2rem;
-  }
-  .page {
-    display: grid;
-    grid-template-columns: 1fr auto;
-    column-gap: var(--gap);
-    align-items: end;
-  }
-  .who {
-    padding-bottom: 1.25rem;
-  }
-  nav,
-  main {
-    grid-column: 1 / -1;
-  }
-  .rows {
-    grid-template-columns: minmax(0, 1fr) 14rem;
-    align-items: baseline;
-  }
-  .pair {
-    display: contents;
-  }
-}
-
-@media (min-width: 960px) {
-  .section {
-    grid-template-columns: var(--title) minmax(0, 1fr);
-    align-items: baseline;
-    padding: 0;
-  }
-  /* The space is inside the rows, so their line runs on from one section to the next. */
-  .rows {
-    grid-column: 2;
-    padding-block: 3.5rem;
-  }
-  footer .rows {
-    padding-block: 2rem;
-  }
-  /* The title rides down its column while its section is read. */
-  h2 {
-    position: sticky;
-    top: 4.5rem;
-  }
-}
-
-/* ---------- Menu ---------- */
-
-.menu {
-  display: contents;
-}
-
-.who {
-  padding-top: 2rem;
-}
-
-h1,
-h2 {
-  font-family: var(--serif);
-  font-weight: 400;
-  letter-spacing: -0.02em;
-}
-
-h1 {
-  font-size: 2.5rem;
-  line-height: 1.1;
-}
-
-.who p {
-  margin-top: 0.4rem;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 1.25rem 0;
-}
-
-/* Where I am sits with the ways to reach me, apart from what I do. */
-.place {
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.place .icon {
-  margin: 0 0.4em 0 0;
-}
-
-.who i {
-  font-style: normal;
-}
-
-.btn,
-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 2.75rem;
-  padding: 0 1.1rem;
-  border: 1px solid var(--ink);
-  border-radius: 0.25rem;
-  background: var(--ink);
-  color: var(--paper);
-  font: 500 0.9rem var(--sans);
-  text-decoration: none;
-  cursor: pointer;
-}
-
-.btn:hover {
-  border-color: var(--accent);
-  background: var(--accent);
-}
-
-.btn-outline,
-button {
-  border-color: var(--line);
-  background: none;
-  color: var(--ink);
-}
-
-.btn-outline:hover,
-button:hover {
-  border-color: var(--accent);
-  background: none;
-  color: var(--accent);
-}
-
-nav {
-  position: sticky;
-  top: 0;
-  z-index: 1;
-  display: flex;
-  gap: 1.4rem;
-  margin: 0 calc(-1 * var(--gutter));
-  padding: 0 var(--gutter);
-  overflow-x: auto;
-  scrollbar-width: none;
-  border: solid var(--rule);
-  border-width: 1px 0;
+  left: 1em;
+  top: -4em;
+  z-index: 10;
+  padding: .4em .8em;
   background: var(--paper);
 }
-
-/* More sections lie to the right: the row fades out there until its end is reached. */
-nav::after {
-  content: '';
-  position: sticky;
-  right: calc(-1 * var(--gutter));
-  flex: none;
-  width: 3rem;
-  margin-left: -1.4rem;
-  background: linear-gradient(90deg, transparent, var(--paper));
-  pointer-events: none;
+.skip-link:focus {
+  top: 1em;
 }
-
-nav a {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  min-height: 2.75rem;
-  color: var(--muted);
-  font-size: 0.95rem;
-  text-decoration: none;
+#main:focus {
+  outline: none;
 }
-
-nav span {
-  font: var(--small) var(--mono);
+[data-view=intro] {
+  margin-block: auto;
 }
-
-nav a:hover,
-nav a[aria-current] {
+a {
   color: var(--ink);
-}
-
-nav a[aria-current] span {
-  color: var(--accent);
-}
-
-@media (min-width: 1200px) {
-  :root {
-    --gutter: 3.5vw;
-    --gap: 2.5rem;
-  }
-  .page {
-    grid-template-columns: 12.5rem minmax(0, 1fr);
-    gap: var(--gap);
-    align-items: start;
-    max-width: calc(103rem + 2 * var(--gutter));
-    margin: 0 auto;
-  }
-  .menu {
-    position: sticky;
-    top: 0;
-    display: flex;
-    flex-direction: column;
-    gap: 1.75rem;
-    max-height: 100vh;
-    padding: 2rem 0;
-    overflow-y: auto;
-    scrollbar-width: none;
-  }
-  .who,
-  .actions {
-    padding: 0;
-  }
-  .who span {
-    display: block;
-  }
-  .who i {
-    display: none;
-  }
-  h1 {
-    font-size: 2rem;
-  }
-  nav {
-    flex: none;
-    position: static;
-    flex-direction: column;
-    gap: 0;
-    margin: 0;
-    padding: 0;
-    border: 0;
-  }
-  nav a {
-    min-height: 2.1rem;
-  }
-  nav::after {
-    content: none;
-  }
-  .actions {
-    order: 1;
-  }
-  .actions .btn {
-    width: 100%;
-  }
-  main {
-    grid-column: 2;
-  }
-  .section {
-    scroll-margin-top: 0;
-  }
-  h2 {
-    top: 2rem;
-  }
-  .rows {
-    grid-template-columns: minmax(0, 37fr) minmax(0, 21fr);
-  }
-}
-
-/* Short windows: the whole menu still fits. */
-@media (min-width: 1200px) and (max-height: 680px) {
-  .menu {
-    gap: 1rem;
-    padding: 1.25rem 0;
-  }
-  nav a {
-    min-height: 1.75rem;
-  }
-  .actions {
-    gap: 0.4rem;
-  }
-}
-
-@media (min-width: 1700px) {
-  :root {
-    --gap: 4rem;
-    --title: 10.5rem;
-  }
-  .rows {
-    grid-template-columns: 37rem minmax(0, 1fr);
-  }
-}
-
-/* ---------- Text ---------- */
-
-h2 {
-  font-size: 1.9rem;
-  line-height: 1.1;
-}
-
-h3 {
-  max-width: 37rem;
-  color: var(--ink);
-  font: 500 1.55rem/1.2 var(--serif);
-  text-wrap: balance;
-  letter-spacing: -0.015em;
-  /* Grey, so it does not read as a link: links are blue. */
-  text-decoration: underline 1px var(--line);
-  text-underline-offset: 0.22em;
-}
-
-h3:has(a) {
-  text-decoration: none;
-}
-
-h3 a {
-  color: inherit;
-  text-decoration: underline max(1.5px, 0.045em) var(--accent);
-}
-
-h3 a:hover {
-  color: var(--accent);
-}
-
-/* The work to look at first is larger; the rest is a quicker read. */
-.big h3 {
-  font-size: clamp(1.6rem, 1.3rem + 0.8vw, 2.1rem);
-  line-height: 1.12;
-}
-
-.main.big p {
-  font-size: 1.2rem;
-}
-
-.small h3 {
-  font-size: 1.25rem;
-}
-
-.pair:has(.big) + .pair:has(.small) > * {
-  margin-top: 1rem;
-}
-
-strong {
   font-weight: 600;
+  text-decoration: underline dotted 1px;
+  text-underline-offset: .28em;
 }
-
-/* Work inside a job: small and bold, so the job title above it leads. */
-h4 {
-  margin-bottom: 0.2rem;
-  font: 600 1rem/1.4 var(--sans);
+a:hover {
+  text-decoration-style: solid;
 }
-
-/* One line runs down the side of every section; the footer keeps the same edge without it. */
-.rows {
-  padding-left: 1.25rem;
-  border-left: 2px solid transparent;
+:focus-visible {
+  outline: 2px solid #c2402f;
+  outline-offset: 3px;
+  border-radius: 3px;
 }
-
-section .rows {
-  border-color: rgba(27, 26, 23, 0.2);
+h1,h2,h3,h4,p,dl,dd {
+  margin: 0;
 }
-
-/* A dark line fills it as the page is read: one line behind every section, so it has a single tip. */
-.thread {
-  position: relative;
-  isolation: isolate;
+h1,h2 {
+  color: var(--ink);
+  font-size: 1.18em;
+  font-weight: 650;
+  line-height: 1.3;
 }
-
-.thread::before {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  inset: 0 auto 0 0;
-  width: 2px;
-  background: var(--ink);
-  transform-origin: top;
-}
-
-/* One column: the headings sit on the same edge, so each section covers the line around its heading. */
-@media (max-width: 959px) {
-  .thread .section {
-    background:
-      linear-gradient(var(--paper) 0 0) top / 100% calc(5.09rem + 1px) no-repeat border-box,
-      linear-gradient(var(--paper) 0 0) bottom / 100% 2rem no-repeat border-box;
-  }
-}
-
-@media (min-width: 960px) {
-  .thread::before {
-    left: calc(var(--title) + var(--gap));
-  }
-}
-
-/* The next job starts clear of the last one's work. */
-.pair:has(h4) + .pair:has(h3),
-.pair:has(h4) + .pair:has(h3) .main {
-  margin-top: 1rem;
-}
-
-h3,
-section {
-  scroll-margin-top: 4rem;
-}
-
-/* Reading text: about 75 characters to the line. */
-.main p {
-  max-width: 37rem;
-  font-family: var(--serif);
-  font-size: 1.0625rem;
-}
-
-.main p {
+[data-view=intro] p {
+  margin-top: 1.1em;
   text-wrap: pretty;
 }
-
-.main p + p {
-  margin-top: 0.5rem;
+[data-view=intro] .where {
+  margin-top: .2em;
+  color: var(--soft);
 }
-
-h3 + p,
-h3 + .facts {
-  margin-top: 0.4rem;
+[data-view=intro] .reach {
+  margin-top: 1.7em;
+  font-size: .92em;
+  color: var(--soft);
 }
-
-/* About opens the page: large text across the full width, then a smaller paragraph. */
-#about {
+[data-view=intro] .credit {
+  margin-top: .9em;
+  font-size: .8em;
+  color: var(--soft);
+}
+#clock {
+  margin-left: .6em;
+}
+i {
+  display: inline-grid;
+  place-items: center;
+  width: 1.25em;
+  height: 1.25em;
+  margin-right: .35em;
+  vertical-align: -.2em;
+  background: var(--tile);
+  border: 1px solid var(--edge);
+  border-radius: .28em;
+}
+i svg {
+  width: .8em;
+  height: .8em;
   display: block;
-  padding: 2rem 0;
 }
-
-.lead {
-  max-width: 84rem;
-  font: 400 clamp(1.75rem, 1.1rem + 2.9vw, 3.4rem) / 1.1 var(--serif);
-  letter-spacing: -0.025em;
-  text-wrap: balance;
-}
-
-.under {
-  max-width: 46rem;
-  margin-top: 1.5rem;
-  font: 400 clamp(1.125rem, 1rem + 0.4vw, 1.4rem) / 1.45 var(--serif);
-  text-wrap: pretty;
-}
-
-/* Flow around a cylinder. The cylinder sits on the page's vertical line, which leaves from under it. */
-.flow {
-  --size: 0.55;
-  position: relative;
-  height: calc(10rem * var(--size));
-  margin: 0 calc(-1 * var(--gutter)) 1rem;
-  overflow: clip;
-  mask-image: linear-gradient(90deg, #000 50%, transparent);
-}
-
-.flow svg {
-  position: absolute;
-  top: 0;
-  left: calc(var(--gutter) + 1px);
-  width: calc(100rem * var(--size));
-  height: 100%;
-  overflow: visible;
-}
-
-.flow path {
-  fill: none;
-  stroke: var(--ink);
-  stroke-opacity: 0.55;
-  stroke-width: 1.1;
-  vector-effect: non-scaling-stroke;
-}
-
-.flow circle {
-  fill: var(--ink);
-}
-
-@media (min-width: 960px) {
-  .flow {
-    --size: 1;
-    margin: 0;
-  }
-  .flow svg {
-    left: calc(var(--title) + var(--gap) + 1px);
-  }
-  .flow::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    bottom: 0;
-    left: calc(var(--title) + var(--gap));
-    width: 2px;
-    background: var(--ink);
-  }
-  .flow + .thread > :first-child .rows {
-    padding-top: 1.25rem;
-  }
-}
-
-.main .org {
-  margin-top: 0.25rem;
-}
-
-.main .org:last-child {
-  margin-bottom: 0;
-}
-
-.main .org {
-  margin-bottom: 0.4rem;
-  font-family: var(--sans);
-  font-size: 1.05rem;
-}
-
-.org,
-.side,
-.note,
-dt {
-  color: var(--muted);
-}
-
-.main .note,
-.note {
-  font: var(--small) / 1.6 var(--mono);
-}
-
-.note span {
+.nb {
   white-space: nowrap;
 }
-
-.note + .note {
-  margin-top: 0.35rem;
+article {
+  margin-top: 1.8em;
 }
-
-.facts {
-  display: grid;
-  gap: 0.8rem;
-  font-size: 0.95rem;
+article section {
+  margin-top: 1.1em;
 }
-
-dd {
+article header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: 1.5em;
+}
+h3 {
+  font-size: 1em;
+  font-weight: 650;
+  color: var(--ink);
+  line-height: 1.4;
+}
+h4 {
+  font-size: .92em;
+  font-weight: 600;
   color: var(--ink);
 }
-
-/* In Skills the group names lead. */
-#skills dt {
+[data-view=work] h3 {
+  font-size: 1.1em;
+}
+article p {
+  font-size: .92em;
+  text-wrap: pretty;
+}
+.when,article .tech,article .role {
+  font-size: .82em;
+  color: var(--soft);
+}
+dl {
+  margin-top: 1.4em;
+}
+dl div {
+  display: grid;
+  grid-template-columns: 9em 1fr;
+  gap: 1em;
+  padding-block: .45em;
+}
+dt {
   color: var(--ink);
   font-weight: 600;
 }
-
-#skills dd {
-  color: var(--muted);
+.foot {
+  position: fixed;
+  inset: auto 0 0;
+  padding: 2.4em 1.3em 1.3em;
+  background: linear-gradient(transparent,var(--paper) 45%);
+  pointer-events: none;
 }
-
-.links {
+nav {
+  position: relative;
+  margin-left: max(0px,(100vw - var(--col) - 2.6em)/2);
+  width: max-content;
   display: flex;
-  flex-wrap: wrap;
-  gap: 0.35rem 1.25rem;
-  font-size: 0.95rem;
+  gap: .66em;
+  color: var(--soft);
+  pointer-events: auto;
 }
-
-.note + .links {
-  margin-top: 0.35rem;
+nav>* {
+  font-size: .88em;
+  padding-block: .35em;
 }
-
-/* Every text link is the accent, underlined: the accent means "you can click this". */
-.link {
-  color: var(--accent);
-  text-decoration-color: color-mix(in srgb, var(--accent) 40%, transparent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.2em;
+nav a {
+  font-weight: 400;
+  color: var(--soft);
+  text-decoration: none;
 }
-
-.link:hover {
-  text-decoration-color: var(--accent);
+nav a:hover,nav a[aria-current] {
+  color: var(--ink);
 }
-
-.icon {
-  width: 0.95em;
-  height: 0.95em;
-  margin-left: 0.25em;
-  vertical-align: -0.1em;
+nav a[aria-current] {
+  font-weight: 550;
 }
-
-.main .email {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem 1.25rem;
-  font-size: clamp(1.75rem, 1.1rem + 1.7vw, 2.9rem);
-  line-height: 1.2;
+#cat {
+  padding: 0;
+  font-size: 1em;
+  position: absolute;
+  left: 0;
+  bottom: calc(100% - .4em);
+  width: 2.5em;
+  image-rendering: pixelated;
+  transition: translate .7s steps(14);
+  pointer-events: none;
 }
-
-.main .reach {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.6rem;
-  margin-top: 1.25rem;
+:is(#mode, #music) {
+  font: inherit;
+  position: fixed;
+  right: 1.1em;
+  bottom: 1em;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--soft);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  pointer-events: auto;
 }
-
-.email a {
-  color: inherit;
-  text-decoration-color: var(--accent);
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.25em;
+:is(#mode, #music):hover {
+  color: var(--ink);
 }
-
-/* ---------- Motion ----------
-   The flow is drawn once, left to right, and the line darkens as the page is read. Text fades only in
-   a narrow band at the window's edges, so whatever is being read stays at full strength. The scroll
-   effects are tied to the scroll position by the browser itself, with no script; browsers without
-   scroll-driven animation show the page as it is. */
-@media screen and (prefers-reduced-motion: no-preference) {
-  .flow {
-    animation: draw-across 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+:is(#mode, #music) svg {
+  width: 24px;
+  height: 24px;
+}
+#music {
+  right: calc(1.1em + 48px);
+}
+#music.playing .note,
+#music:not(.playing) .pause {
+  display: none;
+}
+#player {
+  position: fixed;
+  right: 1.1em;
+  bottom: calc(1em + 56px);
+  z-index: 8;
+  width: 200px;
+  height: 200px;
+  background: #000;
+}
+#player[hidden] {
+  display: none;
+}
+#player iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+@media(min-width:1800px){.js [data-view=projects]{max-width:58em}.grid{display:grid;grid-template-columns:1fr 1fr;column-gap:4em}}
+@media(max-width:640px){
+  .foot {
+    padding-bottom: .7em;
   }
-
-  @supports (animation-timeline: view()) {
-    section :is(h2, .pair, .main, .side),
-    .lead,
-    .under {
-      animation:
-        fade-in linear both,
-        fade-out linear forwards;
-      animation-timeline: view(block var(--covered, 0px) 0px);
-      animation-range:
-        entry 0% entry 4rem,
-        exit calc(100% - 3rem) exit 100%;
-    }
-
-    /* Starts as the page does and reaches Contact as the page ends. */
-    .thread::before {
-      animation: draw-down linear both;
-      animation-timeline: scroll(root);
-    }
-
-    /* Under 1200px the contents row covers the top of the window. */
-    @media (max-width: 1199px) {
-      :root {
-        --covered: 2.75rem;
-      }
-    }
-
-    /* Two columns: the title rides along its section, so it fades with the section's ends. */
-    @media (min-width: 960px) {
-      .section {
-        view-timeline: --section block;
-      }
-      .section > h2 {
-        animation-timeline: --section;
-        animation-range:
-          entry 0% entry 8rem,
-          exit calc(100% - 7rem) exit calc(100% - 3rem);
-      }
-    }
+  nav {
+    width: 100%;
+    justify-content: space-between;
+    gap: 0;
   }
-}
-
-@keyframes draw-across {
-  from {
-    clip-path: inset(0 100% 0 0);
+  nav>* {
+    font-size: .82em;
   }
-  to {
-    clip-path: inset(0);
-  }
-}
-
-@keyframes draw-down {
-  from {
-    transform: scaleY(0);
-  }
-}
-
-@keyframes fade-in {
-  from {
-    opacity: 0.25;
-  }
-}
-
-@keyframes fade-out {
-  to {
-    opacity: 0;
-  }
-}
-
-/* Touch screens: full-size targets for links that stand alone. */
-@media (pointer: coarse) {
-  .links a {
-    display: flex;
-    align-items: center;
-    min-height: 2.75rem;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  html {
-    scroll-behavior: auto;
-  }
-}
-
-@media print {
-  .actions,
-  nav,
-  button {
+  nav span {
     display: none;
   }
+  nav a {
+    padding-block: .7em;
+  }
+
+  #mode {
+    position: absolute;
+    inset: 140px .6em auto auto;
+  }
+  #music {
+    position: absolute;
+    inset: 140px calc(.6em + 46px) auto auto;
+  }
+  #player {
+    bottom: 5em;
+  }
+  .foot {
+    position: static;
+    padding: 0;
+  }
+  nav {
+    position: fixed;
+    inset: auto 0 0;
+    padding: 1.6em 1.3em .5em;
+    background: linear-gradient(transparent,var(--paper) 45%);
+  }
+  nav #cat {
+    left: 0;
+    bottom: calc(100% - 2.3em);
+  }
+  dl div {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
 }
+@media(prefers-reduced-motion:reduce){#cat{transition:none}}
+@media print{#scene,.foot,#player,body::before,.skip-link{display:none}.js .view{display:block;max-width:none;margin-bottom:2em}main{margin:0;padding:0}body{font-size:11pt}article{break-inside:avoid}}
