@@ -203,8 +203,8 @@ export const projects: Project[] = [
   },
   {
     title: 'LearnedCache',
-    description: 'A model that learns what a CPU cache should throw out, tested on real program traces.',
-    tech: ['Python', 'PyTorch'],
+    description: 'An early-stage project to train a model to choose what a CPU cache should throw out. The cache simulator is built, and the model comes next.',
+    tech: ['Python', 'NumPy', 'Numba'],
   },
   {
     title: 'Pickpath',
