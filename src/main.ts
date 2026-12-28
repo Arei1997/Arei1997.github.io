@@ -51,7 +51,8 @@ const setClock = () => (clock.textContent = time.format(new Date()).replace('+0'
 setClock();
 setInterval(setClock, 5000);
 
-// The MP3 includes the quiet level and an eight-second fade on each loop.
+// Match the fade baked into the start of each loop.
+const fadeSeconds = 10;
 const audio = document.querySelector('audio')!;
 const music = document.querySelector<HTMLButtonElement>('#music')!;
 // Fade back in from the paused position where the browser supports volume changes.
@@ -59,7 +60,7 @@ let fadeTimer: number | undefined;
 audio.addEventListener('pause', () => {
   window.clearInterval(fadeTimer);
   // Avoid stacking a second fade on the quiet intro.
-  audio.volume = audio.currentTime < 8 ? 1 : 0.35;
+  audio.volume = audio.currentTime < fadeSeconds ? 1 : 0.35;
 });
 audio.addEventListener('play', () => {
   if (audio.volume === 1) return;
@@ -67,7 +68,7 @@ audio.addEventListener('play', () => {
   fadeTimer = window.setInterval(() => {
     const elapsed = audio.currentTime - start;
     // If the track loops during the fade, let the recorded fade take over.
-    audio.volume = elapsed < 0 ? 1 : Math.min(1, 0.35 + 0.65 * elapsed / 8);
+    audio.volume = elapsed < 0 ? 1 : Math.min(1, 0.35 + 0.65 * elapsed / fadeSeconds);
     if (audio.volume === 1) window.clearInterval(fadeTimer);
   }, 40);
 });
@@ -84,28 +85,15 @@ const startMusic = () => audio.play().catch(() => updateMusic());
 music.addEventListener('click', () => {
   if (audio.paused) startMusic();
   else audio.pause();
-  try {
-    sessionStorage.setItem('musicPaused', String(audio.paused));
-  } catch {
-    // The button still works when storage is blocked.
-  }
 });
 
-let paused = false;
-try {
-  paused = sessionStorage.getItem('musicPaused') === 'true';
-} catch {
-  // Use the default for a new visit.
-}
-if (!paused) {
-  audio.play().catch((error) => {
-    if (error.name !== 'NotAllowedError') return;
-    // A click on the music button already has its own handler.
-    document.addEventListener('click', (event) => {
-      if (!event.composedPath().includes(music)) startMusic();
-    }, { once: true, capture: true });
-  });
-}
+audio.play().catch((error) => {
+  if (error.name !== 'NotAllowedError') return;
+  // The music button already handles its own click.
+  document.addEventListener('click', (event) => {
+    if (!event.composedPath().includes(music)) startMusic();
+  }, { once: true, capture: true });
+});
 
 const mode = document.querySelector<HTMLButtonElement>('#mode')!;
 mode.setAttribute('aria-pressed', String(isNight()));
