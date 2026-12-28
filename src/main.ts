@@ -51,6 +51,61 @@ const setClock = () => (clock.textContent = time.format(new Date()).replace('+0'
 setClock();
 setInterval(setClock, 5000);
 
+// The MP3 includes the quiet level and an eight-second fade on each loop.
+const audio = document.querySelector('audio')!;
+const music = document.querySelector<HTMLButtonElement>('#music')!;
+// Fade back in from the paused position where the browser supports volume changes.
+let fadeTimer: number | undefined;
+audio.addEventListener('pause', () => {
+  window.clearInterval(fadeTimer);
+  audio.volume = 0;
+});
+audio.addEventListener('play', () => {
+  if (audio.volume === 1) return;
+  const start = audio.currentTime;
+  fadeTimer = window.setInterval(() => {
+    const elapsed = audio.currentTime - start;
+    // If the track loops during the fade, let the recorded fade take over.
+    audio.volume = elapsed < 0 ? 1 : Math.min(1, elapsed / 8);
+    if (audio.volume === 1) window.clearInterval(fadeTimer);
+  }, 40);
+});
+
+function updateMusic() {
+  music.classList.toggle('playing', !audio.paused);
+  music.title = audio.paused ? 'Play background music' : 'Pause background music';
+  music.setAttribute('aria-label', music.title);
+}
+audio.addEventListener('play', updateMusic);
+audio.addEventListener('pause', updateMusic);
+
+const startMusic = () => audio.play().catch(() => updateMusic());
+music.addEventListener('click', () => {
+  if (audio.paused) startMusic();
+  else audio.pause();
+  try {
+    sessionStorage.setItem('musicPaused', String(audio.paused));
+  } catch {
+    // The button still works when storage is blocked.
+  }
+});
+
+let paused = false;
+try {
+  paused = sessionStorage.getItem('musicPaused') === 'true';
+} catch {
+  // Use the default for a new visit.
+}
+if (!paused) {
+  audio.play().catch((error) => {
+    if (error.name !== 'NotAllowedError') return;
+    // A click on the music button already has its own handler.
+    document.addEventListener('click', (event) => {
+      if (!event.composedPath().includes(music)) startMusic();
+    }, { once: true, capture: true });
+  });
+}
+
 const mode = document.querySelector<HTMLButtonElement>('#mode')!;
 mode.setAttribute('aria-pressed', String(isNight()));
 mode.addEventListener('click', () => {
