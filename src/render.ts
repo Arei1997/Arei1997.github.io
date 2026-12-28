@@ -32,12 +32,10 @@ const withIcons = (html: string) =>
 
 const intro = () => {
   const [github, linkedin] = profile.links;
-  const { music } = profile;
   return `<h1>${esc(profile.name)}</h1>
     <p class="where"><i>${icons.pin}</i>${esc(profile.location)} <span id="clock"></span></p>
     ${profile.aboutHtml.map((p) => `<p>${withIcons(p)}</p>`).join('')}
-    <p class="reach">Reach me by ${chip(`mailto:${profile.email}`, 'mail', 'email')} or on ${chip(linkedin.href, 'linkedin', linkedin.label)} and ${chip(github.href, 'github', github.label)}. Here is my ${chip(profile.cv, 'page', 'CV', ` download="${esc(profile.cvName)}"`)}.</p>
-    <p class="credit">Music: ${titleLink(music.title, music.href)} by ${esc(music.artist)}, ${esc(music.label)}</p>`;
+    <p class="reach">Reach me by ${chip(`mailto:${profile.email}`, 'mail', 'email')} or on ${chip(linkedin.href, 'linkedin', linkedin.label)} and ${chip(github.href, 'github', github.label)}. Here is my ${chip(profile.cv, 'page', 'CV', ` download="${esc(profile.cvName)}"`)}.</p>`;
 };
 
 const work = () =>
@@ -92,11 +90,6 @@ export function renderPage() {
   </main>
   <div class="foot">
     <nav aria-label="Sections"><canvas id="cat" width="17" height="8" aria-hidden="true"></canvas>${SECTIONS.map(([id]) => `<a href="#${id}">${id}</a>`).join('<span aria-hidden="true">·</span>')}</nav>
-    <button id="music" type="button" aria-label="Play music">
-      <svg class="note" viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M4 1h7v8h-1v1H7V9H6V8h1V7h2V4H5v6H4v1H1v-1H0V9h1V8h3z"/></svg>
-      <svg class="pause" viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M2 1h3v10H2zM7 1h3v10H7z"/></svg>
-    </button>
     <button id="mode" type="button" aria-label="Night mode"><svg viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true"><path d="M3 1h3v1H5v1H4v4h1v1h1v1h4v1H9v1H3v-1H2V9H1V3h1V2h1zM9 1h1v1h1v1h-1v1H9V3H8V2h1z"/></svg></button>
-  </div>
-  <div id="player" hidden><div></div></div>`;
+  </div>`;
 }

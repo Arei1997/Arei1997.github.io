@@ -58,7 +58,7 @@ main {
 .js .view.on {
   display: block;
 }
-html:not(.js) :is(#scene, #cat, #mode, #music) {
+html:not(.js) :is(#scene, #cat, #mode) {
   display: none;
 }
 .sr-only {
@@ -120,11 +120,6 @@ h1,h2 {
 [data-view=intro] .reach {
   margin-top: 1.7em;
   font-size: .92em;
-  color: var(--soft);
-}
-[data-view=intro] .credit {
-  margin-top: .9em;
-  font-size: .8em;
   color: var(--soft);
 }
 #clock {
@@ -239,7 +234,7 @@ nav a[aria-current] {
   transition: translate .7s steps(14);
   pointer-events: none;
 }
-:is(#mode, #music) {
+#mode {
   font: inherit;
   position: fixed;
   right: 1.1em;
@@ -254,37 +249,12 @@ nav a[aria-current] {
   place-items: center;
   pointer-events: auto;
 }
-:is(#mode, #music):hover {
+#mode:hover {
   color: var(--ink);
 }
-:is(#mode, #music) svg {
+#mode svg {
   width: 24px;
   height: 24px;
-}
-#music {
-  right: calc(1.1em + 48px);
-}
-#music.playing .note,
-#music:not(.playing) .pause {
-  display: none;
-}
-#player {
-  position: fixed;
-  right: 1.1em;
-  bottom: calc(1em + 56px);
-  z-index: 8;
-  width: 200px;
-  height: 200px;
-  background: #000;
-}
-#player[hidden] {
-  display: none;
-}
-#player iframe {
-  display: block;
-  width: 100%;
-  height: 100%;
-  border: 0;
 }
 @media(min-width:1800px){.js [data-view=projects]{max-width:58em}.grid{display:grid;grid-template-columns:1fr 1fr;column-gap:4em}}
 @media(max-width:640px){
@@ -310,13 +280,6 @@ nav a[aria-current] {
     position: absolute;
     inset: 140px .6em auto auto;
   }
-  #music {
-    position: absolute;
-    inset: 140px calc(.6em + 46px) auto auto;
-  }
-  #player {
-    bottom: 5em;
-  }
   .foot {
     position: static;
     padding: 0;
@@ -337,4 +300,4 @@ nav a[aria-current] {
   }
 }
 @media(prefers-reduced-motion:reduce){#cat{transition:none}}
-@media print{#scene,.foot,#player,body::before,.skip-link{display:none}.js .view{display:block;max-width:none;margin-bottom:2em}main{margin:0;padding:0}body{font-size:11pt}article{break-inside:avoid}}
+@media print{#scene,.foot,body::before,.skip-link{display:none}.js .view{display:block;max-width:none;margin-bottom:2em}main{margin:0;padding:0}body{font-size:11pt}article{break-inside:avoid}}

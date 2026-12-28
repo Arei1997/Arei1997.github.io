@@ -77,8 +77,6 @@ export const profile = {
   cv: '/cv.pdf',
   /** Filename the CV is saved as when downloaded. */
   cvName: 'Arei-M-CV.pdf',
-  /** Credit for the background music (see src/lib/music.ts). */
-  music: { title: 'Prologue', artist: 'Jasmine Myra', label: 'Gondwana Records', href: 'https://www.youtube.com/watch?v=DLp_PxJHFak' },
   links: [
     { label: 'GitHub', href: 'https://github.com/Arei1997' },
     { label: 'LinkedIn', href: 'https://www.linkedin.com/in/arei1/' },

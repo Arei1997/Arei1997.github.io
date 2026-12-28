@@ -19,8 +19,6 @@ To offer a CV download, put `cv.pdf` in `public/` and set `cv: '/cv.pdf'`. The p
 
 To add or update a paper in the Research section, put the PDF in `public/research/` and set its entry in `research` in `src/content.ts`.
 
-The background music is *Prologue* by Jasmine Myra (Gondwana Records). The public site streams the label's YouTube upload. A local copy at `public/music/prologue.mp3` plays instead when it exists; it is git-ignored because the recording is copyrighted.
-
 The old addresses `/cv/` and `/room/` forward to the home page. The pixel-art room that used to be the home page is on the `room-in-street` branch.
 
 ## Deploy
@@ -49,6 +47,6 @@ src/
   content.ts          all site copy
   render.ts           page markup, rendered at build time by vite.config.ts
   main.ts             client script: sections, clock, night mode
-  lib/                pixel landscape, cat, music, icons, HTML escaping
+  lib/                pixel landscape, cat, icons, HTML escaping
   styles/site.css     the whole design: tokens and layout
 ```

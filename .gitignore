@@ -3,4 +3,3 @@ dist
 *.local
 .DS_Store
 Thumbs.db
-public/music/*.mp3

@@ -1,7 +1,6 @@
 import './styles/site.css';
 import { moveCat, stepCat } from './lib/cat.ts';
 import { advance, build } from './lib/landscape.ts';
-import { startMusic } from './lib/music.ts';
 
 // The page itself is rendered at build time (see vite.config.ts); this only adds behaviour.
 const root = document.documentElement;
@@ -58,7 +57,6 @@ addEventListener('resize', () => {
   sit(false);
 });
 
-startMusic();
 build(isNight());
 show(false);
 document.fonts.ready.then(() => sit(false));
