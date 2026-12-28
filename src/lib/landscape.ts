@@ -10,6 +10,8 @@ interface Petal {
   x: number;
   y: number;
   v: number;
+  /** Vertical wander, which changes slowly so the petals spread without jittering. */
+  w: number;
   life: number;
   c: number;
 }
@@ -82,16 +84,17 @@ export function build(night: boolean) {
   const sx = tree.x + 21, sy = Math.round(ridge.near(21)) - 5;
   const reader: Record<string, string> = { n: P.bark, s: P.skin, r: P.leaf, w: P.bar };
   ['.nn..','.ns..','rrr.w','rrrww','nnnnn'].forEach((row, y) => [...row].forEach((k, x) => k !== '.' && dot(sx + x, sy + y, reader[k])));
-  petals = Array.from({ length: Math.round(W * .9) }, () => spawn({ x: 0, y: 0, v: 0, life: 0, c: 0 }));
+  petals = Array.from({ length: Math.round(W * .9) }, () => spawn({ x: 0, y: 0, v: 0, w: 0, life: 0, c: 0 }));
   for (let n = 0; n < 700; n++) petals.forEach(step);
   paint();
 }
 
-/* The petals drift on the wind, straight across the face of the sun or moon. */
-function spawn(p: Petal) { p.x = tree.x - 5 + Math.random() * 40; p.y = tree.top - 12 + Math.random() * 19; p.v = .28 + Math.random() * .3; p.life = 150 + Math.random() * W * 2.6; p.c = Math.random(); return p; }
+/* The petals drift on the wind, across the face of the sun or moon, and spread out as they go. */
+function spawn(p: Petal) { p.x = tree.x - 5 + Math.random() * 40; p.y = tree.top - 12 + Math.random() * 19; p.v = .28 + Math.random() * .3; p.w = 0; p.life = 150 + Math.random() * W * 2.6; p.c = Math.random(); return p; }
 function step(p: Petal) {
   p.x += p.v + .015;
-  p.y += (Math.random() - .485) * .22;
+  p.w = p.w * .96 + (Math.random() - .5) * .028;
+  p.y += p.w + .003;
   if (--p.life < 0 || p.x > W || p.y < -4 || p.y > ridge.near(p.x - tree.x) + 6) spawn(p);
 }
 let tick = 0;
