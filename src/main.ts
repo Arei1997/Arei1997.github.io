@@ -52,7 +52,7 @@ setClock();
 setInterval(setClock, 5000);
 
 // Match the fade baked into the start of each loop.
-const fadeSeconds = 10;
+const fadeSeconds = 15;
 const audio = document.querySelector('audio')!;
 const music = document.querySelector<HTMLButtonElement>('#music')!;
 // Fade back in from the paused position where the browser supports volume changes.
@@ -87,13 +87,20 @@ music.addEventListener('click', () => {
   else audio.pause();
 });
 
-audio.play().catch((error) => {
-  if (error.name !== 'NotAllowedError') return;
-  // The music button already handles its own click.
-  document.addEventListener('click', (event) => {
-    if (!event.composedPath().includes(music)) startMusic();
-  }, { once: true, capture: true });
-});
+// The same player stays mounted across section changes. Only retry until
+// playback begins, so navigation never overrides an intentional pause.
+updateMusic();
+if (audio.paused) {
+  const gestures = new AbortController();
+  const retry = (event: Event) => {
+    if (audio.paused && !event.composedPath().includes(music)) startMusic();
+  };
+  for (const type of ['pointerdown', 'pointerup', 'keydown', 'click']) {
+    document.addEventListener(type, retry, { capture: true, signal: gestures.signal });
+  }
+  audio.addEventListener('play', () => gestures.abort(), { once: true });
+  startMusic();
+}
 
 const mode = document.querySelector<HTMLButtonElement>('#mode')!;
 mode.setAttribute('aria-pressed', String(isNight()));
