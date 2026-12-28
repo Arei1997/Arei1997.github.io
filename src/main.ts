@@ -1,5 +1,5 @@
 import './styles/site.css';
-import { moveCat, stepCat } from './lib/cat.ts';
+import { isOut, moveCat, stepCat } from './lib/cat.ts';
 import { advance, build } from './lib/landscape.ts';
 
 // The page itself is rendered at build time (see vite.config.ts); this only adds behaviour.
@@ -29,6 +29,21 @@ function show(walk: boolean) {
 }
 const sit = (walk: boolean) => moveCat(links.find((l) => l.hash === `#${current}`)!, walk);
 addEventListener('hashchange', () => show(true));
+
+// The cat walks to a link that is pointed at or focused, then back to the open section.
+const nav = document.querySelector<HTMLElement>('nav')!;
+const textLinks = [...document.querySelectorAll<HTMLAnchorElement>('main a')];
+[...links, ...textLinks].forEach((l) => {
+  l.addEventListener('pointerenter', () => moveCat(l, true));
+  l.addEventListener('focus', () => moveCat(l, true));
+});
+[nav, ...textLinks].forEach((el) => {
+  el.addEventListener('pointerleave', () => sit(true));
+  el.addEventListener('focusout', (e) => {
+    if (!(e.relatedTarget as Element | null)?.closest('main a, nav')) sit(true);
+  });
+});
+addEventListener('scroll', () => isOut() && sit(true), { passive: true });
 
 const clock = document.querySelector<HTMLElement>('#clock')!;
 const time = new Intl.DateTimeFormat('en-GB', { timeZone: 'Europe/London', hour: '2-digit', minute: '2-digit', timeZoneName: 'short' });

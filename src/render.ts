@@ -48,7 +48,7 @@ const work = () =>
 
 const projectList = () =>
   `<div class="grid">${projects
-    .map((p) => `<article>${heading(p.repo ? titleLink(p.title, p.repo) : esc(p.title), p.status)}${points([p.description])}${tools(p.tech)}</article>`)
+    .map((p) => `<article>${heading(p.repo ? titleLink(p.title, p.repo) : esc(p.title))}${points([p.description])}${tools(p.tech)}</article>`)
     .join('')}</div>`;
 
 const researchList = () =>
@@ -61,7 +61,7 @@ const researchList = () =>
 
 const schooling = () =>
   education
-    .map((e) => `<article>${heading(esc(e.degree), e.period)}<p class="role">${esc(e.school)}</p>${points(e.project ? [e.project] : [])}</article>`)
+    .map((e) => `<article>${heading(esc(e.degree), e.period)}<p class="role">${esc(e.school)}</p>${points(e.project ? [e.project] : [])}${e.modules ? `<p class="tech">Modules: ${e.modules.map(esc).join(', ')}</p>` : ''}</article>`)
     .join('');
 
 const skillList = () => `<dl>${skills.map((g) => `<div><dt>${esc(g.name)}</dt><dd>${g.items.map(esc).join(', ')}</dd></div>`).join('')}</dl>`;
@@ -77,7 +77,8 @@ const SECTIONS: [id: string, body: () => string][] = [
 ];
 
 const view = ([id, body]: (typeof SECTIONS)[number]) => {
-  const title = id === 'intro' ? '' : `<h2>${id[0].toUpperCase()}${id.slice(1)}</h2>`;
+  const name = id === 'research' ? 'Independent research' : id[0].toUpperCase() + id.slice(1);
+  const title = id === 'intro' ? '' : `<h2>${name}</h2>`;
   return `<section class="view${title ? '' : ' on'}" id="${id}" data-view="${id}">${title}${body()}</section>`;
 };
 

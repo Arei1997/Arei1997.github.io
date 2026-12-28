@@ -231,7 +231,6 @@ nav a[aria-current] {
   bottom: calc(100% - .4em);
   width: 2.5em;
   image-rendering: pixelated;
-  transition: translate .7s steps(14);
   pointer-events: none;
 }
 #mode {
@@ -299,5 +298,4 @@ nav a[aria-current] {
     gap: 0;
   }
 }
-@media(prefers-reduced-motion:reduce){#cat{transition:none}}
 @media print{#scene,.foot,body::before,.skip-link{display:none}.js .view{display:block;max-width:none;margin-bottom:2em}main{margin:0;padding:0}body{font-size:11pt}article{break-inside:avoid}}

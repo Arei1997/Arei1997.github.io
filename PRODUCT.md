@@ -31,7 +31,7 @@ An engineer moving into research, who shows depth through working artefacts rath
 ## Capabilities and Constraints
 - One page, one section open at a time: intro (with contact links), work, projects, research, education, skills.
 - The live Figure 1 and the in-page paper viewer were removed at the owner's request; the paper links to its PDF.
-- The CV is at `public/cv.pdf`. The single source of copy is `src/content.ts`, and it must agree with the CV: the CV is the source of truth for titles, dates, metrics and credentials.
+- The CV is at `public/cv.pdf`. The single source of copy is `src/content.ts`. It is newer than the CV (December 2026), so don't change it back to match the CV.
 - No AI-tool attribution anywhere in the code, commits or site.
 
 ## Brand Commitments
