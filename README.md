@@ -1,6 +1,6 @@
 # Portfolio
 
-The site is rendered to static HTML at build time from `src/content.ts`, so it reads fine without JavaScript. The script draws the pixel landscape, opens one section at a time and switches between day and night. No framework and no runtime dependencies: TypeScript, bundled with Vite.
+The site is rendered to static HTML at build time from `src/content.ts`, so it reads fine without JavaScript. The script draws the pixel landscape, changes its scene as you scroll from section to section and switches between day and night. No framework and no runtime dependencies: TypeScript, bundled with Vite.
 
 ## Develop
 
@@ -46,7 +46,8 @@ If you deploy to a sub-path instead (a repo not named `<username>.github.io`, wi
 src/
   content.ts          all site copy
   render.ts           page markup, rendered at build time by vite.config.ts
-  main.ts             client script: sections, clock, night mode
-  lib/                pixel landscape, cat, icons, HTML escaping
+  main.ts             client script: sections, cat, music, clock, night mode
+  lib/                landscape.ts (canvas and scrolling), scenes.ts (the six scenes), pen.ts (drawing tools),
+                      morph.ts (changes between scenes), cat, icons, HTML escaping
   styles/site.css     the whole design: tokens and layout
 ```

@@ -29,7 +29,7 @@ An engineer moving into research, who shows depth through working artefacts rath
 - Static site on GitHub Pages: Vite + TypeScript, no framework. The page is rendered to HTML at build time from `src/content.ts`, and client JavaScript only adds behaviour.
 
 ## Capabilities and Constraints
-- One page, one section open at a time: intro (with contact links), work, projects, research, education, skills.
+- One long page with a scene for each section, which changes as the page scrolls: intro (with contact links), work, projects, research, education, skills.
 - The live Figure 1 and the in-page paper viewer were removed at the owner's request; the paper links to its PDF.
 - The CV is at `public/cv.pdf`. The single source of copy is `src/content.ts`. It is newer than the CV (December 2026), so don't change it back to match the CV.
 - No AI-tool attribution anywhere in the code, commits or site.

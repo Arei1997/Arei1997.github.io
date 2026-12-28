@@ -66,7 +66,7 @@ const schooling = () =>
 
 const skillList = () => `<dl>${skills.map((g) => `<div><dt>${esc(g.name)}</dt><dd>${g.items.map(esc).join(', ')}</dd></div>`).join('')}</dl>`;
 
-/** The sections in menu order. Each opens on its own; without JavaScript they follow one another. */
+/** The sections in menu order. They follow one another down the page. */
 const SECTIONS: [id: string, body: () => string][] = [
   ['intro', intro],
   ['work', work],
@@ -79,13 +79,14 @@ const SECTIONS: [id: string, body: () => string][] = [
 const view = ([id, body]: (typeof SECTIONS)[number]) => {
   const name = id === 'research' ? 'Independent research' : id[0].toUpperCase() + id.slice(1);
   const title = id === 'intro' ? '' : `<h2>${name}</h2>`;
-  return `<section class="view${title ? '' : ' on'}" id="${id}" data-view="${id}">${title}${body()}</section>`;
+  return `<section class="view" id="${id}" data-view="${id}">${title}${body()}</section>`;
 };
 
 export function renderPage() {
   return `
   <a class="skip-link" href="#main">Skip to content</a>
-  <canvas id="scene" role="img" aria-label="Pixel landscape: a red tree on a hill, with petals blowing across the sun"></canvas>
+  <canvas id="scene" role="img" aria-label="Pixel landscape that changes with each section: a red tree on a hill, a port, hot air balloons, an observatory, a city by a river and a cabin in the mountains"></canvas>
+  <div id="cover"></div>
   <main id="main" tabindex="-1">
     ${SECTIONS.map(view).join('\n    ')}
   </main>
