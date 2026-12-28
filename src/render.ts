@@ -85,7 +85,7 @@ const view = ([id, body]: (typeof SECTIONS)[number]) => {
 export function renderPage() {
   return `
   <a class="skip-link" href="#main">Skip to content</a>
-  <canvas id="scene" role="img" aria-label="Pixel landscape: a red tree on a hill, with petals blowing around the sun"></canvas>
+  <canvas id="scene" role="img" aria-label="Pixel landscape: a red tree on a hill, with petals blowing across the sun"></canvas>
   <main id="main" tabindex="-1">
     ${SECTIONS.map(view).join('\n    ')}
   </main>

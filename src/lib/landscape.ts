@@ -87,14 +87,11 @@ export function build(night: boolean) {
   paint();
 }
 
-/* The petals follow the ideal flow around a cylinder, with the sun as the cylinder. */
+/* The petals drift on the wind, straight across the face of the sun or moon. */
 function spawn(p: Petal) { p.x = tree.x - 5 + Math.random() * 40; p.y = tree.top - 12 + Math.random() * 19; p.v = .28 + Math.random() * .3; p.life = 150 + Math.random() * W * 2.6; p.c = Math.random(); return p; }
 function step(p: Petal) {
-  let x = p.x - sun.x, y = p.y - sun.y, r2 = x*x + y*y; const R = sun.r + 1.5;
-  if (r2 < R*R) { const k = R / Math.sqrt(r2 || 1); x *= k; y *= k; r2 = R*R; }
-  const q = R*R / (r2*r2);
-  p.x = sun.x + x + p.v * (1 - q * (x*x - y*y)) + .015;
-  p.y = sun.y + y - p.v * 2 * q * x * y + (Math.random() - .485) * .22;
+  p.x += p.v + .015;
+  p.y += (Math.random() - .485) * .22;
   if (--p.life < 0 || p.x > W || p.y < -4 || p.y > ridge.near(p.x - tree.x) + 6) spawn(p);
 }
 let tick = 0;
@@ -104,7 +101,7 @@ function paint() {
   if (P === DAY) [[-6,-7,17],[-19,-2,12],[3,2,16]].forEach(([x, y, w], i) => ctx.fillRect(Math.round(sun.x + x + 3 * Math.sin(tick / 50 + i * 2)), sun.y + y, w, 1));
   ctx.fillStyle = P.bird;
   for (let i = 0; i < 3; i++) { const x = Math.round((W * .2 + i * 9 + tick * .12) % (W + 20)) - 5, y = 4 + (i * 5) % 7, up = (tick + i * 5) % 16 < 8; ctx.fillRect(x, y, 2, 1); ctx.fillRect(x - 2, y + (up ? -1 : 1), 2, 1); ctx.fillRect(x + 2, y + (up ? -1 : 1), 2, 1); }
-  for (const p of petals) { ctx.fillStyle = p.c < .5 ? P.leaf2 : p.c < .85 ? P.leaf : P.sun; ctx.fillRect(Math.round(p.x), Math.round(p.y), p.c < .18 ? 2 : 1, 1); }
+  for (const p of petals) { ctx.fillStyle = p.c < .5 ? P.leaf2 : p.c < .85 ? P.leaf : P.leaf3; ctx.fillRect(Math.round(p.x), Math.round(p.y), p.c < .18 ? 2 : 1, 1); }
 }
 
 
