@@ -7,30 +7,27 @@
 web
 
 ## Users
-Two audiences, weighted equally:
-- **Academics**: PhD supervisors, researchers and future collaborators judging the quality of Arei's research and mathematics.
 - **Industry hiring**: recruiters and engineering managers judging Arei as a software engineer or ML engineer.
 
 Typical situation: a single visit, often from a link in an email, an application or the CV, with a few minutes to decide whether to follow up.
 
 ## Product Purpose
-The personal site of Arei M: an SC-cleared software engineer and AI engineer at Mercator Digital (previously on HMRC's critical national infrastructure) with an aeronautical engineering background, who starts a PhD in Computer Science at the University of Manchester in April 2027 (LLMs for code generation in test-only development; supervisor Suzanne Embury).
+The personal site of Arei M: an SC-cleared software engineer and AI engineer at Mercator Digital (previously on HMRC's critical national infrastructure) with an aeronautical engineering background.
 
 It is working if a visitor leaves having **emailed Arei** or **downloaded the CV**.
 
 ## Positioning
-An engineer moving into research, who shows depth through working artefacts rather than claims about it:
-- a working paper with Lean-checked proofs, with its PDF;
+An engineer who shows depth through working artefacts rather than claims about it:
 - shipped software projects.
 
 ## Operating Context
 - Read on desktop and phone, in light mode unless the visitor turns on night mode.
-- Visitors often arrive from the CV or an application and may jump straight to the research or contact sections.
+- Visitors often arrive from the CV or an application and may jump straight to the work or contact sections.
 - Static site on GitHub Pages: Vite + TypeScript, no framework. The page is rendered to HTML at build time from `src/content.ts`, and client JavaScript only adds behaviour.
 
 ## Capabilities and Constraints
-- One long page with a scene for each section, which changes as the page scrolls: intro (with contact links), work, projects, research, education, skills.
-- The live Figure 1 and the in-page paper viewer were removed at the owner's request; the paper links to its PDF.
+- One long page with a scene for each section, which changes as the page scrolls: intro (with contact links), work, projects, education, skills.
+- The research section and its paper were removed at the owner's request (December 2026).
 - The CV is at `public/cv.pdf`. The single source of copy is `src/content.ts`. It is newer than the CV (December 2026), so don't change it back to match the CV.
 - No AI-tool attribution anywhere in the code, commits or site.
 
@@ -41,14 +38,13 @@ An engineer moving into research, who shows depth through working artefacts rath
 - Voice: plain, specific, first person; no hype, no "corny" lines.
 
 ## Evidence on Hand
-- Paper: `public/research/edge-intensity.pdf` and the repo github.com/Arei1997/edge-intensity.
 - CV: `public/cv.pdf`.
 - Project repos are linked from `src/content.ts`.
 - There are no testimonials, metrics or press. Don't invent any.
 
 ## Product Principles
 1. Show the work; don't describe it. A working artefact beats an adjective.
-2. Readable first: typography and structure serve both a skim by a recruiter and a close read by an academic.
+2. Readable first: typography and structure serve both a skim by a recruiter and a close read by an engineer.
 3. Every section should make it easy to reach the CV or email.
 4. Restraint is part of the credibility. Nothing decorative that competes with the content.
 

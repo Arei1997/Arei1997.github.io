@@ -10,6 +10,7 @@
 \usepackage{titlesec}
 \usepackage{enumitem}
 \usepackage{tabularx}
+\usepackage{needspace}
 \usepackage[hidelinks]{hyperref}
 
 \definecolor{accent}{HTML}{9B1C1C}
@@ -31,8 +32,8 @@
   \textit{#3}\par\vspace{2pt}}
 % \entrydetail{Label}{Text}   e.g. Thesis / Dissertation line
 \newcommand{\entrydetail}[2]{\textbf{#1:} #2\par\vspace{6pt}}
-% \subentry{Project or team}{Dates}
-\newcommand{\subentry}[2]{\vspace{4pt}{\large\scshape\color{accent}#1}\hfill\textit{#2}\par}
+% \subentry{Project or team}{Dates}, kept on the same page as its first bullet
+\newcommand{\subentry}[2]{\needspace{4\baselineskip}\vspace{4pt}{\large\scshape\color{accent}#1}\hfill\textit{#2}\par}
 % \project{Name}{Tech stack}{Link URL or empty}
 \newcommand{\project}[3]{%
   \vspace{4pt}{\large\textbf{#1}}\par
@@ -58,9 +59,6 @@ developers.
 
 % ================= Education =================
 \section*{Education}
-\entry{The University of Manchester}{Starting Apr 2027}{PhD Computer Science (part-time)}
-\entrydetail{Thesis}{Exploring the use of LLMs for Code Generation in Test-Only Development}
-
 \entry{UCL, University College London}{Sep 2022 -- Sep 2023}{MSc Computer Science}
 \entrydetail{Thesis}{voice assistant combining speech recognition with NLP intent classification and slot filling}
 
@@ -70,8 +68,9 @@ developers.
 % ================= Technical Skills =================
 \section*{Technical Skills}
 \begin{tabularx}{\linewidth}{@{}p{3.3cm}X@{}}
-\textbf{Languages}       & Python, TypeScript, Scala, Java, SQL \\[2pt]
+\textbf{Languages}       & Python, TypeScript, Scala, Java, C\#, Lean, SQL \\[2pt]
 \textbf{Generative AI}   & LLM applications, RAG, tool calling, structured outputs, LLM tracing and evaluation (Langfuse), conversational agents \\[2pt]
+\textbf{ML tools}        & PyTorch, TensorFlow, scikit-learn, pandas, NumPy, Hugging Face, Rattle \\[2pt]
 \textbf{Backend}         & FastAPI, Node.js (Express), Play Framework, Spring Boot, REST APIs, microservices, event-driven systems \\[2pt]
 \textbf{Frontend}        & React, Next.js, Vite, Tailwind CSS \\[2pt]
 \textbf{Data}            & PostgreSQL, pgvector, MongoDB, Redis \\[2pt]
@@ -86,6 +85,7 @@ developers.
 \begin{itemize}
   \item End-to-End project on a serverless Scala backend that builds football league fixture schedules with
         constraint-based solvers, on AWS Lambda and S3 with Terraform and GitHub Actions CI/CD.
+  \item Cut solver run time from 14 to 8 minutes.
   \item Built a code generator that turns the API's Scala JSON schemas into TypeScript types, so API
         clients get compile-time type safety that stays in sync with the backend. Snapshot tests surface any
         API contract change in code review.
@@ -159,15 +159,6 @@ developers.
 \begin{itemize}
   \item Built a multilingual voice agent with caller identity checks, two-factor authentication and tools that
         answer account enquiries. Using Azure, OpenAI and Anthropic API.
-\end{itemize}
-
-% ================= Research =================
-\section*{Research}
-\vspace{4pt}{\large\textbf{The Sharpe Ratio of Meta-Labelled Strategies}}\hfill Dec 2026\par
-\textit{Working paper, Lean 4, Python}\hfill\href{https://arei1997.github.io/research/edge-intensity.pdf}{Paper} \enspace$\cdot$\enspace \href{https://github.com/Arei1997/edge-intensity}{GitHub}\par
-\begin{itemize}
-  \item An exact theory of when filtering trading signals raises the Sharpe ratio, with 31 of the results machine-checked in
-        Lean 4 and a Python pipeline that tests it on twenty years of ETF data.
 \end{itemize}
 
 % ================= Certifications =================

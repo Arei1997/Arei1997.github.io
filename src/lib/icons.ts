@@ -11,7 +11,6 @@ export const icons = {
   pin: pix(['.rrrrr.', 'rrrrrrr', 'rrwwwrr', 'rrwwwrr', 'rrrrrrr', '.rrrrd.', '..rrd..', '...d...']),
   mail: pix(['kkkkkkkkk', 'kwkkkkkwk', 'kkwkkkwkk', 'kkkwkwkkk', 'kkkkwkkkk', 'kkkkkkkkk', 'kkkkkkkkk']),
   crown: pix(['o...o...o', 'oo.ooo.oo', 'ooooooooo', 'ororororo', 'ooooooooo', '.........', 'ooooooooo']),
-  cap: pix(['....n....', '..nnnnn..', 'nnnnnnnnn', '..nnnnn.o', '..nnnnn.o', '..nnnnn.o']),
   spark: pix(['...b...', '...b...', '..bbb..', 'bbbbbbb', '..bbb..', '...b...', '...b...']),
   page: pix(['nnnnn..', 'nwwwnn.', 'nwwwwwn', 'nwrrrwn', 'nwwwwwn', 'nwrrrwn', 'nwwwwwn', 'nnnnnnn']),
   linkedin: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect width="16" height="16" rx="2" fill="#2563b0"/><path fill="#fff" d="M3 6.2h2.1V13H3zM4.05 2.8a1.2 1.2 0 1 1 0 2.4 1.2 1.2 0 0 1 0-2.4zM6.6 6.2h2v.95c.4-.65 1.1-1.1 2.1-1.1 1.8 0 2.4 1.1 2.4 2.9V13H11V9.3c0-.9-.2-1.5-1-1.5s-1.3.6-1.3 1.5V13H6.6z"/></svg>',

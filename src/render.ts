@@ -2,7 +2,7 @@
  * Builds the page markup from src/content.ts. Pure string functions with no DOM access:
  * vite.config.ts calls renderPage() at build time, so the HTML ships fully rendered.
  */
-import { education, experience, profile, projects, research, skills } from './content.ts';
+import { education, experience, profile, projects, skills } from './content.ts';
 import { esc } from './lib/html.ts';
 import { icons, type Icon } from './lib/icons.ts';
 
@@ -26,7 +26,7 @@ const heading = (title: string, side = '', tag = 'h3') =>
   `<header><${tag}>${title}</${tag}>${side && `<span class="when">${esc(side)}</span>`}</header>`;
 
 /** Icons for the links inside the opening text, by the section they lead to. */
-const SECTION_ICONS: Record<string, Icon> = { work: 'crown', education: 'cap', projects: 'spark' };
+const SECTION_ICONS: Record<string, Icon> = { work: 'crown', projects: 'spark' };
 const withIcons = (html: string) =>
   html.replace(/<a href="#(\w+)">(.+?)<\/a>/g, (_, id: string, text: string) => chip(`#${id}`, SECTION_ICONS[id], text));
 
@@ -51,14 +51,6 @@ const projectList = () =>
     .map((p) => `<article>${heading(p.repo ? titleLink(p.title, p.repo) : esc(p.title))}${points([p.description])}${tools(p.tech)}</article>`)
     .join('')}</div>`;
 
-const researchList = () =>
-  research
-    .map(
-      (p) => `<article>${heading(titleLink(p.title, p.pdf))}<p class="role">${esc(p.status)}, ${esc(p.date)}</p>${points([p.summary])}
-      <p>${[chip(p.pdf, 'page', 'Paper'), ...p.links.map((l) => chip(l.href, 'github', l.label))].join(' &nbsp; ')}</p></article>`,
-    )
-    .join('');
-
 const schooling = () =>
   education
     .map((e) => `<article>${heading(esc(e.degree), e.period)}<p class="role">${esc(e.school)}</p>${points(e.project ? [e.project] : [])}${e.modules ? `<p class="tech">Modules: ${e.modules.map(esc).join(', ')}</p>` : ''}</article>`)
@@ -71,13 +63,12 @@ const SECTIONS: [id: string, body: () => string][] = [
   ['intro', intro],
   ['work', work],
   ['projects', projectList],
-  ['research', researchList],
   ['education', schooling],
   ['skills', skillList],
 ];
 
 const view = ([id, body]: (typeof SECTIONS)[number]) => {
-  const name = id === 'research' ? 'Independent research' : id[0].toUpperCase() + id.slice(1);
+  const name = id[0].toUpperCase() + id.slice(1);
   const title = id === 'intro' ? '' : `<h2>${name}</h2>`;
   return `<section class="view" id="${id}" data-view="${id}">${title}${body()}</section>`;
 };
@@ -85,7 +76,7 @@ const view = ([id, body]: (typeof SECTIONS)[number]) => {
 export function renderPage() {
   return `
   <a class="skip-link" href="#main">Skip to content</a>
-  <canvas id="scene" role="img" aria-label="Pixel landscape that changes with each section: a red tree on a hill, a port, hot air balloons, an observatory, a city by a river and a cabin in the mountains"></canvas>
+  <canvas id="scene" role="img" aria-label="Pixel landscape that changes with each section: a red tree on a hill, a port, hot air balloons, a city by a river and a cabin in the mountains"></canvas>
   <div id="cover"></div>
   <main id="main" tabindex="-1">
     ${SECTIONS.map(view).join('\n    ')}

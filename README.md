@@ -17,8 +17,6 @@ Everything you'd want to change lives in [`src/content.ts`](src/content.ts): nam
 
 To offer a CV download, put `cv.pdf` in `public/` and set `cv: '/cv.pdf'`. The public CV has no phone number: its source is `scripts/cv.tex`, built with `tectonic scripts/cv.tex -o public`.
 
-To add or update a paper in the Research section, put the PDF in `public/research/` and set its entry in `research` in `src/content.ts`.
-
 The old addresses `/cv/` and `/room/` forward to the home page. The pixel-art room that used to be the home page is on the `room-in-street` branch.
 
 ## Deploy
@@ -47,7 +45,7 @@ src/
   content.ts          all site copy
   render.ts           page markup, rendered at build time by vite.config.ts
   main.ts             client script: sections, cat, music, clock, night mode
-  lib/                landscape.ts (canvas and scrolling), scenes.ts (the six scenes), pen.ts (drawing tools),
+  lib/                landscape.ts (canvas and scrolling), scenes.ts (the five scenes), pen.ts (drawing tools),
                       morph.ts (changes between scenes), cat, icons, HTML escaping
   styles/site.css     the whole design: tokens and layout
 ```

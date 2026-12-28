@@ -39,17 +39,6 @@ export interface Project {
   repo?: string;
 }
 
-export interface Paper {
-  title: string;
-  date: string;
-  status: string;
-  /** A plain-English summary for the page. */
-  summary: string;
-  /** The PDF, served from /public. */
-  pdf: string;
-  links: Link[];
-}
-
 export interface SkillGroup {
   name: string;
   items: string[];
@@ -58,18 +47,18 @@ export interface SkillGroup {
 export const profile = {
   name: 'Arei M',
   initials: 'AM',
-  role: 'Software engineer · AI engineering · Incoming PhD · SC cleared',
+  role: 'Software engineer · AI engineering · SC cleared',
   location: 'London/Manchester',
   /** Final public URL, no trailing slash — used for SEO tags. */
   siteUrl: 'https://arei1997.github.io',
   /** GoatCounter site code (the "xyz" in xyz.goatcounter.com). Stats are private to your dashboard. Leave empty to disable. */
   goatcounter: '',
   tagline:
-    'Software engineer at Mercator Digital. 2+ years on HMRC’s critical national infrastructure. I also build AI/ML applications. In April 2027 I start a PhD at the University of Manchester.',
+    'Software engineer at Mercator Digital. 2+ years on HMRC’s critical national infrastructure. I also build AI/ML applications.',
   /** The About section, as trusted HTML (for the in-page links). Each link gets an icon in src/render.ts. */
   aboutHtml: [
     'Software engineer at Mercator Digital. 2+ years on <a href="#work">HMRC’s critical national infrastructure</a>. I also trained graduates in Java.',
-    'In April 2027 I start a <a href="#education">PhD at the University of Manchester</a> in AI test verification. I also build <a href="#projects">AI/ML applications</a>.',
+    'I also build <a href="#projects">AI/ML applications</a>.',
   ],
   email: 'arei1997@hotmail.co.uk',
   /** Put a PDF in /public (e.g. public/cv.pdf) and set this to '/cv.pdf'. Leave empty to hide the button. */
@@ -167,12 +156,6 @@ export const experience: Experience[] = [
 
 export const education: Education[] = [
   {
-    school: 'The University of Manchester',
-    degree: 'PhD Computer Science',
-    period: 'From Apr 2027',
-    project: 'Exploring the Use of AI Techniques for Code Generation, Verification and Signing in Test-Only Development',
-  },
-  {
     school: 'UCL, University College London',
     degree: 'MSc Computer Science',
     period: 'Sep 2022 – Sep 2023',
@@ -185,19 +168,6 @@ export const education: Education[] = [
     period: 'Sep 2019 – May 2022',
     project: 'Deep Reinforcement Learning for Active Flow Control around a Circular Cylinder',
     modules: ['Propulsion', 'Fluid Mechanics', 'Thermodynamics', 'Structural Mechanics and Analysis', 'Control Systems', 'Flight Mechanics', 'Multivariable Calculus and Linear Algebra', 'Computational Mathematics'],
-  },
-];
-
-export const research: Paper[] = [
-  {
-    title:
-      'The Sharpe Ratio of Meta-Labelled Strategies: Exact Formulae, the Cost of Bet-Count Risk, and the Sharpe-Optimal Threshold',
-    date: 'December 2026',
-    status: 'Working paper',
-    summary:
-      'How much does filtering a trading strategy’s signals improve its risk-adjusted return, and how strict should the filter be? This paper answers both exactly, with **31 results machine-checked in Lean 4**.',
-    pdf: '/research/edge-intensity.pdf',
-    links: [{ label: 'Code and Lean proofs', href: 'https://github.com/Arei1997/edge-intensity' }],
   },
 ];
 

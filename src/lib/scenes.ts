@@ -1,4 +1,4 @@
-/** The six scenes, one for each section, in menu order. */
+/** The five scenes, one for each section, in menu order. */
 import { curve, dark, FW, H, hash, isNight, light, Q, scene, setUp, smooth, W, type Pen, type Scene } from './pen.ts';
 
 const { exp, sin, hypot, abs, round, floor, sqrt, min, max, PI } = Math;
@@ -188,45 +188,7 @@ function balloons(): Scene {
   });
 }
 
-/* 4. Research */
-function observatory(): Scene {
-  return scene((e) => {
-    const hx = round(W * .7), hill = curve((x) => 47 - 11 * exp(-(((x - hx) / 48) ** 2)) - 2 * sin(x / 27)), far = curve((x) => 43 - 6 * smooth(x / 30, 2) - 2 * smooth(x / 8, 5)), far0 = curve((x) => 38 - 8 * smooth(x / 44 + 2, 6) - 2 * smooth(x / 9, 1)), moon = { x: W * .12, y: 13 };
-    e.fill((x, y, t, r) => {
-      const h = hill(x);
-      if (y >= h) { if (bare(x, y, t, h)) return null; const glow = g2((x - hx) / 9, (y - h) / 5); return t < glow * .8 ? 'mid2' : y < h + .6 ? 'ground' : r < .45 ? 'navy' : r < .7 ? 'ground4' : r < .9 ? 'mid' : 'ground'; return r < .5 ? 'navy' : r < .75 ? 'mid' : r < .93 ? 'ground' : 'ground3'; }
-      if (y >= far(x)) return r < .45 ? 'navy2' : r < .8 ? 'mid' : 'navy';
-      if (y >= far0(x)) return r < .55 ? 'teal' : r < .8 ? 'mid' : 'plum';
-      const mx = x - moon.x, my = y - moon.y;
-      if (hypot(mx, my) < 8 && hypot(mx - 4, my + 2) > 7) return hypot(mx + 5.4, my - 2) < 1 || hypot(mx + 1.5, my - 6) < .8 ? (isNight ? 'sun2' : 'glow') : isNight ? (t < .4 ? 'sun3' : 'sun') : mx * .4 + my * .3 + t * 2 > 1.5 ? 'glow' : r < .3 ? 'glow3' : 'glow2';
-      const halo = g2(mx / 15, my / 11); if (t < halo * .9 && t > .1) return halo > .55 ? 'teal' : 'mid'; if (t < .5 * halo) return 'mid';
-      { const c = 16 + (x - W * .4) * -.09, wide = 7, band = exp(-(((y - c) / wide) ** 2)), cloud = smooth(x / 11 + 4, y / 3.4) * .6 + smooth(x / 4, y / 1.6) * .4, v = band * cloud; if (y > 24 && t < (y - 21) * .05) return r < .6 ? 'teal' : y > 32 ? 'teal2' : 'mid'; if (v + (t - .5) * .24 > .6) return 'teal2'; if (v + (t - .5) * .3 > .46) return r < .3 ? 'plum' : 'teal'; if (v + (t - .5) * .35 > .3) return 'mid'; return r < .62 + y * .004 ? 'navy' : 'navy2'; }
-      const milk = smooth(x / 30 + 9, (y + x * .12) / 7); return t < .97 - y * .006 ? (y > 25 && t < (y - 22) * .035 ? 'teal' : milk > .6 && r < .5 ? 'mid' : r < .72 ? 'navy' : 'navy2') : y > 30 ? 'teal2' : 'navy2';
-    });
-    stars(e, 31, W / 1.4, (x, y) => hypot(x - moon.x, y - moon.y) > 9);
-    // the constellation
-    const cx = W * .4, cw = min(62, W * .17), bell = (u: number) => 29 - 22 * exp(-u * u * 3.4);
-    for (let i = -5; i < 5; i++) e.line(cx + i / 5 * cw, bell(i / 5), cx + (i + 1) / 5 * cw, bell((i + 1) / 5), 'far');
-    for (let i = -5; i <= 5; i++) { const x = cx + (i / 5) * cw, y = bell(i / 5); e.disc(x, y, 1.6, 1.6, (u, v, t) => (abs(u) + abs(v) < .5 ? 'star' : t < .3 ? 'teal3' : null)); e.line(x - 1.5, y, x + 1.5, y, 'star', .4); e.line(x, y - 1.5, x, y + 1.5, 'star', .4); }
-    for (let y = 4; y < 31; y += 1.8) e.dot(cx + cw * .3, y, 'sun', .6, .9);
-    for (let i = 0; i < W / 7; i++) { const x = hash(i, 31) * W; if (abs(x - hx) > 17 && abs(x - hx + 28) > 9) pine(e, x, hill(x) + 1, 5 + hash(i, 32) * 7, 'bark', 'navy', 'ground4'); }
-    grass(e, hill, ['navy', 'ground4', 'ground'], 1.6, .4);
-    // the observatory
-    const by = hill(hx) + 1; e.dot(hx - 9, by - 8, 'bar', 19, 9); e.dot(hx + 4, by - 8, 'stone', 6, 9);
-    e.shape(hx - 9, by - 8, hx + 10, by + 1, (x, y, t) => { const u = (x - hx) / 9.5; return u + (t - .5) * .4 > .62 ? 'stone2' : u + (t - .5) * .4 > .25 ? 'stone' : (y - by + 8) % 2.2 < .3 ? 'stone3' : null; }); for (const x of [-6.6, 6]) { e.dot(hx + x, by - 5.6, 'bark', 2.2, 2.6); e.dot(hx + x + .3, by - 5.3, 'lit', 1.6, 2); }
-    e.dot(hx - 2, by - 4.6, 'bark', 4, 5.6); e.dot(hx - 1.6, by - 4.2, 'lit', 3.2, 5.2); e.dot(hx - 1.6, by - 4.2, 'glow3', 1.4, 5.2);
-    e.disc(hx, by - 8.5, 10.6, 10.6, (u, v, t) => { if (v > 0) return null; if (u > -.42 + v * .3 && u < -.12 + v * .3 && v < -.12) return 'bark'; { const rib = abs(sin(Math.asin(max(-1, min(1, u / sqrt(1 - v * v + .001)))) * 6)) < .12; const l = u * .75 + v * .35 + (t - .5) * .4; return l > .32 ? (rib ? 'navy2' : 'far') : l > .02 ? (rib ? 'far' : 'stone') : rib ? 'stone' : l < -.6 ? 'star' : 'bar'; } return u > .4 ? 'far' : u > 0 && t < .4 ? 'stone' : 'bar'; });
-    e.dot(hx - 11, by - 9, 'mid', 22.5, 1); e.dot(hx - 11, by - 9, 'teal2', 14, .4);
-    const tel = (w: number, k: string, a0: number, a1: number) => e.line(hx - 2 - 10 * a0, by - 11 - 9.4 * a0, hx - 2 - 10 * a1, by - 11 - 9.4 * a1, k, w); tel(2.6, 'bark', 0, .85); tel(3.2, 'sun', .85, 1.02); tel(.6, 'navy2', .1, .8); tel(3, 'mid2', .45, .52);
-    const wx = hx - 34, tx = wx + 7, ty = hill(tx) + .4; for (const d of [-1.8, 0, 1.8]) e.line(tx, ty - 4.4, tx + d, ty, 'bark', .5); e.line(tx - 2.6, ty - 3.6, tx + 2.8, ty - 6.6, 'sun2', 1.4); e.line(tx - 2.4, ty - 4, tx + 2.6, ty - 6.8, 'sun3', .4); e.line(tx + 2.2, ty - 6.3, tx + 3.2, ty - 6.8, 'bar', 1.6);
-    return { who: { x: wx, y: hill(wx + 2) - .4 }, live: (p, tick) => {
-      for (let i = 0; i < W / 12; i++) { const s = sin(tick / 9 + i * 2.4); if (s > .7) { const x = hash(i, 1) * W, y = hash(i, 2) * 28, r = s > .88 ? 1.7 : 1; p.line(x - r, y, x + r, y, 'star', .4); p.line(x, y - r, x, y + r, 'star', .4); } }
-      const n = tick % 170; if (n < 18) for (let i = 0; i < 22; i++) p.dot(W * .5 + n * 5 - i * .9, 3 + n * 1.1 - i * .2, i < 5 ? 'star' : i < 12 ? 'teal2' : 'far', 1, max(1 / Q, .8 - i * .03));
-    } };
-  });
-}
-
-/* 5. Education */
+/* 4. Education */
 function city(): Scene {
   return scene((e) => {
     const water = 45, at = (f: number) => round(W * f);
@@ -272,7 +234,7 @@ function city(): Scene {
   });
 }
 
-/* 6. Skills */
+/* 5. Skills */
 function mountains(): Scene {
   return scene((e) => {
     const range = (n: number, seed: number, low: number, tall: number, slope: number) => { const peaks = Array.from({ length: n }, (_, i) => ({ x: (i + .2 + hash(i, seed) * .6) / n * (W + 40) - 20, y: low - tall * (.45 + .55 * hash(i, seed + 1)) })); const rough = (x: number) => (smooth(x / 5, seed) - .5) * 4 + (smooth(x / 1.8, seed + 3) - .5) * 1.6; const owner = (x: number) => peaks.reduce((a, b) => (b.y + abs(x - b.x) * slope < a.y + abs(x - a.x) * slope ? b : a)); return { top: curve((x) => { const p = owner(x); return p.y + abs(x - p.x) * slope + rough(x) * min(1, .3 + abs(x - p.x) / 9); }), side: (x: number, y: number) => { const p = owner(x); return x - p.x - (smooth(y / 3.2, p.x) - .5) * 9 - (y - p.y) * .12 + (smooth(x / 3, y / 4) - .5) * 7; } }; };
@@ -311,6 +273,6 @@ function mountains(): Scene {
 export function paintAll(width: number, scale: number, night: boolean): Scene[] {
   setUp(width, scale, night);
   const list: Scene[] = [];
-  [intro, port, balloons, observatory, city, mountains].forEach((f, i) => { let s: Scene | undefined; Object.defineProperty(list, i, { get: () => (s ??= f()), enumerable: true }); });
+  [intro, port, balloons, city, mountains].forEach((f, i) => { let s: Scene | undefined; Object.defineProperty(list, i, { get: () => (s ??= f()), enumerable: true }); });
   return list;
 }
