@@ -58,7 +58,8 @@ const music = document.querySelector<HTMLButtonElement>('#music')!;
 let fadeTimer: number | undefined;
 audio.addEventListener('pause', () => {
   window.clearInterval(fadeTimer);
-  audio.volume = 0;
+  // Avoid stacking a second fade on the quiet intro.
+  audio.volume = audio.currentTime < 8 ? 1 : 0.35;
 });
 audio.addEventListener('play', () => {
   if (audio.volume === 1) return;
@@ -66,7 +67,7 @@ audio.addEventListener('play', () => {
   fadeTimer = window.setInterval(() => {
     const elapsed = audio.currentTime - start;
     // If the track loops during the fade, let the recorded fade take over.
-    audio.volume = elapsed < 0 ? 1 : Math.min(1, elapsed / 8);
+    audio.volume = elapsed < 0 ? 1 : Math.min(1, 0.35 + 0.65 * elapsed / 8);
     if (audio.volume === 1) window.clearInterval(fadeTimer);
   }, 40);
 });

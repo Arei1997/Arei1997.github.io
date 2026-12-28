@@ -90,7 +90,7 @@ export function renderPage() {
     ${SECTIONS.map(view).join('\n    ')}
   </main>
   <div class="foot">
-    <audio loop preload="none" src="./background.mp3"></audio>
+    <audio loop preload="none" src="./background.mp3?v=2"></audio>
     <nav aria-label="Sections"><canvas id="cat" width="17" height="8" aria-hidden="true"></canvas>${SECTIONS.map(([id]) => `<a href="#${id}">${id}</a>`).join('<span aria-hidden="true">·</span>')}</nav>
     <button id="music" type="button" aria-label="Play background music" title="Play background music">
       <svg viewBox="0 0 12 12" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
