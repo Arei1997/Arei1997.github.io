@@ -107,7 +107,7 @@ main {
 html:not(.js) .view {
   margin-bottom: 2.8em;
 }
-html:not(.js) :is(#scene, #cover, #cat, #mode, #music) {
+html:not(.js) :is(#scene, #cover, #cat, #mode) {
   display: none;
 }
 .sr-only {
@@ -298,12 +298,6 @@ nav a[aria-current] {
   place-items: center;
   pointer-events: auto;
 }
-#music {
-  right: calc(1.1em + 44px);
-}
-#music.playing .play, #music:not(.playing) .pause {
-  display: none;
-}
 .foot button:hover {
   color: var(--ink);
 }
@@ -346,13 +340,8 @@ nav a[aria-current] {
     position: fixed;
     z-index: 3;
     inset: auto 0 0;
-    padding: 1.6em 52px .5em .8em;
+    padding: 1.6em .8em .5em;
     background: linear-gradient(transparent,var(--paper) 45%);
-  }
-  #music {
-    z-index: 3;
-    right: 4px;
-    bottom: calc(1.71em - 22px);
   }
   nav #cat {
     left: 0;
@@ -364,12 +353,6 @@ nav a[aria-current] {
   }
 }
 @media(max-width:420px){
-  nav { padding-inline: .8em; }
   nav>* { font-size: min(.82em, 3.85vw); }
-  #music {
-    z-index: auto;
-    position: absolute;
-    inset: 140px calc(.6em + 44px) auto auto;
-  }
 }
 @media print{#scene,#cover,.foot,body::before,.skip-link{display:none}.js .view{max-width:none;min-height:0;margin-bottom:2em;padding:0}.js main{margin:0;padding:0}body{font-size:11pt}article{break-inside:avoid}}

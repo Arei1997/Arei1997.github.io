@@ -44,7 +44,7 @@ If you deploy to a sub-path instead (a repo not named `<username>.github.io`, wi
 src/
   content.ts          all site copy
   render.ts           page markup, rendered at build time by vite.config.ts
-  main.ts             client script: sections, cat, music, clock, night mode
+  main.ts             client script: sections, cat, clock, night mode
   lib/                landscape.ts (canvas and scrolling), scenes.ts (the five scenes), pen.ts (drawing tools),
                       morph.ts (changes between scenes), cat, icons, HTML escaping
   styles/site.css     the whole design: tokens and layout

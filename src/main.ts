@@ -91,57 +91,6 @@ const setClock = () => (clock.textContent = time.format(new Date()).replace('+0'
 setClock();
 setInterval(setClock, 5000);
 
-// Match the fade baked into the start of each loop.
-const fadeSeconds = 15;
-const audio = document.querySelector('audio')!;
-const music = document.querySelector<HTMLButtonElement>('#music')!;
-// Fade back in from the paused position where the browser supports volume changes.
-let fadeTimer: number | undefined;
-audio.addEventListener('pause', () => {
-  window.clearInterval(fadeTimer);
-  // Avoid stacking a second fade on the quiet intro.
-  audio.volume = audio.currentTime < fadeSeconds ? 1 : 0.35;
-});
-audio.addEventListener('play', () => {
-  if (audio.volume === 1) return;
-  const start = audio.currentTime;
-  fadeTimer = window.setInterval(() => {
-    const elapsed = audio.currentTime - start;
-    // If the track loops during the fade, let the recorded fade take over.
-    audio.volume = elapsed < 0 ? 1 : Math.min(1, 0.35 + 0.65 * elapsed / fadeSeconds);
-    if (audio.volume === 1) window.clearInterval(fadeTimer);
-  }, 40);
-});
-
-function updateMusic() {
-  music.classList.toggle('playing', !audio.paused);
-  music.title = audio.paused ? 'Play background music' : 'Pause background music';
-  music.setAttribute('aria-label', music.title);
-}
-audio.addEventListener('play', updateMusic);
-audio.addEventListener('pause', updateMusic);
-
-const startMusic = () => audio.play().catch(() => updateMusic());
-music.addEventListener('click', () => {
-  if (audio.paused) startMusic();
-  else audio.pause();
-});
-
-// The same player stays mounted across section changes. Only retry until
-// playback begins, so navigation never overrides an intentional pause.
-updateMusic();
-if (audio.paused) {
-  const gestures = new AbortController();
-  const retry = (event: Event) => {
-    if (audio.paused && !event.composedPath().includes(music)) startMusic();
-  };
-  for (const type of ['pointerdown', 'pointerup', 'keydown', 'click']) {
-    document.addEventListener(type, retry, { capture: true, signal: gestures.signal });
-  }
-  audio.addEventListener('play', () => gestures.abort(), { once: true });
-  startMusic();
-}
-
 const mode = document.querySelector<HTMLButtonElement>('#mode')!;
 mode.setAttribute('aria-pressed', String(isNight()));
 mode.addEventListener('click', () => {
